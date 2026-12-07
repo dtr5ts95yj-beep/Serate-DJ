@@ -538,7 +538,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blu);box-shadow:0 0 0
 
 <script>
 {
-const VERSIONE='4.0';
+const VERSIONE='4.1';
 const STATI=['Richiesta','Preventivo','Confermato','Fatto','Annullato'];
 const TIPI=['Matrimonio','Festa privata','Compleanno','Bar / locale','Aziendale','Altro'];
 const MOMENTI=['Aperitivo','Ingresso sposi','Cena','Taglio torta','Primo ballo','Ballo','Chiusura','Richiesta ospiti','Da NON suonare'];
@@ -869,7 +869,7 @@ function panelSub(e){const P=e.prev;
  if(tab==='prev'){if(!P.attivo)return pan(0,'Preventivo',`<p class="nota" style="margin:0 0 12px">Il preventivo segue i tuoi passaggi: evento, opzioni e prezzi, extra e servizi inclusi, logistica, cose da fare.</p><div class="riga"><button class="btn blu" type="button" id="bStartPrev">Crea il preventivo dal mio modello</button><button class="btn" type="button" id="bStartVuoto">Preventivo vuoto</button></div>`);
   const T=pTot(e),ok1=!!(e.cliente.nome&&e.data&&e.loc.nome&&e.inizio),ok2=P.opzioni.length>0&&P.opzioni.every(o=>num(o.prezzo)),ok5=e.promemoria.length>0&&e.promemoria.every(p=>p.fatto);
   return`<div class="stato-prev"><b>${T.o?'Scelta: opzione '+LET(P.scelta)+' · '+esc(eur(T.t)):P.opzioni.length?'Opzioni da '+esc(eur(minP(e))):'Nessuna opzione'}</b><span class="sp">${esc(e.stato)}${P.inviato?' · inviato il '+esc(fmt(P.inviato,{day:'numeric',month:'long'})):''}</span>
-   <button class="btn sm" type="button" id="bCopy">Copia testo</button><button class="btn sm" type="button" id="bPrint">Stampa / PDF</button><button class="btn sm vuoto" type="button" id="bModello">Usa come modello</button>${P.inviato?'':'<button class="btn sm blu" type="button" id="bInviato">Segna come inviato</button>'}</div>
+   <button class="btn sm" type="button" id="bCopy">Copia testo</button><button class="btn sm" type="button" id="bPrint">PDF del preventivo</button><button class="btn sm vuoto" type="button" id="bModello">Usa come modello</button>${P.inviato?'':'<button class="btn sm blu" type="button" id="bInviato">Segna come inviato</button>'}</div>
   ${pan(1,'Evento',`<div class="griglia">${inp(e,'cliente.nome','Sposi / cliente','text',0,'Francesco e Cecilia')}${inp(e,'data','Data','date')}<div class="luogo">${inp(e,'loc.nome','Luogo','text',0,'Rifugio dell\'Aquila, Ligonchio')}<button class="btn" type="button" data-geo>📍 Cerca</button></div>
    ${inp(e,'inizio','Dalle','time')}${inp(e,'fine','Alle','time')}${inp(e,'prev.partenza','Partenza','text',0,'Castelnovo ne\' Monti')}</div>${geoInfo(e)}`,'',ok1)}
   ${pan(2,'Opzioni e prezzi',`<p class="nota">${P.opzioni.length?`${P.opzioni.length===1?'Un\'opzione':P.opzioni.length+' opzioni'} per l'orario ${esc(e.inizio||'…')} – ${esc(e.fine||'…')}. Tocca «Scegli» quando gli sposi decidono.`:'Aggiungi le opzioni da proporre.'}</p>
@@ -955,7 +955,8 @@ function render(){const v=view==='ev'?lastView:view;
  if(view==='ev'){const e=ev[sel];$('#tit').textContent=tab==='prev'?'Preventivo':'Serata';$('#sotto').textContent=nome(e)}else{$('#tit').textContent=H[view][0];$('#sotto').textContent=H[view][1]}
  $('#newlab').textContent=(view==='prev'||(view==='ev'&&lastView==='prev'))?'Nuovo preventivo':'Nuova serata';
  document.body.dataset.v=view;
- $('#view').innerHTML=view==='ag'?vAg():view==='cal'?vCal():view==='mese'?vMese():view==='qp'?vQp():view==='list'?vList():view==='prev'?vPrev():vEv();aggiornaSuggerimenti()}
+ $('#view').innerHTML=view==='ag'?vAg():view==='cal'?vCal():view==='mese'?vMese():view==='qp'?vQp():view==='list'?vList():view==='prev'?vPrev():vEv();aggiornaSuggerimenti();precaricaPdf()}
+function precaricaPdf(){if((view==='ev'&&T4(tab)==='prev')||view==='qp'||view==='prev')caricaPdf().catch(()=>{})}
 function panelOnly(){const p=$('#panel');if(p)p.innerHTML=panel(ev[sel]);aggiornaSuggerimenti()}
 function refresh(){const e=ev[sel];if(!e)return;if(view==='ag'){const h=document.querySelector('.ap.aperto .apt b');if(h&&agOpen&&agOpen.startsWith('s|'))h.textContent=nome(e);return}$('#testata').innerHTML=testata(e);$('#sotto').textContent=nome(e);
  const s=$('#split');if(s)s.innerHTML=splitHtml(e);const t=$('#tot');if(t)t.innerHTML=totHtml(e)}
@@ -979,7 +980,35 @@ function prevText(e){const P=e.prev,T=pTot(e),L=[];
  if(P.inclusi.length){L.push('NEL PREZZO SONO COMPRESI');P.inclusi.filter(Boolean).forEach(x=>L.push('• '+x));L.push('')}
  if(T.o){L.push(`TOTALE: ${eur(T.t)}${T.extra?' (di cui '+eur(T.extra)+' di ore extra)':''}`);if(num(P.acconto))L.push(`Acconto versato: ${eur(num(P.acconto))} – saldo ${eur(T.saldo)}`)}
  return L.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
-function prevPrint(e){const P=e.prev,T=pTot(e);
+/* ---------- PDF del preventivo: file vero, si condivide su WhatsApp/Mail anche dall'app sull'iPhone ---------- */
+let PDFL=null;
+function caricaPdf(){if(window.PDFLib)return Promise.resolve();if(PDFL)return PDFL;
+ PDFL=new Promise((ok,ko)=>{const x=document.createElement('script');x.src='pdf-lib.min.js';x.onload=ok;x.onerror=()=>{PDFL=null;ko(new Error('generatore PDF non caricato'))};document.head.appendChild(x)});return PDFL}
+async function pdfPreventivo(e){const L=window.PDFLib,doc=await L.PDFDocument.create(),R=await doc.embedFont(L.StandardFonts.Helvetica),B=await doc.embedFont(L.StandardFonts.HelveticaBold);
+ const P=e.prev,T=pTot(e),W=595.28,H=841.89,M=46,LW=W-2*M,nero=L.rgb(0,0,0),grigio=L.rgb(.9,.9,.9);let pg=doc.addPage([W,H]),y=H-M;
+ const pul=t=>String(t??'').replace(/[✓✔]/g,'(scelta)').replace(/ | /g,' ').replace(/[^\x20-\x7E\xA0-\xFF€–—’‘“”…•\n]/g,'');
+ const wrap=(t,f,sz,w)=>{const out=[];pul(t).split('\n').forEach(par=>{let r='';par.split(' ').forEach(p=>{const tr=r?r+' '+p:p;if(f.widthOfTextAtSize(tr,sz)<=w||!r)r=tr;else{out.push(r);r=p}});out.push(r)});return out};
+ const spazio=h=>{if(y-h<M){pg=doc.addPage([W,H]);y=H-M}};
+ const par=(t,sz=10.5,f=R)=>{wrap(t,f,sz,LW).forEach(r=>{spazio(sz*1.4);pg.drawText(r,{x:M,y:y-sz,size:sz,font:f,color:nero});y-=sz*1.4})};
+ const tit=t=>{spazio(40);y-=12;pg.drawText(pul(t),{x:M,y:y-13,size:13,font:B,color:nero});y-=17;pg.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:1.2,color:nero});y-=8};
+ const tab=(head,rows,ws,boldCol0)=>{const sz=9.5,lh=12,pad=5,tot=ws.reduce((a,b)=>a+b,0),cw=ws.map(w=>w/tot*LW);
+  const riga=(cells,isHead)=>{const C=cells.map((c,i)=>wrap(c,isHead||(boldCol0&&i===0)?B:R,sz,cw[i]-2*pad)),h=Math.max(...C.map(c=>c.length))*lh+2*pad;spazio(h);let x=M;
+   C.forEach((ln,i)=>{pg.drawRectangle({x,y:y-h,width:cw[i],height:h,borderColor:nero,borderWidth:.6,color:isHead?grigio:undefined});ln.forEach((r,k)=>pg.drawText(r,{x:x+pad,y:y-pad-sz-k*lh+1,size:sz,font:isHead||(boldCol0&&i===0)?B:R,color:nero}));x+=cw[i]});y-=h};
+  riga(head,true);rows.forEach(r=>riga(r,false));y-=6};
+ pg.drawText(pul('Preventivo – '+nome(e)),{x:M,y:y-19,size:19,font:B,color:nero});y-=27;pg.drawText(pul('Andrea Canovi DJ · '+fmt(today())),{x:M,y:y-9.5,size:9.5,font:R,color:L.rgb(.3,.3,.3)});y-=14;
+ tit('Evento');tab(['Voce','Dettaglio'],[['Sposi / cliente',e.cliente.nome],['Data',cap1(fmt(e.data))],['Luogo',e.loc.nome+(e.loc.indirizzo?', '+e.loc.indirizzo:'')],['Orario',(e.inizio||'')+(e.fine?' – '+e.fine:'')],['Partenza',P.partenza]].filter(r=>String(r[1]||'').trim()),[30,70],true);
+ if(P.opzioni.length){tit('Opzioni e prezzi');tab(['Opzione','Prezzo','Pista','Cena','DJ'],P.opzioni.map((o,i)=>[LET(i)+' – '+(o.nome||'')+(i===P.scelta?' (scelta)':''),eur(num(o.prezzo)),o.pista||'',o.cena||'',String(o.dj??'')]),[24,14,28,26,8],true);if(P.perche)par(P.perche)}
+ tit('Extra e servizi inclusi');par(`Dopo le ${e.fine||'…'} si aggiungono ${eur(num(P.oraExtra))} all'ora, con qualsiasi opzione.`);
+ const inc=P.inclusi.filter(Boolean);if(inc.length){y-=4;par('Nel prezzo sono compresi:');inc.forEach(x=>par('•  '+x))}
+ if(P.opzioni.some(o=>o.logistica)){tit('Logistica');P.opzioni.forEach((o,i)=>{if(o.logistica)par(`Con l'opzione ${LET(i)}: ${o.logistica}.`)})}
+ if(T.o){tit('Totale');par(eur(T.t),14,B);if(T.extra)par(`Opzione ${LET(P.scelta)} ${eur(T.base)} + ore extra ${eur(T.extra)}`);if(num(P.acconto))par(`Acconto versato ${eur(num(P.acconto))} · saldo ${eur(T.saldo)}`)}
+ const by=await doc.save();return new File([by],'Preventivo '+(nome(e).replace(/[^\w\sàèéìòù'-]/gi,'').trim()||'serata')+'.pdf',{type:'application/pdf'})}
+async function prevPrint(e){let f;try{await caricaPdf();f=await pdfPreventivo(e)}catch(err){avviso('PDF non riuscito: '+(err&&err.message||err),5000);return}
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:f.name});return}catch(err){if(err.name==='AbortError')return}
+  const u=URL.createObjectURL(f);dlg(`<h3>Il PDF è pronto</h3><p>${esc(f.name)}</p><div class="riga"><button class="btn blu" type="button" id="pdfShare">Condividi</button><a class="btn" href="${u}" target="_blank" rel="noopener">Apri</a><button class="btn vuoto" type="button" data-close>Chiudi</button></div>`);
+  $('#pdfShare').onclick=async()=>{try{await navigator.share({files:[f],title:f.name})}catch(err){}close()};return}
+ const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),120000)}
+function prevPrintCarta(e){const P=e.prev,T=pTot(e);
  $('#stampa').innerHTML=`<h1>Preventivo – ${esc(nome(e))}</h1><p class="piccolo">Andrea Canovi DJ · ${esc(fmt(today()))}</p>
  <h2>Evento</h2><table><tr><th style="width:30%">Voce</th><th>Dettaglio</th></tr>${[['Sposi / cliente',e.cliente.nome],['Data',cap1(fmt(e.data))],['Luogo',e.loc.nome+(e.loc.indirizzo?', '+e.loc.indirizzo:'')],['Orario',(e.inizio||'')+(e.fine?' – '+e.fine:'')],['Partenza',P.partenza]].filter(r=>String(r[1]||'').trim()).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>
  ${P.opzioni.length?`<h2>Opzioni e prezzi</h2><table><tr><th>Opzione</th><th>Prezzo</th><th>Pista</th><th>Cena</th><th>DJ</th></tr>${P.opzioni.map((o,i)=>`<tr><td><b>${LET(i)} – ${esc(o.nome)}</b>${i===P.scelta?' ✓':''}</td><td>${esc(eur(num(o.prezzo)))}</td><td>${esc(o.pista)}</td><td>${esc(o.cena)}</td><td>${esc(o.dj)}</td></tr>`).join('')}</table>${P.perche?`<p>${esc(P.perche)}</p>`:''}`:''}
