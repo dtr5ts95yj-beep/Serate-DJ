@@ -285,7 +285,7 @@ label.f.l{grid-column:1/-1}
 
 <script>
 {
-const VERSIONE='2.1.1';
+const VERSIONE='2.1.2';
 const STATI=['Richiesta','Preventivo','Confermato','Fatto','Annullato'];
 const TIPI=['Matrimonio','Festa privata','Compleanno','Bar / locale','Aziendale','Altro'];
 const MOMENTI=['Aperitivo','Ingresso sposi','Cena','Taglio torta','Primo ballo','Ballo','Chiusura','Richiesta ospiti','Da NON suonare'];
@@ -591,7 +591,8 @@ function dlg(h){$('#box').innerHTML=h;$('#dlg').classList.add('on');const f=$('#
 function close(){$('#dlg').classList.remove('on')}
 function dlgSet(){dlg(`<h3>Impostazioni</h3>
  <label class="f" style="margin-top:10px">Chiave API di Claude (riassunti e idee)<input id="sK" type="password" autocomplete="off" placeholder="sk-ant-…" value="${esc(cfg.apiKey)}"></label>
- <p class="nota" style="margin:6px 0 12px">Resta solo in questo telefono. Ogni riassunto o proposta costa qualche centesimo sul tuo account Anthropic.</p>
+ <div class="riga" style="margin-top:8px"><button class="btn sm" type="button" id="sTest">Prova la chiave</button><span id="sEsito" class="nota" style="margin:0"></span></div>
+ <p class="nota" style="margin:8px 0 12px">Resta solo in questo telefono. Ogni riassunto o proposta costa qualche centesimo sul tuo account Anthropic.</p>
  <label class="f">Modello<select id="sM">${[['claude-sonnet-5-5','Sonnet (consigliato)'],['claude-haiku-5-5','Haiku (più economico)'],['claude-opus-5-5','Opus (il più bravo)']].map(([v,l])=>`<option value="${v}"${cfg.model===v?' selected':''}>${l}</option>`).join('')}</select></label>
  <label class="f" style="margin-top:12px">Dotazione standard (una per riga)<textarea id="kT" style="min-height:150px">${esc(kit.join('\n'))}</textarea></label>
  <h3 style="margin-top:18px;font-size:16px">Copia di sicurezza</h3><p class="nota" style="margin:0 0 8px">I dati stanno solo in questo telefono: salvane una copia ogni tanto (iCloud Drive o Google Drive). Serve anche per passarli al PC.</p>
@@ -638,6 +639,11 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
  if(b.id==='bDemo'){const n=demo();open(n.id,'prev');return}
  if(b.id==='bSync'){const P=pending(),ch=P.filter(e=>e.cal);if(ch.length){dlg(`<h3>Prima togli le vecchie</h3><p>${ch.length===1?'Una serata è cambiata':ch.length+' serate sono cambiate'} dopo che l'avevi messa nel calendario: ${esc(ch.map(nome).join(', '))}.</p><p class="nota">Nel Calendario dell'iPhone apri la vecchia versione e tocca <b>Elimina evento</b>, altrimenti la trovi doppia.</p><div class="riga"><button class="btn blu" type="button" id="bSync2">Ho capito, aggiungi</button><button class="btn" type="button" data-close>Annulla</button></div>`);return}ics(P,'serate-dj.ics');return}
  if(b.id==='bSync2'){close();ics(pending(),'serate-dj.ics');return}
+ if(b.id==='sTest'){const k=$('#sK').value.trim(),m=$('#sM').value,out=$('#sEsito');if(!k){out.textContent='Incolla prima la chiave.';return}
+  b.disabled=true;out.style.color='';out.textContent='Provo…';const old={...cfg};cfg.apiKey=k;cfg.model=m;
+  try{const t=await ask('Rispondi solo con la parola: ok');out.style.color='var(--verde)';out.textContent='✓ Funziona! Ora tocca Salva.'}
+  catch(err){out.style.color='var(--rosso)';const msg=String(err&&err.message||err);out.textContent='✗ '+(/invalid x-api-key|authentication/i.test(msg)?'Chiave non valida: ricopiala tutta.':/credit|balance|billing/i.test(msg)?'Chiave giusta, ma mancano i crediti sull\'account.':/workspace/i.test(msg)?'Chiave senza workspace: creane una scegliendo un workspace.':/model/i.test(msg)?'Modello non disponibile: prova un altro modello.':msg)}
+  finally{cfg=old;b.disabled=false}return}
  if(b.id==='sOk'){cfg.apiKey=$('#sK').value.trim();cfg.model=$('#sM').value;kit=$('#kT').value.split('\n').map(s=>s.trim()).filter(Boolean);cap.sample=!!cfg.apiKey;persist();close();render();avviso('Impostazioni salvate.');return}
  if(b.id==='sExp'){const data=JSON.stringify({app:'Serate DJ',v:2,salvato:new Date().toISOString(),ev,kit},null,1),f=new File([data],'serate-dj-copia-'+today()+'.json',{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:f.name});return}catch(err){if(err.name==='AbortError')return}}
