@@ -294,6 +294,8 @@ label.f.l{grid-column:1/-1}
 .agmom{margin-top:8px}.agmom>span{display:block;font-size:11px;color:var(--testo-3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px}
 .agsong{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--bordo)}.agsong b{font-size:14.5px}.agsong span{flex:1;font-size:13px;color:var(--testo-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.agsong .x{width:34px;height:34px;font-size:16px}
 @media(max-width:600px){.apx small{display:none}.qa{flex-wrap:wrap}.qa input{flex-basis:100%}.qa select{flex:1;max-width:none}}
+.smart{background:linear-gradient(135deg,rgba(10,132,255,.12),rgba(122,92,255,.12));border:1px solid rgba(10,132,255,.35);border-radius:14px;padding:12px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.smart .tw{width:100%}.smart textarea{min-height:64px;background:var(--campo)}
+.conflitto{margin:10px 0 0;color:var(--ambra);font-size:13.5px;font-weight:600}
 .carte{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px}
 .carta{display:flex;gap:12px;text-align:left;background:var(--pannello);border:1px solid var(--bordo);border-radius:var(--raggio);box-shadow:var(--ombra);padding:14px;cursor:pointer;width:100%;align-items:center}
 .carta:hover{border-color:var(--bordo-forte)}.carta.passata{opacity:.55}
@@ -411,7 +413,7 @@ label.f.l{grid-column:1/-1}
 
 <script>
 {
-const VERSIONE='3.1';
+const VERSIONE='3.2';
 const STATI=['Richiesta','Preventivo','Confermato','Fatto','Annullato'];
 const TIPI=['Matrimonio','Festa privata','Compleanno','Bar / locale','Aziendale','Altro'];
 const MOMENTI=['Aperitivo','Ingresso sposi','Cena','Taglio torta','Primo ballo','Ballo','Chiusura','Richiesta ospiti','Da NON suonare'];
@@ -635,7 +637,7 @@ function agCorpo(x){const e=x.e;
   <label class="f l" style="margin-top:10px">Cosa ci siamo detti<div class="tw"><textarea id="ag-m-${i}" data-r="incontri" data-i="${i}" data-f="testo" placeholder="Opzione scelta, canzoni, orari, richieste…">${esc(m.testo)}</textarea>${micB('ag-m-'+i)}</div></label>
   ${trHtml(m,i)}<div class="riga"><button class="btn sm" type="button" data-open="${esc(e.id)}" data-otab="sposi">Apri la serata ›</button></div></div>`}
  const T=pTot(e),grp=MOMENTI.map(mo=>({mo,l:e.canzoni.map((c,i)=>({c,i})).filter(z=>(z.c.momento||'Ballo')===mo)})).filter(z=>z.l.length);
- return`<div class="agb">
+ return`<div class="agb">${cap.sample?smartBox(e):''}
   <div class="griglia">${inp(e,'data','Data','date')}${inp(e,'inizio','Inizio','time')}${sl(e,'stato','Stato',STATI)}<div class="luogo">${inp(e,'loc.nome','Luogo')}<button class="btn sm" type="button" data-geo>📍</button></div></div>
   <h5 class="agh">📝 Note</h5><div class="tw"><textarea id="ag-note" data-k="note" placeholder="Accordi, richieste, cose da ricordare…">${esc(e.note)}</textarea>${micB('ag-note')}</div>
   <h5 class="agh">🎵 Canzoni${e.canzoni.length?' · '+e.canzoni.length:''}</h5>
@@ -661,6 +663,31 @@ function dlgNuovoInc(eid){const S=Object.values(ev).filter(e=>e.stato!=='Annulla
  dlg(`<h3>Nuovo incontro</h3><label class="f">Per la serata<select id="niS">${S.map(e=>`<option value="${esc(e.id)}"${e.id===eid?' selected':''}>${esc(nome(e))}${e.data?' · '+esc(fmt(e.data,{day:'numeric',month:'short'})):''}</option>`).join('')}</select></label>
  <div class="griglia" style="margin-top:10px"><label class="f">Data<input id="niD" type="date" value="${today()}"></label><label class="f">Ora<input id="niO" type="time"></label><label class="f">Con chi<input id="niC" type="text" placeholder="Es. gli sposi, Giovanni"></label><label class="f">Come<select id="niW">${['Di persona','Telefono','WhatsApp','Videochiamata'].map(x=>`<option>${x}</option>`).join('')}</select></label></div>
  <div class="riga"><button class="btn blu" type="button" id="niOk">Aggiungi</button><button class="btn" type="button" data-close>Annulla</button></div>`)}
+/* ---------- compilazione intelligente della serata ---------- */
+const smartBox=e=>`<div class="smart"><div class="tw"><textarea id="smT" placeholder="✦ Scrivi, detta o incolla il messaggio degli sposi: compilo io la serata"></textarea>${micB('smT')}</div><button class="btn blu sm" type="button" id="smGo" data-sid="${esc(e.id)}">✦ Compila con Claude</button></div>`;
+function conflitti(e){if(!e.data)return[];return Object.values(ev).filter(x=>x.id!==e.id&&x.data===e.data&&x.stato!=='Annullato')}
+const avvisoData=e=>{const C=conflitti(e);return C.length?`<p class="conflitto">⚠ Quel giorno hai già: ${C.map(x=>esc(nome(x))+(x.inizio?' ('+esc(x.inizio)+')':'')).join(', ')}</p>`:''};
+function titoloAuto(e){const chi=(e.cliente.nome||'').trim(),luogo=(e.loc.nome||'').split(',')[0].trim();
+ if(e.tipo==='Bar / locale')return luogo?'Serata al '+luogo:'';if(e.tipo==='Aziendale')return 'Evento aziendale'+(chi?' '+chi:'');if(e.tipo==='Altro')return chi||luogo;return chi?e.tipo+' '+chi:''}
+const DURATA={'Matrimonio':9,'Festa privata':5,'Compleanno':5,'Bar / locale':4,'Aziendale':4,'Altro':5};
+function memoria(){const S=Object.values(ev),u=a=>[...new Set(a.map(x=>String(x||'').trim()).filter(Boolean))];
+ return{con:u(S.map(e=>e.ing.con)),loc:u(S.map(e=>e.loc.nome)),ref:u(S.map(e=>e.loc.referente)),cli:u(S.map(e=>e.cliente.nome))}}
+function aggiornaSuggerimenti(){const M=memoria(),dl=(id,L)=>`<datalist id="${id}">${L.map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;
+ let c=$('#suggerimenti');if(!c){c=document.createElement('div');c.id='suggerimenti';c.hidden=true;document.body.appendChild(c)}
+ c.innerHTML=dl('dlCon',M.con)+dl('dlLoc',M.loc)+dl('dlRef',M.ref);
+ [['ing.con','dlCon'],['loc.nome','dlLoc'],['loc.referente','dlRef']].forEach(([k,id])=>document.querySelectorAll(`[data-k="${k}"]`).forEach(i=>i.setAttribute('list',id)))}
+async function luogoIntelligente(e){const n=(e.loc.nome||'').trim().toLowerCase();if(!n)return;
+ const prima=Object.values(ev).filter(x=>x.id!==e.id&&(x.loc.nome||'').trim().toLowerCase()===n).sort((a,b)=>(b.data||'').localeCompare(a.data||''))[0];
+ if(prima){const L=prima.loc;let preso=[];['indirizzo','referente','tel','ambiente','corrente','accesso','note','maps'].forEach(k=>{if(!e.loc[k]&&L[k]){e.loc[k]=L[k];preso.push(k)}});
+  if(L.lat&&L.lon&&!e.loc.lat){Object.assign(e.loc,{lat:L.lat,lon:L.lon,km:L.km||0,min:L.min||0});preso.push('mappa')}
+  if(preso.length){save();render();avviso('Ci hai già suonato: ho ripreso indirizzo, mappa e note da «'+nome(prima)+'».',5000)}if(!e.loc.km)aggiornaDistanza(e);return}
+ if(e.loc.lat)return;try{const R=await cercaLuogo(e.loc.nome);const x=R&&R[0];if(x&&!e.loc.lat){Object.assign(e.loc,{indirizzo:e.loc.indirizzo||x.indirizzo,lat:Math.round(x.lat*1e6)/1e6,lon:Math.round(x.lon*1e6)/1e6});save();render();avviso('Trovato sulla mappa: '+x.nome+(x.indirizzo?', '+x.indirizzo:'')+'. Se non è giusto tocca «Cambia posto».',5000);aggiornaDistanza(e)}}catch(err){}}
+function compilaIntelligente(e,k){
+ if(k==='tipo'||k==='cliente.nome'||k==='loc.nome'){const a=titoloAuto(e);if(a&&(!e.titolo||e.titolo===e._titAuto)){e.titolo=a;e._titAuto=a}}
+ if(k==='inizio'&&e.inizio&&!e.fine){const[h,m]=e.inizio.split(':').map(Number),f=(h+(DURATA[e.tipo]||5))%24;e.fine=String(f).padStart(2,'0')+':'+String(m).padStart(2,'0')}
+ if(k==='tipo'&&e.tipo==='Matrimonio'&&!e.prev.attivo){startPrev(e,true);avviso('Ho preparato il preventivo con il tuo modello (A e B).',4000)}
+ if(k==='loc.nome'){e.loc.lat=0;e.loc.lon=0;e.loc.km=0;luogoIntelligente(e)}
+ save()}
 /* ---------- pagina preventivi ---------- */
 function vPrev(){const all=Object.values(ev).filter(e=>e.prev.attivo);
  const L=all.filter(e=>pfilt==='Tutti'||(pfilt==='Aperti'?(e.stato==='Richiesta'||e.stato==='Preventivo'):pfilt==='Accettati'?(e.stato==='Confermato'||e.stato==='Fatto'):e.stato==='Annullato'))
@@ -677,9 +704,8 @@ function totHtml(e){const T=pTot(e),P=e.prev;return`<div><b>${T.o?eur(T.base):'�
  <div class="tt"><b>${T.o?eur(T.t):'—'}</b><span>totale</span></div><div><b>${T.o?eur(T.saldo):'—'}</b><span>saldo da ricevere</span></div>`}
 function panel(e){const t4=T4(tab),v=tab;tab=t4;let h='';try{h=SUB[t4].map(k=>{tab=k;return panelSub(ev[sel]||e)}).join('')}finally{tab=t4}return h}
 function panelSub(e){const P=e.prev;
- if(tab==='ser')return pan(0,'La serata',`<div class="griglia">${inp(e,'titolo','Nome serata','text',1,'Es. Matrimonio Francesco e Cecilia')}${sl(e,'tipo','Tipo',TIPI)}${sl(e,'stato','Stato',STATI)}
-  ${inp(e,'data','Data','date')}${inp(e,'inizio','Inizio','time')}${inp(e,'fine','Fine','time')}</div>`)
-  +pan(0,'Cliente e luogo',`<div class="griglia">${inp(e,'cliente.nome','Cliente (es. gli sposi)')}${inp(e,'cliente.tel','Telefono','tel')}
+ if(tab==='ser')return (cap.sample?smartBox(e):'')+pan(0,'La serata',`<div class="griglia">${sl(e,'tipo','Tipo',TIPI)}${inp(e,'cliente.nome','Sposi / cliente','text',0,'Es. Luca e Sara')}${inp(e,'data','Data','date')}${inp(e,'inizio','Inizio','time')}${inp(e,'fine','Fine','time')}${sl(e,'stato','Stato',STATI)}${inp(e,'titolo','Nome serata (si scrive da solo)','text',1,'Es. Matrimonio Luca e Sara')}</div><div id="confl">${avvisoData(e)}</div>`)
+  +pan(0,'Contatti e luogo',`<div class="griglia">${inp(e,'cliente.tel','Telefono cliente','tel')}
   <div class="luogo">${inp(e,'loc.nome','Luogo')}<button class="btn" type="button" data-geo>📍 Cerca</button></div>${inp(e,'loc.referente','Referente sul posto (es. Giovanni)')}</div>${geoInfo(e)}
   ${/^[+\d][\d\s]{5,}$/.test(e.cliente.tel)?`<div class="riga"><a class="btn sm" href="https://wa.me/${esc(e.cliente.tel.replace(/\D/g,'').replace(/^(?!39)/,'39'))}" target="_blank" rel="noopener">Scrivi su WhatsApp</a></div>`:''}
   <details class="altri"><summary>Altri dettagli</summary><div class="griglia">${inp(e,'ospiti','Ospiti (circa)','number')}${inp(e,'cliente.email','Email cliente','email')}${inp(e,'loc.indirizzo','Indirizzo')}${inp(e,'loc.tel','Telefono referente','tel')}${sl(e,'loc.ambiente','Ambiente',['Interno','Esterno','Interno + esterno'])}${inp(e,'loc.maps','Link Google Maps','url')}
@@ -775,8 +801,8 @@ function render(){const v=view==='ev'?lastView:view;
  const H={ag:['Agenda','Serate e incontri: tocca per aprire note, canzoni e cose da fare'],cal:['Ciao Andrea','Ecco le tue serate'],list:['Serate','Tutte le serate, passate e future'],prev:['Preventivi','Opzioni, prezzi e cose da fare per ogni richiesta']};
  if(view==='ev'){const e=ev[sel];$('#tit').textContent=tab==='prev'?'Preventivo':'Serata';$('#sotto').textContent=nome(e)}else{$('#tit').textContent=H[view][0];$('#sotto').textContent=H[view][1]}
  $('#newlab').textContent=(view==='prev'||(view==='ev'&&lastView==='prev'))?'Nuovo preventivo':'Nuova serata';
- $('#view').innerHTML=view==='ag'?vAg():view==='cal'?vCal():view==='list'?vList():view==='prev'?vPrev():vEv()}
-function panelOnly(){const p=$('#panel');if(p)p.innerHTML=panel(ev[sel])}
+ $('#view').innerHTML=view==='ag'?vAg():view==='cal'?vCal():view==='list'?vList():view==='prev'?vPrev():vEv();aggiornaSuggerimenti()}
+function panelOnly(){const p=$('#panel');if(p)p.innerHTML=panel(ev[sel]);aggiornaSuggerimenti()}
 function refresh(){const e=ev[sel];if(!e)return;if(view==='ag'){const h=document.querySelector('.ap.aperto .apt b');if(h&&agOpen&&agOpen.startsWith('s|'))h.textContent=nome(e);return}$('#testata').innerHTML=testata(e);$('#sotto').textContent=nome(e);
  const s=$('#split');if(s)s.innerHTML=splitHtml(e);const t=$('#tot');if(t)t.innerHTML=totHtml(e)}
 function open(id,t){sel=id;if(view!=='ev')lastView=view;view='ev';tab=T4(t||(lastView==='prev'?'prev':'ser'));res=null;ideas=null;render();window.scrollTo(0,0)}
@@ -1100,6 +1126,8 @@ document.addEventListener('input',x=>{const t=x.target,e=ev[sel];
   if(t.type==='checkbox'){t.closest('.r')?.classList.toggle('fatto',t.checked);const k=$('#kc');if(k)k.textContent=e.strum.filter(s=>s.ok).length+' di '+e.strum.length}}});
 function syncCachet(e){const T=pTot(e);if(!T.o)return;e.ing.cachet=Math.round(T.t*100)/100;const dj=Math.round(num(T.o.dj));if(dj>0)e.ing.quote=dj}
 document.addEventListener('change',async x=>{const t=x.target;
+ if(t.dataset&&['tipo','cliente.nome','inizio','loc.nome'].includes(t.dataset.k)&&ev[sel]){compilaIntelligente(ev[sel],t.dataset.k);const a=document.activeElement;if(t.dataset.k!=='loc.nome'){const id=a&&a.dataset?a.dataset.k:null;render();if(id){const n=document.querySelector(`[data-k="${id}"]`);n&&n.focus()}}}
+ if(t.dataset&&t.dataset.k==='data'&&ev[sel]){const c=$('#confl');if(c)c.innerHTML=avvisoData(ev[sel])}
  if(t.dataset.remck){const e=ev[t.dataset.remck];e.promemoria[+t.dataset.i].fatto=true;save();setTimeout(render,250);return}
  if(t.dataset.k&&/^(prev\.oreExtra|prev\.oraExtra)$/.test(t.dataset.k)){const e=ev[sel];syncCachet(e);save();refresh()}
  if(t.dataset.k==='stato'||t.dataset.k==='data')render();
@@ -1173,6 +1201,8 @@ Rispondi SOLO con JSON con solo i campi detti o deducibili: {"titolo":"","tipo":
  if(b.id==='agInc'){dlgNuovoInc(sel);return}
  if(D.agnuovoinc){dlgNuovoInc(D.agnuovoinc);return}
  if(b.id==='niOk'){const e2=ev[$('#niS').value];if(!e2)return;const m={id:uid(),data:$('#niD').value||today(),ora:$('#niO').value,con:$('#niC').value.trim()||e2.cliente.nome||'',come:$('#niW').value,testo:'',ai:''};e2.incontri.unshift(m);save();close();sel=e2.id;agOpen='i|'+e2.id+'|0';if(view!=='ag'){view='ag';lastView='ag'}render();avviso('Incontro aggiunto: lo trovi anche nel calendario.');return}
+ if(b.id==='smGo'){const t=$('#smT').value.trim();const e2=ev[D.sid];if(!t||!e2){$('#smT')?.focus();return}sel=e2.id;apriAssistente();scegliModo('testo',false);
+  eseguiAI(`Riguarda la serata «${nome(e2)}» (id ${e2.id}). Compila o aggiorna SOLO questa serata con le informazioni qui sotto (possono essere appunti, un messaggio WhatsApp degli sposi o una mail). Metti ogni informazione nel campo giusto: tipo, sposi/cliente, telefono, data, orari, luogo, referente, ospiti, opzione scelta del preventivo, canzoni (nel loro momento; quelle da non suonare in "Da NON suonare"), cose da fare con le date, e il resto nelle note. Non cancellare quello che c'è già e non inventare niente.\n\n${t}`,'Compila «'+nome(e2)+'»: '+(t.length>90?t.slice(0,90)+'…':t));return}
  if(b.id==='bDemo'){const n=demo();open(n.id,'prev');return}
  if(b.id==='bSync'){const P=pending(),ch=P.filter(e=>e.cal);if(ch.length){dlg(`<h3>Prima togli le vecchie</h3><p>${ch.length===1?'Una serata è cambiata':ch.length+' serate sono cambiate'} dopo che l'avevi messa nel calendario: ${esc(ch.map(nome).join(', '))}.</p><p class="nota">Nel Calendario dell'iPhone apri la vecchia versione e tocca <b>Elimina evento</b>, altrimenti la trovi doppia.</p><div class="riga"><button class="btn blu" type="button" id="bSync2">Ho capito, aggiungi</button><button class="btn" type="button" data-close>Annulla</button></div>`);return}ics(P,'serate-dj.ics');return}
  if(b.id==='bSync2'){close();ics(pending(),'serate-dj.ics');return}
