@@ -179,7 +179,7 @@ label.f.l{grid-column:1/-1}
 .kp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .kp div{background:var(--pannello-2);border-radius:10px;padding:10px 12px}.kp b{display:block;font-size:19px;white-space:nowrap}.kp span{font-size:11.5px;color:var(--testo-2);font-weight:600}
 .pm{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:7px 0;border-bottom:1px solid var(--bordo)}
-.pm:last-child{border-bottom:0}.pm small{display:block;color:var(--testo-3);font-size:12px}
+.pm:last-child{border-bottom:0}.pm input{flex:none}.pm small{display:block;color:var(--testo-3);font-size:12px}
 @media(max-width:1100px){.cal{grid-template-columns:1fr}}
 @media(max-width:600px){.g{min-height:54px;padding:4px}.ev{font-size:0;height:6px;padding:0}.pr{display:none}.dow,.mg{gap:3px}.mh h2{font-size:19px}}
 </style>
@@ -282,7 +282,7 @@ label.f.l{grid-column:1/-1}
 
 <script>
 {
-const VERSIONE='2.0';
+const VERSIONE='2.0.1';
 const STATI=['Richiesta','Preventivo','Confermato','Fatto','Annullato'];
 const TIPI=['Matrimonio','Festa privata','Compleanno','Bar / locale','Aziendale','Altro'];
 const MOMENTI=['Aperitivo','Ingresso sposi','Cena','Taglio torta','Primo ballo','Ballo','Chiusura','Richiesta ospiti','Da NON suonare'];
@@ -387,14 +387,13 @@ function items(){const L=[];Object.values(ev).forEach(e=>{if(e.data&&e.stato!=='
  if(e.data&&e.stato!=='Annullato'&&e.stato!=='Fatto')[[7,'Manca una settimana'],[2,'Mancano 2 giorni']].forEach(([n,l])=>L.push({t:'auto',d:addD(e.data,-n),e,l}))});return L}
 function elItem(e){const d=pd(e.data),n=days(e.data);return`<button type="button" class="el" data-open="${esc(e.id)}"><div class="data-b"><b>${d?d.getDate():'?'}</b><span>${d?esc(d.toLocaleDateString('it-IT',{month:'short'})):''}</span></div>
  <div><h4>${esc(nome(e))}</h4><p>${n!=null&&n>=0?`<span class="cd${n<=7?' caldo':''}">${n===0?'Oggi':n===1?'Domani':'tra '+n+' giorni'}</span> · `:''}${esc([e.loc.nome,e.ing.con&&'con '+e.ing.con].filter(Boolean).join(' · ')||e.tipo)}</p></div></button>`}
-function vCal(){const td=today(),all=Object.values(ev),y=td.slice(0,4),L=items(),by={};L.forEach(x=>(by[x.d]=by[x.d]||[]).push(x));
+function vCal(){const td=today(),all=Object.values(ev),L=items(),by={};L.forEach(x=>(by[x.d]=by[x.d]||[]).push(x));
  const start=new Date(cur);start.setDate(1-((cur.getDay()+6)%7));let cells='';
  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(i===35&&d.getMonth()!==cur.getMonth())break;const k=ymd(d),its=by[k]||[];
   cells+=`<div class="g${d.getMonth()!==cur.getMonth()?' fuori':''}${k===td?' oggi':''}${k===selDay?' sel':''}" data-day="${k}" role="button" tabindex="0" aria-label="${esc(fmt(k))}"><b>${d.getDate()}</b>
   ${its.filter(x=>x.t==='ev').map(x=>`<button type="button" class="ev ${esc(x.e.stato)}" data-open="${esc(x.e.id)}">${esc(x.e.inizio?x.e.inizio+' ':'')}${esc(nome(x.e))}</button>`).join('')}
   ${its.filter(x=>x.t!=='ev').slice(0,2).map(x=>`<span class="pr">• ${esc(x.t==='rem'?x.p.testo:x.l)}</span>`).join('')}</div>`}
  const next=all.filter(e=>e.data>=td&&e.stato!=='Annullato').sort((a,b)=>a.data.localeCompare(b.data)).slice(0,5);
- const conf=all.filter(e=>(e.data||'').startsWith(y)&&(e.stato==='Confermato'||e.stato==='Fatto'));
  const rems=L.filter(x=>(x.t==='rem'&&!x.p.fatto&&x.d<=addD(td,14))||(x.t==='auto'&&x.d>=addD(td,-1)&&x.d<=addD(td,7))).sort((a,b)=>a.d.localeCompare(b.d)).slice(0,8);
  const senzaData=all.flatMap(e=>e.promemoria.map((p,i)=>({e,p,i}))).filter(x=>!x.p.data&&!x.p.fatto&&x.e.stato!=='Annullato'&&x.e.stato!=='Fatto').slice(0,6);
  const dl=selDay?(by[selDay]||[]):null,P=pending();
@@ -409,7 +408,6 @@ function vCal(){const td=today(),all=Object.values(ev),y=td.slice(0,4),L=items()
    :`<div class="pm"><span style="color:var(--rosa);font-weight:800">!</span><span>${esc(x.l)}: ${esc(nome(x.e))}<small>${esc(fmt(x.e.data,{weekday:'short',day:'numeric',month:'short'}))}</small></span></div>`).join('')
    +senzaData.map(x=>`<label class="pm"><input type="checkbox" data-remck="${esc(x.e.id)}" data-i="${x.i}"><span>${esc(x.p.testo)}<small>senza data · ${esc(nome(x.e))}</small></span></label>`).join(''):'<p class="vuoto-msg">Niente da fare nei prossimi giorni.</p>')}
   ${pan(0,'Calendario iPhone',P.length?`<p style="margin:0 0 6px"><b style="color:var(--rosa)">${P.length} ${P.length===1?'serata da aggiungere':'serate da aggiungere'}</b></p><p class="nota" style="margin:0 0 10px">L'iPhone ti chiede «Aggiungi tutti». Avvisi 7 e 2 giorni prima.</p><button class="btn blu sm" type="button" id="bSync">Aggiungi al calendario iPhone</button>`:'<p class="vuoto-msg">Tutte le serate sono nel calendario ✓</p>')}
-  ${pan(0,y+' in cifre',`<div class="kp"><div><b>${eur(conf.reduce((a,e)=>a+quota(e).mia,0))}</b><span>la tua quota</span></div><div><b>${conf.length}</b><span>serate confermate</span></div><div><b>${all.filter(e=>e.stato==='Richiesta'||e.stato==='Preventivo').length}</b><span>preventivi aperti</span></div><div><b>${all.length}</b><span>in archivio</span></div></div>`)}
  </aside></div>`}
 
 /* ---------- serate ---------- */
