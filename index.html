@@ -285,7 +285,7 @@ label.f.l{grid-column:1/-1}
 
 <script>
 {
-const VERSIONE='2.1';
+const VERSIONE='2.1.1';
 const STATI=['Richiesta','Preventivo','Confermato','Fatto','Annullato'];
 const TIPI=['Matrimonio','Festa privata','Compleanno','Bar / locale','Aziendale','Altro'];
 const MOMENTI=['Aperitivo','Ingresso sposi','Cena','Taglio torta','Primo ballo','Ballo','Chiusura','Richiesta ospiti','Da NON suonare'];
@@ -497,14 +497,10 @@ function panel(e){const P=e.prev;
    <div><h5>${esc(t.titolo)}</h5><p>${esc(t.artista)} · ${Math.floor(t.durata/60)}:${String(t.durata%60).padStart(2,'0')}</p></div>
    <div class="riga">${/^https:\/\//.test(t.link)?`<a class="btn sm vuoto" href="${esc(t.link)}" target="_blank" rel="noopener">Deezer ↗</a>`:''}<button class="btn sm blu" type="button" data-addres="${i}">+ Aggiungi</button></div></div>`).join(''):'<p class="vuoto-msg">Nessun risultato.</p>'}</div>`:''}
   <div class="riga"><button class="btn sm" type="button" id="bYt">Aggiungi da link YouTube</button><button class="btn sm vuoto" type="button" id="bPaste">Incolla un elenco</button><button class="btn sm vuoto" type="button" data-add="canzoni">Scrivi a mano</button></div>`)
-  +pan(0,'Idee da Claude',`${cap.sample?'':'<p class="nota">Per usare Claude inserisci la tua chiave API nelle Impostazioni.</p>'}<div class="riga" style="margin-top:0"><select id="im" style="width:auto">${MOMENTI.slice(0,7).map(m=>`<option${ideas?.mo===m?' selected':''}>${m}</option>`).join('')}</select>
-   <button class="btn sm" type="button" id="bIdeas"${cap.sample&&busy!=='i'?'':' disabled'}>${busy==='i'?'Ci penso…':'Proponimi canzoni'}</button></div>
-   ${ideas?.l?.length?`<div class="ris">${ideas.l.map((t,i)=>`<div class="tr"><div class="av" style="background:hsl(${hue(t.artista)} 40% 38%)">${esc((String(t.artista)[0]||'?').toUpperCase())}</div><div><h5>${esc(t.titolo)}</h5><p>${esc(t.artista)}${t.perche?' · '+esc(t.perche):''}</p></div>
-   <div class="riga"><button class="btn sm" type="button" data-idq="${i}">Cerca</button><button class="btn sm blu" type="button" data-idadd="${i}">+ Aggiungi</button></div></div>`).join('')}</div>`:ideas?.err?`<p class="vuoto-msg">${esc(ideas.err)}</p>`:''}`)
-  +pan(0,'Scaletta richieste · '+e.canzoni.length+' brani',grp.length?grp.map(G=>`<div class="mom"><h4>${esc(G.mo)}</h4>${G.l.map(({c,i})=>`<div class="sg">
+  +pan(0,'Canzoni degli sposi · '+e.canzoni.length+' brani',grp.length?grp.map(G=>`<div class="mom"><h4>${esc(G.mo)}</h4>${G.l.map(({c,i})=>`<div class="sg">
    ${c.titolo||c.artista?`<div><b>${esc(c.titolo||'Senza titolo')}</b><span>${esc(c.artista)}</span></div>`:`<div class="r" style="grid-template-columns:1fr 1fr">${rin('canzoni',i,'titolo','','Titolo')}${rin('canzoni',i,'artista','','Artista')}</div>`}
    <select data-r="canzoni" data-i="${i}" data-f="momento" aria-label="Momento">${MOMENTI.map(m=>`<option${c.momento===m?' selected':''}>${m}</option>`).join('')}</select>
-   ${/^https:\/\//.test(c.link||'')?`<a class="lk" href="${esc(c.link)}" target="_blank" rel="noopener">${/youtu/.test(c.link)?'YouTube':'Deezer'} ↗</a>`:`<a class="lk" href="https://www.youtube.com/results?search_query=${encodeURIComponent((c.artista||'')+' '+(c.titolo||''))}" target="_blank" rel="noopener">Cerca ↗</a>`}${del('canzoni',i)}</div>`).join('')}</div>`).join(''):'<p class="vuoto-msg">Ancora nessuna canzone.</p>')}
+   ${/^https:\/\//.test(c.link||'')?`<a class="lk" href="${esc(c.link)}" target="_blank" rel="noopener">${/youtu/.test(c.link)?'YouTube':'Deezer'} ↗</a>`:`<a class="lk" href="https://www.youtube.com/results?search_query=${encodeURIComponent((c.artista||'')+' '+(c.titolo||''))}" target="_blank" rel="noopener">Cerca ↗</a>`}${del('canzoni',i)}</div>`).join('')}</div>`).join(''):'<p class="vuoto-msg">Ancora nessuna canzone: aggiungi quelle che ti chiedono gli sposi.</p>')}
  if(tab==='loc'){const m=e.loc.maps||'',ad=e.loc.indirizzo||e.loc.nome;return pan(0,'Location',`${geoInfo(e)}<div class="griglia" style="margin-top:12px"><div class="luogo">${inp(e,'loc.nome','Nome location')}<button class="btn" type="button" data-geo>📍 Cerca</button></div>${inp(e,'loc.indirizzo','Indirizzo')}${sl(e,'loc.ambiente','Ambiente',['Interno','Esterno','Interno + esterno'])}
   ${inp(e,'loc.referente','Referente (es. Giovanni)')}${inp(e,'loc.tel','Telefono referente','tel')}${inp(e,'loc.maps','Link Google Maps','url')}
   ${ta(e,'loc.corrente','Corrente e spazio','Prese, distanza dal quadro, spazio per pista e sala da pranzo…')}${ta(e,'loc.accesso','Accesso e scarico','Orario montaggio, strada, parcheggio furgone…')}${ta(e,'loc.note','Altre note')}</div>
