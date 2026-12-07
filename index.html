@@ -107,10 +107,22 @@ main{flex:1;padding:8px 32px 40px}
 @keyframes compare{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .avviso{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#3a3a3c;color:var(--testo);border-radius:10px;padding:10px 16px;box-shadow:var(--ombra-alta);z-index:50;font-size:14px;max-width:min(92vw,520px);text-align:center}
 .tabbar{display:none}
+.fab{position:fixed;right:24px;bottom:24px;z-index:30;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:99px;border:0;background:linear-gradient(135deg,#0a84ff,#7a5cff);color:#fff;font-weight:700;font-size:14.5px;cursor:pointer;box-shadow:0 8px 24px rgba(10,132,255,.4)}
+.fab span{font-size:18px}
+.ai-testa{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.chat{max-height:46vh;min-height:120px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--pannello-2);border:1px solid var(--bordo);border-radius:10px}
+.msg{max-width:85%;padding:8px 12px;border-radius:14px;font-size:14.5px;white-space:pre-wrap}.msg.io{align-self:flex-end;background:var(--blu);color:#fff;border-bottom-right-radius:4px}.msg.cl{align-self:flex-start;background:#3a3a3c;border-bottom-left-radius:4px}
+.conf{display:flex;gap:8px;align-self:flex-start}
+.ai-in{display:flex;gap:8px;align-items:flex-end;margin-top:10px}.box .ai-in textarea{min-height:56px;height:56px;flex:1}
+.mic.grande{width:56px;height:56px;background:linear-gradient(135deg,#0a84ff,#7a5cff);border:0;color:#fff}.mic.grande svg{width:24px;height:24px}.mic.grande.on{background:var(--rosso)}
+.esito{margin-top:12px;background:var(--verde-chiaro);border:1px solid #1f5c2f;border-radius:10px;padding:10px 13px;white-space:pre-wrap;font-size:14.5px}
+.esito.err{background:var(--rosso-chiaro);border-color:#6b231e}
+.esempi{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.esempi button{font-size:12.5px;border:1px solid var(--bordo);background:var(--pannello-2);border-radius:99px;padding:5px 10px;cursor:pointer;color:var(--testo-2)}
 @media(max-width:860px){
  .menu{display:none}
  .barra{padding:12px 16px 10px;padding-top:max(12px,env(safe-area-inset-top))}.tit{font-size:21px}.oggi{display:none}
  main{padding:6px 14px calc(96px + env(safe-area-inset-bottom))}
+ .fab{right:14px;bottom:calc(78px + env(safe-area-inset-bottom));min-height:46px;padding:0 15px}
  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(30,30,32,.94);backdrop-filter:blur(18px);border-top:1px solid var(--bordo);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
  .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--testo-3);font-size:10.5px;font-weight:600;padding:4px 0;cursor:pointer;position:relative}
  .tabbar button svg{width:24px;height:24px}.tabbar button.attiva{color:var(--blu)}
@@ -134,6 +146,7 @@ main{flex:1;padding:8px 32px 40px}
 </div>
 <nav class="tabbar" id="tabbar"></nav>
 <div class="avviso" id="avviso" hidden></div>
+<button class="fab" type="button" id="fab" aria-label="Chiedi a Claude"><span>✦</span>Chiedi a Claude</button>
 
 <style>
 .pannello{background:var(--pannello);border:1px solid var(--bordo);border-radius:var(--raggio);box-shadow:var(--ombra);padding:18px 20px;margin-bottom:16px}
@@ -273,7 +286,7 @@ label.f.l{grid-column:1/-1}
 .box h3{margin:0 0 8px;font-size:19px}.box textarea{min-height:200px}
 #stampa{display:none}
 @media print{
- body{background:#fff;color:#000}.guscio,.tabbar,.avviso,#splash,.dlg{display:none!important}
+ body{background:#fff;color:#000}.guscio,.tabbar,.fab,.avviso,#splash,.dlg{display:none!important}
  #stampa{display:block;font:11pt/1.45 -apple-system,"Segoe UI",Arial,sans-serif;color:#000;padding:0 4mm}
  #stampa h1{font-size:18pt;margin:0 0 2mm}#stampa h2{font-size:12.5pt;margin:6mm 0 2mm;border-bottom:1.5pt solid #000;padding-bottom:1mm}
  #stampa table{width:100%;border-collapse:collapse;margin:2mm 0}#stampa th,#stampa td{border:.6pt solid #000;padding:1.6mm 2mm;text-align:left;vertical-align:top}#stampa th{background:#e6e6e6}
@@ -285,7 +298,7 @@ label.f.l{grid-column:1/-1}
 
 <script>
 {
-const VERSIONE='2.1.2';
+const VERSIONE='2.3';
 const STATI=['Richiesta','Preventivo','Confermato','Fatto','Annullato'];
 const TIPI=['Matrimonio','Festa privata','Compleanno','Bar / locale','Aziendale','Altro'];
 const MOMENTI=['Aperitivo','Ingresso sposi','Cena','Taglio torta','Primo ballo','Ballo','Chiusura','Richiesta ospiti','Da NON suonare'];
@@ -363,8 +376,8 @@ function jsonp(url){return new Promise((ok,ko)=>{const cb='__cb'+(++jn)+Date.now
 async function deezer(q){const o=await jsonp('https://api.deezer.com/search?limit=12&output=jsonp&q='+encodeURIComponent(q));if(o&&o.error)throw new Error(o.error.message||'errore Deezer');
  return(o.data||[]).map(t=>({titolo:String(t.title||''),artista:String(t.artist?.name||''),durata:+t.duration||0,link:String(t.link||''),preview:String(t.preview||''),cover:String(t.album?.cover_medium||'')}))}
 async function ytInfo(u){const o=await jsonp('https://noembed.com/embed?url='+encodeURIComponent(u));if(!o||o.error)throw new Error('video non trovato');return o}
-async function ask(prompt,json){if(!cfg.apiKey)throw new Error('manca la chiave API di Claude nelle Impostazioni');
- const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:cfg.model||'claude-sonnet-5-5',max_tokens:1500,messages:[{role:'user',content:prompt}]})});
+async function ask(prompt,json,maxT=1500){if(!cfg.apiKey)throw new Error('manca la chiave API di Claude nelle Impostazioni');
+ const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:cfg.model||'claude-sonnet-5-5',max_tokens:maxT,messages:[{role:'user',content:prompt}]})});
  const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o?.error?.message||('errore '+r.status));
  const text=(o.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('').trim();if(!json)return text;const m=text.match(/[\[{][\s\S]*[\]}]/);if(!m)throw new Error('risposta non leggibile');return JSON.parse(m[0])}
 async function cercaLuogo(q){const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&countrycodes=it&accept-language=it&q='+encodeURIComponent(q));if(!r.ok)throw new Error('ricerca non disponibile');
@@ -586,6 +599,72 @@ function ics(list,file){const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//A
  setTimeout(()=>URL.revokeObjectURL(url),60000);list.forEach(e=>{e.cal={sig:sig(e),il:today()}});persist();setTimeout(render,400)}
 const fileName=e=>(nome(e).replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-')||'serata')+'.ics';
 
+/* ---------- assistente: parli con Claude e lui cambia tutto il programma ---------- */
+let undo=null,chat=[],voce=true,attesa=null;try{voce=localStorage.getItem('djVoce')!=='0'}catch(e){}
+const SCHEMA=`Ogni serata (JSON): id, titolo, tipo (${TIPI.join('|')}), stato (${STATI.join('|')}), data "YYYY-MM-DD", inizio/fine "HH:MM", ospiti,
+cliente{nome,tel,email}, ing{con (con chi suono),cachet,quote (diviso per quante persone),spese,pagato(bool)},
+loc{nome,indirizzo,referente,tel,ambiente,corrente,accesso,note,lat,lon,km,min},
+prev{attivo(bool: ha il preventivo),partenza,opzioni[{nome,prezzo,pista,cena,dj,logistica}],perche,oraExtra (€ all'ora dopo la fine),oreExtra,inclusi[testo],scelta (indice opzione scelta, -1 nessuna),acconto,inviato},
+canzoni[{titolo,artista,momento (${MOMENTI.join('|')}),link}], strum[{nome,ok,nota}] (attrezzatura), soluzioni[{problema,soluzione}],
+incontri[{data,con,come,testo,ai}], promemoria[{data,testo,fatto}] (le "cose da fare"), riassunto, note.`;
+function parla(t){try{if(!voce||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[•✓✦]/g,'').slice(0,600));u.lang='it-IT';
+ const v=speechSynthesis.getVoices().find(v=>/^it/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function chatHtml(){return chat.length?chat.map((m,i)=>`<div class="msg ${m.r}">${esc(m.t)}</div>${m.conf&&attesa&&i===chat.length-1?'<div class="conf"><button class="btn sm verde" type="button" id="aiSi">✓ Sì, fai</button><button class="btn sm" type="button" id="aiNo">No</button></div>':''}`).join(''):'<p class="nota" style="margin:0">Parlami o scrivimi. Esempi: «gli sposi del 5 giugno hanno scelto l\'opzione B», «crea un compleanno il 20 marzo al Bar Centrale», «aggiungi le casse piccole alla dotazione standard», «quante serate ho a giugno?».</p>'}
+function dlgAI(){dlg(`<div class="ai-testa"><h3 style="margin:0;flex:1">✦ Chiedi a Claude</h3><button class="btn sm vuoto" type="button" id="aiVoce">${voce?'🔊 Voce sì':'🔇 Voce no'}</button></div>
+ <div class="chat" id="chat">${chatHtml()}</div>
+ <div class="ai-in">${cap.dict?`<button type="button" class="mic grande" id="aiMic" aria-label="Parla">${MIC}</button>`:''}<textarea id="aiT" rows="2" placeholder="${cap.dict?'Tocca il microfono e parla, oppure scrivi':'Scrivi cosa vuoi fare'}"></textarea><button class="btn blu" type="button" id="aiGo"${cap.sample?'':' disabled'}>Invia</button></div>
+ <div class="riga" id="aiAz" style="margin-top:8px">${undo?'<button class="btn sm" type="button" id="aiUndo">Annulla l\'ultima modifica</button>':''}<span style="flex:1"></span><button class="btn sm" type="button" data-close>Chiudi</button></div>
+ ${cap.sample?'':'<p class="nota" style="margin:10px 0 0">Serve la chiave API di Claude: mettila nelle Impostazioni.</p>'}`);
+ const c=$('#chat');c.scrollTop=c.scrollHeight;if(cap.sample&&cap.dict)setTimeout(()=>$('#aiMic')?.focus(),0)}
+function pulisci(o,base){const n=norm({...base,...o,id:base.id,cal:base.cal,creato:base.creato||today()});
+ n.prev.scelta=Number.isInteger(+n.prev.scelta)?+n.prev.scelta:-1;if(n.prev.scelta>=n.prev.opzioni.length)n.prev.scelta=-1;
+ if(!STATI.includes(n.stato))n.stato=base.stato||'Richiesta';if(!TIPI.includes(n.tipo))n.tipo=base.tipo||'Altro';
+ n.canzoni.forEach(c=>{if(!MOMENTI.includes(c.momento))c.momento='Ballo'});return n}
+function statoApp(){const L=Object.values(ev).map(e=>{const c=JSON.parse(JSON.stringify(e));delete c.cal;c.incontri=c.incontri.map(m=>({...m,ai:''}));return c});
+ return JSON.stringify({oggi:today(),schermata:view==='ev'?'serata aperta id='+sel+' scheda '+tab:view,dotazione_standard:kit,serate:L})}
+function aggiornaChat(){const c=$('#chat');if(!c)return;c.innerHTML=chatHtml();c.scrollTop=c.scrollHeight;const a=$('#aiAz');if(a&&undo&&!$('#aiUndo'))a.insertAdjacentHTML('afterbegin','<button class="btn sm" type="button" id="aiUndo">Annulla l\'ultima modifica</button>')}
+async function eseguiAI(testo){const t=String(testo||'').trim();if(!t||busy==='ai')return;
+ if(attesa){if(/^(s[iì]|ok|okay|va bene|confermo|conferma|vai|fai|procedi)\b/i.test(t)){chat.push({r:'io',t});conferma(true);return}if(/^(no|annulla|lascia|fermo|stop)\b/i.test(t)){chat.push({r:'io',t});conferma(false);return}attesa=null;chat[chat.length-1].conf=false}if(!cap.sample){avviso('Serve la chiave API di Claude nelle Impostazioni.');return}
+ busy='ai';chat.push({r:'io',t});chat.push({r:'cl',t:'…'});aggiornaChat();const go=$('#aiGo');if(go)go.disabled=true;
+ const storia=chat.slice(0,-2).slice(-8).map(m=>(m.r==='io'?'Andrea: ':'Assistente: ')+m.t).join('\n');
+ try{const o=await ask(`Sei l'assistente vocale dell'app "Serate DJ" di Andrea Canovi, DJ in provincia di Reggio Emilia (matrimoni, feste, bar). Parli italiano, in modo breve e diretto, come a voce.
+Puoi leggere e cambiare OGNI parte del programma: tutte le serate e i loro preventivi, canzoni, incontri, cose da fare, attrezzatura, e la dotazione standard.
+${SCHEMA}
+Stato attuale dell'app: ${statoApp()}
+${storia?'Conversazione finora:\n'+storia:''}
+Andrea dice: """${t}"""
+Regole: fai esattamente quello che chiede e lascia tutto il resto com'è. Se si riferisce a "questa serata" usa quella aperta. Trova le serate per nome, sposi, data o luogo. Date relative calcolate da oggi; senza anno usa la prossima data futura. Se gli sposi scelgono un'opzione: prev.scelta e stato "Confermato". Importi come numeri. Se una richiesta è ambigua o rischiosa (es. eliminare), chiedi conferma senza fare azioni. Se fa una domanda, rispondi usando i dati.
+Le modifiche NON vengono fatte subito: Andrea deve confermarle. Quindi se ci sono modifiche, "risposta" descrive cosa farai (es. «Sposto il matrimonio di Francesco e Cecilia al 12 giugno e metto il cachet a 900 euro. Confermi?»).
+Rispondi SOLO con JSON: {"risposta":"cosa dici ad Andrea, max 2-3 frasi","azioni":[ {"tipo":"aggiorna","serata":{serata COMPLETA aggiornata, con lo stesso id}} | {"tipo":"crea","serata":{serata completa nuova senza id}} | {"tipo":"elimina","id":"..."} | {"tipo":"dotazione","voci":["..."]} | {"tipo":"apri","id":"...","scheda":"ser|prev|inc|song|loc|kit|sol|rem|note"} ]}`,true,8000);
+  const az=Array.isArray(o?.azioni)?o.azioni.filter(a=>a&&typeof a==='object'):[];const risp=String(o?.risposta||'Fatto.');
+  const cambia=az.filter(a=>a.tipo!=='apri');
+  if(cambia.length){attesa={az};chat[chat.length-1]={r:'cl',t:risp,conf:true}}
+  else{chat[chat.length-1]={r:'cl',t:risp};applica(az)}
+  aggiornaChat();parla(risp)}
+ catch(err){chat[chat.length-1]={r:'cl',t:'Non ci sono riuscito: '+(err&&err.message||err)};aggiornaChat()}
+ busy='';if($('#aiGo'))$('#aiGo').disabled=!cap.sample}
+function applica(az){let fatte=0,apri=null;
+ if(az.some(a=>a.tipo!=='apri'))undo={ev:JSON.parse(JSON.stringify(ev)),kit:kit.slice()};
+ for(const a of az){
+  if(a.tipo==='aggiorna'&&a.serata&&ev[a.serata.id]){const v=ev[a.serata.id],ps=v.prev.scelta;const n=pulisci(a.serata,v);ev[n.id]=n;if(n.prev.scelta>=0&&n.prev.scelta!==ps)syncCachet(n);fatte++}
+  else if(a.tipo==='crea'&&a.serata){const n=pulisci(a.serata,blank());n.id=uid();if(n.prev.attivo&&!n.prev.opzioni.length)startPrev(n,true);if(n.prev.scelta>=0)syncCachet(n);ev[n.id]=n;apri=apri||{id:n.id};fatte++}
+  else if(a.tipo==='elimina'&&ev[a.id]){delete ev[a.id];if(sel===a.id){sel=null;view=lastView}fatte++}
+  else if(a.tipo==='dotazione'&&Array.isArray(a.voci)){kit=a.voci.map(String).filter(Boolean);fatte++}
+  else if(a.tipo==='apri'&&ev[a.id])apri={id:a.id,scheda:TABS.some(x=>x[0]===a.scheda)?a.scheda:null}}
+ if(fatte)persist();
+ if(apri){sel=apri.id;if(view!=='ev')lastView=view;view='ev';if(apri.scheda)tab=apri.scheda}
+ render();return fatte}
+function conferma(si){if(!attesa)return;const az=attesa.az;attesa=null;chat[chat.length-1].conf=false;
+ if(si){applica(az);chat.push({r:'cl',t:'Fatto ✓'});parla('Fatto')}else{chat.push({r:'cl',t:'Va bene, non cambio niente.'});parla('Va bene, non cambio niente')}aggiornaChat()}
+function ascolta(b){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
+ if(MS.rec){try{MS.rec.stop()}catch(e){}return}
+ try{speechSynthesis.cancel()}catch(e){}
+ const ta=$('#aiT'),rec=new SR();rec.lang='it-IT';rec.continuous=false;rec.interimResults=true;let fin='';MS.rec=rec;MS.b=b;b.classList.add('on');ta.value='';ta.placeholder='Ti ascolto…';
+ rec.onresult=x=>{let inter='';for(let i=x.resultIndex;i<x.results.length;i++){const r=x.results[i];if(r.isFinal)fin=joinT(fin,r[0].transcript);else inter=joinT(inter,r[0].transcript)}ta.value=joinT(fin,inter)};
+ rec.onerror=e=>{if(e.error==='not-allowed')avviso('Microfono non autorizzato: puoi sempre scrivere.')};
+ rec.onend=()=>{b.classList.remove('on');MS.rec=null;ta.placeholder='Tocca il microfono e parla, oppure scrivi';const t=ta.value.trim();if(t){ta.value='';eseguiAI(t)}};
+ try{rec.start()}catch(e){b.classList.remove('on');MS.rec=null}}
+
 /* ---------- dialoghi ---------- */
 function dlg(h){$('#box').innerHTML=h;$('#dlg').classList.add('on');const f=$('#box').querySelector('textarea,input,button');f&&f.focus()}
 function close(){$('#dlg').classList.remove('on')}
@@ -622,11 +701,11 @@ document.addEventListener('change',async x=>{const t=x.target;
  if(t.id==='sF'){const f=t.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o||typeof o.ev!=='object')throw 0;const n=Object.keys(o.ev).length;
   dlg(`<h3>Ripristinare la copia?</h3><p>Il file contiene ${n} serate. Quelle già presenti vengono aggiornate, le altre restano.</p><div class="riga"><button class="btn blu" type="button" id="sImpOk">Ripristina</button><button class="btn" type="button" data-close>Annulla</button></div>`);
   $('#sImpOk').onclick=()=>{Object.entries(o.ev).forEach(([k,v])=>{ev[k]=norm({...v,id:k})});if(Array.isArray(o.kit))kit=o.kit;persist();close();render();avviso(n+' serate ripristinate.')}}catch(err){avviso('Questo file non è una copia di Serate DJ.')}}});
-document.addEventListener('keydown',x=>{if(x.key==='Escape')close();if(x.key==='Enter'&&x.target.id==='sq'){x.preventDefault();$('#bSearch')?.click()}if(x.key==='Enter'&&x.target.id==='gQ'){x.preventDefault();$('#gGo')?.click()}
+document.addEventListener('keydown',x=>{if(x.key==='Escape')close();if(x.key==='Enter'&&x.target.id==='sq'){x.preventDefault();$('#bSearch')?.click()}if(x.key==='Enter'&&!x.shiftKey&&x.target.id==='aiT'){x.preventDefault();$('#aiGo')?.click()}if(x.key==='Enter'&&x.target.id==='gQ'){x.preventDefault();$('#gGo')?.click()}
  if((x.key==='Enter'||x.key===' ')&&x.target.dataset?.day){x.preventDefault();x.target.click()}});
 $('#dlg').addEventListener('click',x=>{if(x.target.id==='dlg')close()});
 document.addEventListener('click',async x=>{const b=x.target.closest('button,[data-day]');if(!b)return;const D=b.dataset,e=ev[sel];
- if(D.close!==undefined){close();return}
+ if(D.close!==undefined){close();if(D.open)open(D.open);return}
  if(D.v){if(D.v==='set'){dlgSet();return}view=D.v;lastView=D.v;sel=null;render();window.scrollTo(0,0);return}
  if(D.back!==undefined){view=lastView;sel=null;render();return}
  if(D.new!==undefined||D.newday){const n=blank();if(D.newday)n.data=D.newday;ev[n.id]=n;const pv=view==='prev'||(view==='ev'&&lastView==='prev');if(pv){startPrev(n,true)}save();if(view==='ev')view=lastView;open(n.id,pv?'prev':'ser');setTimeout(()=>(pv?$('[data-k="cliente.nome"]'):$('[data-k=titolo]'))?.focus(),0);return}
@@ -636,6 +715,13 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
  if(D.f){filt=D.f;render();return}
  if(D.pf){pfilt=D.pf;render();return}
  if(D.tab){tab=D.tab;render();return}
+ if(b.id==='fab'){dlgAI();return}
+ if(b.id==='aiGo'){const t=$('#aiT').value;$('#aiT').value='';eseguiAI(t);return}
+ if(b.id==='aiMic'){ascolta(b);return}
+ if(b.id==='aiSi'){conferma(true);return}
+ if(b.id==='aiNo'){conferma(false);return}
+ if(b.id==='aiVoce'){voce=!voce;try{localStorage.setItem('djVoce',voce?'1':'0')}catch(e){}b.textContent=voce?'🔊 Voce sì':'🔇 Voce no';if(!voce)try{speechSynthesis.cancel()}catch(e){}return}
+ if(b.id==='aiUndo'){if(undo){ev=undo.ev;kit=undo.kit;undo=null;if(sel&&!ev[sel]){sel=null;view=lastView}persist();render();chat.push({r:'cl',t:'Ho annullato l\'ultima modifica.'});aggiornaChat();b.remove()}return}
  if(b.id==='bDemo'){const n=demo();open(n.id,'prev');return}
  if(b.id==='bSync'){const P=pending(),ch=P.filter(e=>e.cal);if(ch.length){dlg(`<h3>Prima togli le vecchie</h3><p>${ch.length===1?'Una serata è cambiata':ch.length+' serate sono cambiate'} dopo che l'avevi messa nel calendario: ${esc(ch.map(nome).join(', '))}.</p><p class="nota">Nel Calendario dell'iPhone apri la vecchia versione e tocca <b>Elimina evento</b>, altrimenti la trovi doppia.</p><div class="riga"><button class="btn blu" type="button" id="bSync2">Ho capito, aggiungi</button><button class="btn" type="button" data-close>Annulla</button></div>`);return}ics(P,'serate-dj.ics');return}
  if(b.id==='bSync2'){close();ics(pending(),'serate-dj.ics');return}
