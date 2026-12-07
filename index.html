@@ -280,6 +280,8 @@ label.f.l{grid-column:1/-1}
 @keyframes respira{50%{transform:scale(1.07)}}
 @media(max-width:1100px){.widgets{grid-template-columns:repeat(2,minmax(0,1fr))}.h2{grid-row:auto}.hero{min-height:340px}}
 @media(max-width:600px){.widgets{gap:12px}.wg{padding:14px;border-radius:20px;min-height:170px}.big-n{font-size:40px}.ring{width:80px;height:80px}.ring span{width:62px;height:62px;font-size:26px}.wtodo .tl,.wprev .tl{display:none}.barre{gap:3px}}
+.consr{display:flex;gap:6px;align-items:stretch;margin-bottom:6px}.consr .cons{margin-bottom:0}
+.cfatto{flex:none;width:58px;border:0;border-radius:12px;background:var(--pannello-2);color:var(--verde);font-size:18px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.cfatto small{font-size:10.5px;color:var(--testo-2);font-weight:600}.cfatto:hover{background:var(--verde-chiaro)}
 .cons{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:var(--pannello-2);border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer;color:var(--testo)}
 .cons:hover{background:#333336}.cons .ci{font-size:20px;flex:none;width:28px;text-align:center}.cons>span:nth-child(2){flex:1;min-width:0}.cons b{display:block;font-size:14.5px}.cons small{display:block;font-size:12.5px;color:var(--testo-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cons i{font-style:normal;color:var(--testo-3);font-size:20px}
 .carte{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px}
@@ -399,7 +401,7 @@ label.f.l{grid-column:1/-1}
 
 <script>
 {
-const VERSIONE='3.0';
+const VERSIONE='3.0.1';
 const STATI=['Richiesta','Preventivo','Confermato','Fatto','Annullato'];
 const TIPI=['Matrimonio','Festa privata','Compleanno','Bar / locale','Aziendale','Altro'];
 const MOMENTI=['Aperitivo','Ingresso sposi','Cena','Taglio torta','Primo ballo','Ballo','Chiusura','Richiesta ospiti','Da NON suonare'];
@@ -553,18 +555,18 @@ function elInc(x){const d=pd(x.d),n=days(x.d);return`<button type="button" class
  <div><h4>🤝 ${esc(incTit(x.e,x.m))}</h4><p>${n!=null&&n>=0?`<span class="cd${n<=2?' caldo':''}">${n===0?'Oggi':n===1?'Domani':'tra '+n+' giorni'}</span> · `:''}${x.m.ora?'ore '+esc(x.m.ora)+' · ':''}${esc(nome(x.e))}</p></div></button>`}
 function consigli(){const td=today(),C=[],all=Object.values(ev),chi=e=>e.cliente.nome||nome(e),qd=s2=>{const n=days(s2);return n===0?'oggi':n===1?'domani':n<7?fmt(s2,{weekday:'long'}):fmt(s2,{day:'numeric',month:'short'})};
  const P=pending(),T=daTogliere();
- if(T.length)C.push({p:0,ic:'🗑',t:`Togli dal calendario iPhone ${T.length===1?'una serata non accettata':T.length+' serate non accettate'}`,sub:T.map(x=>x.nome).join(', '),az:'bTogli'});
+ if(T.length)C.push({k:'togli',p:0,ic:'🗑',t:`Togli dal calendario iPhone ${T.length===1?'una serata non accettata':T.length+' serate non accettate'}`,sub:T.map(x=>x.nome).join(', '),az:'bTogli'});
  all.forEach(e=>{if(e.stato==='Annullato')return;const st=e.stato,dd=e.data?days(e.data):null;
-  e.incontri.forEach(m=>{const n=days(m.data);if(n!=null&&n>=0&&n<=3)C.push({p:1,ic:'🤝',t:`Incontro con ${m.con||chi(e)} ${qd(m.data)}${m.ora?' alle '+m.ora:''}`,sub:nome(e),id:e.id,tab:'sposi'})});
-  if(e.prev.attivo&&(st==='Richiesta'||st==='Preventivo')&&!e.prev.inviato&&e.prev.opzioni.length)C.push({p:2,ic:'📨',t:`Manda il preventivo a ${chi(e)}`,sub:'Opzioni da '+eur(minP(e))+(e.data?' · '+fmt(e.data,{day:'numeric',month:'short'}):''),id:e.id,tab:'prev'});
-  if(st==='Preventivo'&&e.prev.inviato){const n=-days(e.prev.inviato);if(n>=7)C.push({p:3,ic:'📞',t:`Ricontatta ${chi(e)}`,sub:`Preventivo inviato ${n} giorni fa, ancora nessuna risposta`,id:e.id,tab:'prev'})}
-  if(st==='Confermato'&&dd!=null&&dd>=0&&dd<=7){const ok=e.strum.filter(x=>x.ok).length;if(e.strum.length&&ok<e.strum.length)C.push({p:1,ic:'🎛',t:`Prepara l'attrezzatura per ${nome(e)}`,sub:`${ok} di ${e.strum.length} cose caricate · ${qd(e.data)}`,id:e.id,tab:'org'})}
-  if(st==='Confermato'&&e.tipo==='Matrimonio'&&dd!=null&&dd>=0&&dd<=60&&!e.canzoni.some(c=>c.momento==='Primo ballo'))C.push({p:4,ic:'💃',t:`Chiedi a ${chi(e)} il primo ballo`,sub:'Manca la canzone del primo ballo',id:e.id,tab:'sposi'});
-  if(dd!=null&&dd>=0&&dd<=45&&e.loc.nome&&!e.loc.lat)C.push({p:6,ic:'📍',t:`Trova ${e.loc.nome} sulla mappa`,sub:'Così hai distanza e navigatore',id:e.id,tab:'ser'});
-  if(dd!=null&&dd<0&&st==='Confermato')C.push({p:5,ic:'✍️',t:`Com'è andata ${nome(e)}?`,sub:'Segnala come Fatto e scrivi il riassunto',id:e.id,tab:'org'});
-  if(dd!=null&&dd<0&&(st==='Confermato'||st==='Fatto')&&!e.ing.pagato&&num(e.ing.cachet))C.push({p:2,ic:'💶',t:`Da incassare: ${nome(e)}`,sub:pTot(e).o?'Saldo '+eur(pTot(e).saldo):'Cachet '+eur(num(e.ing.cachet)),id:e.id,tab:'ser'})});
- if(P.length)C.push({p:3,ic:'📅',t:`Aggiungi al calendario iPhone ${P.length===1?'una serata':P.length+' serate'}`,sub:'Con avvisi 7 e 2 giorni prima',az:'bSync'});
- return C.sort((a,b)=>a.p-b.p)}
+  e.incontri.forEach(m=>{const n=days(m.data);if(n!=null&&n>=0&&n<=3)C.push({k:'inc|'+e.id+'|'+m.data+(m.ora||''),p:1,ic:'🤝',t:`Incontro con ${m.con||chi(e)} ${qd(m.data)}${m.ora?' alle '+m.ora:''}`,sub:nome(e),id:e.id,tab:'sposi'})});
+  if(e.prev.attivo&&(st==='Richiesta'||st==='Preventivo')&&!e.prev.inviato&&e.prev.opzioni.length)C.push({k:'manda|'+e.id,p:2,ic:'📨',t:`Manda il preventivo a ${chi(e)}`,sub:'Opzioni da '+eur(minP(e))+(e.data?' · '+fmt(e.data,{day:'numeric',month:'short'}):''),id:e.id,tab:'prev'});
+  if(st==='Preventivo'&&e.prev.inviato){const n=-days(e.prev.inviato);if(n>=7)C.push({k:'ricontatta|'+e.id+'|'+e.prev.inviato,p:3,ic:'📞',t:`Ricontatta ${chi(e)}`,sub:`Preventivo inviato ${n} giorni fa, ancora nessuna risposta`,id:e.id,tab:'prev'})}
+  if(st==='Confermato'&&dd!=null&&dd>=0&&dd<=7){const ok=e.strum.filter(x=>x.ok).length;if(e.strum.length&&ok<e.strum.length)C.push({k:'attr|'+e.id,p:1,ic:'🎛',t:`Prepara l'attrezzatura per ${nome(e)}`,sub:`${ok} di ${e.strum.length} cose caricate · ${qd(e.data)}`,id:e.id,tab:'org'})}
+  if(st==='Confermato'&&e.tipo==='Matrimonio'&&dd!=null&&dd>=0&&dd<=60&&!e.canzoni.some(c=>c.momento==='Primo ballo'))C.push({k:'ballo|'+e.id,p:4,ic:'💃',t:`Chiedi a ${chi(e)} il primo ballo`,sub:'Manca la canzone del primo ballo',id:e.id,tab:'sposi'});
+  if(dd!=null&&dd>=0&&dd<=45&&e.loc.nome&&!e.loc.lat)C.push({k:'mappa|'+e.id,p:6,ic:'📍',t:`Trova ${e.loc.nome} sulla mappa`,sub:'Così hai distanza e navigatore',id:e.id,tab:'ser'});
+  if(dd!=null&&dd<0&&st==='Confermato')C.push({k:'andata|'+e.id,p:5,ic:'✍️',t:`Com'è andata ${nome(e)}?`,sub:'Segnala come Fatto e scrivi il riassunto',id:e.id,tab:'org'});
+  if(dd!=null&&dd<0&&(st==='Confermato'||st==='Fatto')&&!e.ing.pagato&&num(e.ing.cachet))C.push({k:'incassa|'+e.id,p:2,ic:'💶',t:`Da incassare: ${nome(e)}`,sub:pTot(e).o?'Saldo '+eur(pTot(e).saldo):'Cachet '+eur(num(e.ing.cachet)),id:e.id,tab:'ser'})});
+ if(P.length)C.push({k:'sync',p:3,ic:'📅',t:`Aggiungi al calendario iPhone ${P.length===1?'una serata':P.length+' serate'}`,sub:'Con avvisi 7 e 2 giorni prima',az:'bSync'});
+ const ign=cfg.ignorati||{};return C.filter(c=>!ign[c.k]).sort((a,b)=>a.p-b.p)}
 function vCal(){const td=today(),all=Object.values(ev),L=items(),by={};L.forEach(x=>(by[x.d]=by[x.d]||[]).push(x));
  const next=all.filter(e=>e.data>=td&&e.stato!=='Annullato').sort((a,b)=>a.data.localeCompare(b.data));const h=next[0];
  const todo=all.filter(e=>e.stato!=='Annullato'&&e.stato!=='Fatto').flatMap(e=>e.promemoria.map((p,i)=>({e,p,i})));
@@ -587,7 +589,7 @@ function vCal(){const td=today(),all=Object.values(ev),L=items(),by={};L.forEach
  const CS=consigli();
  return`<div class="widgets vista">${hero}${wMese(by,td)}
  <section class="wg w2 wcons"><div class="wh"><span class="wi" style="background:linear-gradient(135deg,#0a84ff,#7a5cff)">✦</span><b>Consigli</b><span class="wsub" style="margin:0 0 0 6px">cosa fare adesso</span></div>
-  ${CS.length?CS.slice(0,6).map(c=>`<button type="button" class="cons"${c.az?` id="${c.az}"`:` data-open="${esc(c.id)}" data-otab="${c.tab||'ser'}"`}><span class="ci">${c.ic}</span><span><b>${esc(c.t)}</b>${c.sub?`<small>${esc(c.sub)}</small>`:''}</span><i>›</i></button>`).join(''):'<p class="vuoto-msg">Tutto in ordine 👌</p>'}</section>
+  ${CS.length?CS.slice(0,6).map(c=>`<div class="consr"><button type="button" class="cons"${c.az?` id="${c.az}"`:` data-open="${esc(c.id)}" data-otab="${c.tab||'ser'}"`}><span class="ci">${c.ic}</span><span><b>${esc(c.t)}</b>${c.sub?`<small>${esc(c.sub)}</small>`:''}</span><i>›</i></button><button type="button" class="cfatto" data-cfatto="${esc(c.k)}" aria-label="Fatto, togli">✓<small>Fatto</small></button></div>`).join(''):'<p class="vuoto-msg">Tutto in ordine 👌</p>'}</section>
  <section class="wg w2 wnext"><div class="wh"><span class="wi" style="background:#bf5af2">♫</span><b>In arrivo</b><span class="wsub" style="margin:0 0 0 6px">serate e incontri</span><span class="sp"></span><button class="wlink" type="button" data-v="list">Tutte ›</button></div>
   ${[...next.slice(1).map(e=>({d:e.data,h:elItem(e)})),...L.filter(x=>x.t==='inc'&&x.d>=td).map(x=>({d:x.d+(x.m.ora||''),h:elInc(x)}))].sort((a,b)=>a.d.localeCompare(b.d)).slice(0,5).map(x=>x.h).join('')||'<p class="vuoto-msg">Nient\'altro in programma.</p>'}</section>
  <section class="wg wtodo"><div class="wh"><span class="wi" style="background:#30d158">✓</span><b>Da fare</b></div>
@@ -1092,6 +1094,15 @@ Rispondi SOLO con JSON con solo i campi detti o deducibili: {"titolo":"","tipo":
  if(b.id==='recP'){const mr=REC.mr;if(!mr)return;if(mr.state==='recording'){mr.pause();REC.tp=Date.now();b.textContent='▶ Riprendi'}else{mr.resume();REC.pausa+=Date.now()-REC.tp;b.textContent='⏸ Pausa'}return}
  if(b.id==='recS'){fineRegistrazione(true);return}
  if(b.id==='recX'){fineRegistrazione(false);avviso('Registrazione annullata.');return}
+ if(D.cfatto){const k=D.cfatto,[tipo,id]=k.split('|'),e2=ev[id];
+  if(tipo==='manda'&&e2){e2.prev.inviato=today();avviso('Segnato: preventivo inviato a '+(e2.cliente.nome||nome(e2))+'.')}
+  else if(tipo==='incassa'&&e2){e2.ing.pagato=true;avviso('Segnato come pagato.')}
+  else if(tipo==='andata'&&e2){e2.stato='Fatto';avviso('Serata segnata come fatta.')}
+  else if(tipo==='attr'&&e2){e2.strum.forEach(x=>x.ok=true);avviso('Attrezzatura segnata come caricata.')}
+  else if(tipo==='sync'){pending().forEach(x=>{x.cal={...(x.cal||{}),sig:sig(x),il:today(),tolto:false}});avviso('Segnate come già nel calendario.')}
+  else if(tipo==='togli'){segnaTolte(daTogliere())}
+  else{cfg.ignorati=cfg.ignorati||{};cfg.ignorati[k]=today();avviso('Consiglio tolto.')}
+  persist();render();return}
  if(b.id==='bTogli'){const L=daTogliere();if(L.length)dlgTogli(L);return}
  if(b.id==='bTogliOk'){const L=daTogliere();togliIcs(L);segnaTolte(L);close();avviso('Disdetta inviata al calendario dell\'iPhone.',4000);return}
  if(b.id==='bTogliFatto'){segnaTolte(daTogliere());close();return}
