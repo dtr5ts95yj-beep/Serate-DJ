@@ -284,6 +284,16 @@ label.f.l{grid-column:1/-1}
 .cfatto{flex:none;width:58px;border:0;border-radius:12px;background:var(--pannello-2);color:var(--verde);font-size:18px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.cfatto small{font-size:10.5px;color:var(--testo-2);font-weight:600}.cfatto:hover{background:var(--verde-chiaro)}
 .cons{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:var(--pannello-2);border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer;color:var(--testo)}
 .cons:hover{background:#333336}.cons .ci{font-size:20px;flex:none;width:28px;text-align:center}.cons>span:nth-child(2){flex:1;min-width:0}.cons b{display:block;font-size:14.5px}.cons small{display:block;font-size:12.5px;color:var(--testo-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cons i{font-style:normal;color:var(--testo-3);font-size:20px}
+.agday{font-size:13px;font-weight:700;color:var(--testo-2);text-transform:none;margin:16px 0 6px;padding-left:4px}
+.ap{background:var(--pannello);border:1px solid var(--bordo);border-radius:14px;margin-bottom:8px;overflow:hidden}.ap.aperto{border-color:var(--blu);box-shadow:0 0 0 3px var(--blu-chiaro)}.ap.inc{border-left:4px solid #bf5af2}
+.aph{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:var(--testo);text-align:left;padding:12px 14px;cursor:pointer}
+.apo{width:46px;flex:none;font-weight:800;font-size:15px;color:var(--blu-scuro);text-align:center}.apt{flex:1;min-width:0}.apt b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.apt small{display:block;font-size:12.5px;color:var(--testo-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apx{display:flex;gap:6px;align-items:center;flex:none}.apx small{font-size:12px;color:var(--testo-2)}.aph i{font-style:normal;color:var(--testo-3);flex:none}
+.agb{padding:4px 14px 14px;border-top:1px solid var(--bordo)}.agh{margin:16px 0 8px;font-size:14px}
+.qa{display:flex;gap:6px;align-items:center}.qa input{flex:1}.qa select{width:auto;max-width:42%}.qa .btn{min-width:44px;font-size:20px;padding:0}
+.agmom{margin-top:8px}.agmom>span{display:block;font-size:11px;color:var(--testo-3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px}
+.agsong{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--bordo)}.agsong b{font-size:14.5px}.agsong span{flex:1;font-size:13px;color:var(--testo-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.agsong .x{width:34px;height:34px;font-size:16px}
+@media(max-width:600px){.apx small{display:none}.qa{flex-wrap:wrap}.qa input{flex-basis:100%}.qa select{flex:1;max-width:none}}
 .carte{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px}
 .carta{display:flex;gap:12px;text-align:left;background:var(--pannello);border:1px solid var(--bordo);border-radius:var(--raggio);box-shadow:var(--ombra);padding:14px;cursor:pointer;width:100%;align-items:center}
 .carta:hover{border-color:var(--bordo-forte)}.carta.passata{opacity:.55}
@@ -401,7 +411,7 @@ label.f.l{grid-column:1/-1}
 
 <script>
 {
-const VERSIONE='3.0.1';
+const VERSIONE='3.1';
 const STATI=['Richiesta','Preventivo','Confermato','Fatto','Annullato'];
 const TIPI=['Matrimonio','Festa privata','Compleanno','Bar / locale','Aziendale','Altro'];
 const MOMENTI=['Aperitivo','Ingresso sposi','Cena','Taglio torta','Primo ballo','Ballo','Chiusura','Richiesta ospiti','Da NON suonare'];
@@ -412,9 +422,9 @@ const OPZ0=()=>[{nome:'Una postazione',prezzo:800,pista:'2 casse, console, 2 luc
 const TABS=[['ser','Serata'],['prev','Preventivo'],['sposi','Sposi e canzoni'],['org','Organizzazione']];
 const SUB={ser:['ser'],prev:['prev'],sposi:['inc','song'],org:['rem','kit','sol','note']};
 const T4=k=>({ser:'ser',loc:'ser',prev:'prev',inc:'sposi',song:'sposi',sposi:'sposi',kit:'org',sol:'org',rem:'org',note:'org',org:'org'})[k]||'ser';
-const ICO={cal:'<path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v5M15 3v5"/>',ser:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>',prev:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
+const ICO={ag:'<path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v5M15 3v5M8 14h3M8 17h6"/>',cal:'<path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v5M15 3v5"/>',ser:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>',prev:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
 const MIC='<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z"/></svg>';
-let songMode='cerca',ev={},view='cal',lastView='cal',sel=null,tab='ser',filt='Prossime',pfilt='Aperti',kit=KIT0.slice(),selDay=null,res=null,ideas=null,busy='',timers={};
+let songMode='cerca',ev={},view='ag',lastView='ag',sel=null,tab='ser',filt='Prossime',pfilt='Aperti',kit=KIT0.slice(),selDay=null,res=null,ideas=null,busy='',timers={};
 let cfg={apiKey:'',model:'claude-sonnet-5-5',modello:null},GEO=[];
 let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const cap={sample:false,dict:true};
@@ -613,6 +623,44 @@ function vList(){const q=($('#q')?.value||'').trim().toLowerCase(),td=today();
  <div class="carte">${L.length?L.map(e=>carta(e)).join(''):`<p class="vuoto-msg">${Object.keys(ev).length?'Nessuna serata con questo filtro.':'Ancora nessuna serata.'}</p>`}</div>
  ${Object.keys(ev).length?'':'<div class="riga"><button class="btn blu" type="button" data-new>+ Nuova serata</button><button class="btn" type="button" id="bDemo">Prova con la serata di esempio</button></div>'}</div>`}
 
+/* ---------- AGENDA: tutti gli appuntamenti, si aprono sul posto con note, canzoni e cose da fare ---------- */
+let agOpen=null,agFilt='Prossimi';
+function agItems(){const td=today(),L=[];Object.values(ev).forEach(e=>{if(e.stato==='Annullato'&&agFilt!=='Tutti')return;
+  L.push({k:'s|'+e.id,t:'serata',d:e.data||'',ora:e.inizio||'',e});
+  e.incontri.forEach((m,i)=>{if(m.data)L.push({k:'i|'+e.id+'|'+i,t:'incontro',d:m.data,ora:m.ora||'',e,m,i})})});
+ return L.filter(x=>agFilt==='Tutti'?true:agFilt==='Passati'?(x.d&&x.d<td):(!x.d||x.d>=td)).filter(x=>{const q=($('#agQ')?.value||'').trim().toLowerCase();return!q||JSON.stringify([nome(x.e),x.e.cliente,x.e.loc.nome,x.e.canzoni,x.e.note,x.m]).toLowerCase().includes(q)})
+  .sort((a,b)=>agFilt==='Passati'?(b.d+b.ora).localeCompare(a.d+a.ora):((a.d||'9')+a.ora).localeCompare((b.d||'9')+b.ora))}
+function agCorpo(x){const e=x.e;
+ if(x.t==='incontro'){const m=x.m,i=x.i;return`<div class="agb"><div class="griglia">${rin('incontri',i,'data',m.data,'Data','date')}${rin('incontri',i,'ora',m.ora||'','Ora','time')}${rin('incontri',i,'con',m.con,'Con chi')}</div>
+  <label class="f l" style="margin-top:10px">Cosa ci siamo detti<div class="tw"><textarea id="ag-m-${i}" data-r="incontri" data-i="${i}" data-f="testo" placeholder="Opzione scelta, canzoni, orari, richieste…">${esc(m.testo)}</textarea>${micB('ag-m-'+i)}</div></label>
+  ${trHtml(m,i)}<div class="riga"><button class="btn sm" type="button" data-open="${esc(e.id)}" data-otab="sposi">Apri la serata ›</button></div></div>`}
+ const T=pTot(e),grp=MOMENTI.map(mo=>({mo,l:e.canzoni.map((c,i)=>({c,i})).filter(z=>(z.c.momento||'Ballo')===mo)})).filter(z=>z.l.length);
+ return`<div class="agb">
+  <div class="griglia">${inp(e,'data','Data','date')}${inp(e,'inizio','Inizio','time')}${sl(e,'stato','Stato',STATI)}<div class="luogo">${inp(e,'loc.nome','Luogo')}<button class="btn sm" type="button" data-geo>📍</button></div></div>
+  <h5 class="agh">📝 Note</h5><div class="tw"><textarea id="ag-note" data-k="note" placeholder="Accordi, richieste, cose da ricordare…">${esc(e.note)}</textarea>${micB('ag-note')}</div>
+  <h5 class="agh">🎵 Canzoni${e.canzoni.length?' · '+e.canzoni.length:''}</h5>
+  <div class="qa"><input id="qaT" type="text" placeholder="Artista - Titolo (es. Ed Sheeran - Perfect)" autocomplete="off"><select id="qaM">${MOMENTI.map(mo=>`<option${mo==='Ballo'?' selected':''}>${mo}</option>`).join('')}</select><button class="btn blu" type="button" id="qaS">+</button></div>
+  ${grp.map(G=>`<div class="agmom"><span>${esc(G.mo)}</span>${G.l.map(({c,i})=>`<div class="agsong"><b>${esc(c.titolo||'Senza titolo')}</b><span>${esc(c.artista)}</span><a class="lk" href="https://www.youtube.com/results?search_query=${encodeURIComponent((c.artista||'')+' '+(c.titolo||''))}" target="_blank" rel="noopener">▶</a>${del('canzoni',i)}</div>`).join('')}</div>`).join('')}
+  <h5 class="agh">✓ Cose da fare${e.promemoria.length?' · '+e.promemoria.filter(p=>!p.fatto).length+' aperte':''}</h5>
+  <div class="qa"><input id="qaP" type="text" placeholder="Aggiungi una cosa da fare…" autocomplete="off"><button class="btn blu" type="button" id="qaPS">+</button></div>
+  ${e.promemoria.map((p,i)=>`<label class="pm${p.fatto?' fatto':''}"><input type="checkbox" data-r="promemoria" data-i="${i}" data-f="fatto"${p.fatto?' checked':''}><span>${esc(p.testo)}${p.data?`<small>entro ${esc(fmt(p.data,{day:'numeric',month:'short'}))}</small>`:''}</span></label>`).join('')}
+  <div class="riga" style="margin-top:12px"><button class="btn sm" type="button" data-open="${esc(e.id)}">Scheda completa ›</button>${e.prev.attivo?`<button class="btn sm" type="button" data-open="${esc(e.id)}" data-otab="prev">Preventivo${T.o?' · '+esc(eur(T.t)):e.prev.opzioni.length?' · da '+esc(eur(minP(e))):''}</button>`:''}<button class="btn sm vuoto" type="button" data-agnuovoinc="${esc(e.id)}">+ Incontro</button></div></div>`}
+function vAg(){const L=agItems(),td=today();let ultimo='',h='';
+ L.forEach(x=>{const g2=x.d?x.d:'senza';if(g2!==ultimo){ultimo=g2;const n=x.d?days(x.d):null;h+=`<div class="agday">${x.d?esc(cap1(fmt(x.d,{weekday:'long',day:'numeric',month:'long'}))):'Senza data'}${n!=null&&n>=0&&n<=7?` <span class="cd${n<=2?' caldo':''}">${n===0?'oggi':n===1?'domani':'tra '+n+' giorni'}</span>`:''}</div>`}
+  const e=x.e,open=agOpen===x.k,inc=x.t==='incontro',fatte=e.promemoria.filter(p=>p.fatto).length;
+  h+=`<div class="ap${open?' aperto':''}${inc?' inc':''}"><button type="button" class="aph" data-ap="${esc(x.k)}" aria-expanded="${open}"><span class="apo">${x.ora?esc(x.ora):inc?'🤝':'—'}</span>
+   <span class="apt"><b>${inc?'🤝 Incontro'+(x.m.con?' con '+esc(x.m.con):''):esc(nome(e))}</b><small>${inc?esc(nome(e)):esc([e.tipo,e.loc.nome,e.ing.con&&'con '+e.ing.con].filter(Boolean).join(' · '))}</small></span>
+   <span class="apx">${inc?'':`<span class="chip ${esc(e.stato)}">${esc(e.stato)}</span>`}${!inc&&e.canzoni.length?`<small>🎵${e.canzoni.length}</small>`:''}${!inc&&e.promemoria.length?`<small>✓${fatte}/${e.promemoria.length}</small>`:''}</span><i>${open?'⌃':'⌄'}</i></button>
+   ${open?agCorpo(x):''}</div>`});
+ return`<div class="vista ag"><div class="filtri">${['Prossimi','Passati','Tutti'].map(f=>`<button type="button" class="filtro" data-agf="${f}" aria-pressed="${f===agFilt}">${f}</button>`).join('')}
+  <input id="agQ" type="search" placeholder="Cerca sposi, luogo, canzone…" aria-label="Cerca" style="max-width:280px;margin-left:auto;min-height:36px"></div>
+  <div class="riga" style="margin:0 0 12px"><button class="btn blu" type="button" data-new>+ Serata</button><button class="btn" type="button" id="agInc">+ Incontro</button></div>
+  ${h||`<p class="vuoto-msg">${Object.keys(ev).length?'Niente qui.':'Ancora nessun appuntamento. Tocca «+ Serata».'}</p>${Object.keys(ev).length?'':'<div class="riga"><button class="btn" type="button" id="bDemo">Prova con la serata di esempio</button></div>'}`}</div>`}
+function dlgNuovoInc(eid){const S=Object.values(ev).filter(e=>e.stato!=='Annullato').sort((a,b)=>(a.data||'9').localeCompare(b.data||'9'));
+ if(!S.length){avviso('Crea prima una serata.');return}
+ dlg(`<h3>Nuovo incontro</h3><label class="f">Per la serata<select id="niS">${S.map(e=>`<option value="${esc(e.id)}"${e.id===eid?' selected':''}>${esc(nome(e))}${e.data?' · '+esc(fmt(e.data,{day:'numeric',month:'short'})):''}</option>`).join('')}</select></label>
+ <div class="griglia" style="margin-top:10px"><label class="f">Data<input id="niD" type="date" value="${today()}"></label><label class="f">Ora<input id="niO" type="time"></label><label class="f">Con chi<input id="niC" type="text" placeholder="Es. gli sposi, Giovanni"></label><label class="f">Come<select id="niW">${['Di persona','Telefono','WhatsApp','Videochiamata'].map(x=>`<option>${x}</option>`).join('')}</select></label></div>
+ <div class="riga"><button class="btn blu" type="button" id="niOk">Aggiungi</button><button class="btn" type="button" data-close>Annulla</button></div>`)}
 /* ---------- pagina preventivi ---------- */
 function vPrev(){const all=Object.values(ev).filter(e=>e.prev.attivo);
  const L=all.filter(e=>pfilt==='Tutti'||(pfilt==='Aperti'?(e.stato==='Richiesta'||e.stato==='Preventivo'):pfilt==='Accettati'?(e.stato==='Confermato'||e.stato==='Fatto'):e.stato==='Annullato'))
@@ -718,18 +766,18 @@ function vEv(){const e=ev[sel];const c={sposi:e.canzoni.length+e.incontri.length
  <div id="panel">${panel(e)}</div></div>`}
 
 /* ---------- disegno ---------- */
-const MENU=[['cal','HOME','Home'],['list','SERATE','Serate'],['prev','PREVENTIVI','Preventivi'],['set','IMPOSTAZIONI','Impostazioni']];
+const MENU=[['ag','AGENDA','Agenda'],['cal','HOME','Home'],['prev','PREVENTIVI','Preventivi'],['set','IMPOSTAZIONI','Impostazioni']];
 function render(){const v=view==='ev'?lastView:view;
  const aperti=Object.values(ev).filter(e=>e.prev.attivo&&(e.stato==='Richiesta'||e.stato==='Preventivo')).length,P=pending().length;
- const cnt={prev:aperti,cal:P};
+ const cnt={prev:aperti};
  $('#voci').innerHTML=MENU.map(([k,l])=>`<button type="button" class="voce${k===v?' attiva':''}" data-v="${k}"><svg class="ico" viewBox="0 0 24 24">${ICO[k==='list'?'ser':k]}</svg><span>${l}</span>${cnt[k]?`<i class="cont">${cnt[k]}</i>`:''}</button>`).join('');
  $('#tabbar').innerHTML=MENU.map(([k,,l])=>`<button type="button" class="${k===v?'attiva':''}" data-v="${k}"><svg class="ico" viewBox="0 0 24 24">${ICO[k==='list'?'ser':k]}</svg>${l}${cnt[k]?`<i class="cont">${cnt[k]}</i>`:''}</button>`).join('');
- const H={cal:['Ciao Andrea','Ecco le tue serate'],list:['Serate','Tutte le serate, passate e future'],prev:['Preventivi','Opzioni, prezzi e cose da fare per ogni richiesta']};
+ const H={ag:['Agenda','Serate e incontri: tocca per aprire note, canzoni e cose da fare'],cal:['Ciao Andrea','Ecco le tue serate'],list:['Serate','Tutte le serate, passate e future'],prev:['Preventivi','Opzioni, prezzi e cose da fare per ogni richiesta']};
  if(view==='ev'){const e=ev[sel];$('#tit').textContent=tab==='prev'?'Preventivo':'Serata';$('#sotto').textContent=nome(e)}else{$('#tit').textContent=H[view][0];$('#sotto').textContent=H[view][1]}
  $('#newlab').textContent=(view==='prev'||(view==='ev'&&lastView==='prev'))?'Nuovo preventivo':'Nuova serata';
- $('#view').innerHTML=view==='cal'?vCal():view==='list'?vList():view==='prev'?vPrev():vEv()}
+ $('#view').innerHTML=view==='ag'?vAg():view==='cal'?vCal():view==='list'?vList():view==='prev'?vPrev():vEv()}
 function panelOnly(){const p=$('#panel');if(p)p.innerHTML=panel(ev[sel])}
-function refresh(){const e=ev[sel];if(!e)return;$('#testata').innerHTML=testata(e);$('#sotto').textContent=nome(e);
+function refresh(){const e=ev[sel];if(!e)return;if(view==='ag'){const h=document.querySelector('.ap.aperto .apt b');if(h&&agOpen&&agOpen.startsWith('s|'))h.textContent=nome(e);return}$('#testata').innerHTML=testata(e);$('#sotto').textContent=nome(e);
  const s=$('#split');if(s)s.innerHTML=splitHtml(e);const t=$('#tot');if(t)t.innerHTML=totHtml(e)}
 function open(id,t){sel=id;if(view!=='ev')lastView=view;view='ev';tab=T4(t||(lastView==='prev'?'prev':'ser'));res=null;ideas=null;render();window.scrollTo(0,0)}
 
@@ -879,26 +927,43 @@ function applicaPatch(e,a){const n=JSON.parse(JSON.stringify(e));
 function impostazioniAttuali(){return{modello_claude:cfg.model,voce_attiva:voce,dotazione_standard:kit,modello_preventivo:MOD()}}
 function statoApp(){const L=Object.values(ev).map(e=>{const c=JSON.parse(JSON.stringify(e));delete c.cal;delete c.riassuntoAI;c.incontri=c.incontri.map(m=>({data:m.data,con:m.con,come:m.come,testo:m.testo}));if(c.loc){delete c.loc.lat;delete c.loc.lon;delete c.loc.km;delete c.loc.min}return c});
  return JSON.stringify({oggi:today(),schermata:view==='ev'?'serata aperta id='+sel+' scheda '+tab:view,impostazioni:impostazioniAttuali(),serate:L})}
+/* Claude vero: istruzioni di sistema, conversazione con memoria, e uno strumento apposta per le modifiche */
+async function chiamaClaude({system,messages,tools,maxT=3000,signal,modello}){if(!cfg.apiKey)throw new Error('manca la chiave API di Claude nelle Impostazioni');
+ const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':cfg.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+  body:JSON.stringify({model:modello||cfg.model||'claude-sonnet-5-5',max_tokens:maxT,system,messages,...(tools?{tools,tool_choice:{type:'auto'}}:{})})});
+ const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o?.error?.message||('errore '+r.status));return o}
+const STRUMENTO={name:'proponi_modifiche',description:"Propone ad Andrea modifiche ai dati dell'app Serate DJ. Le modifiche NON vengono applicate subito: Andrea vede l'elenco e conferma. Usalo solo quando Andrea chiede di cambiare, aggiungere, creare o eliminare qualcosa.",
+ input_schema:{type:'object',properties:{azioni:{type:'array',description:'Elenco di azioni',items:{type:'object',properties:{
+  tipo:{type:'string',enum:['modifica','crea','elimina','impostazioni','apri']},
+  id:{type:'string',description:'id della serata (per modifica, elimina, apri)'},
+  imposta:{type:'object',description:'percorso con il punto → nuovo valore, es. {"data":"2027-06-12","ing.cachet":900,"prev.scelta":1,"stato":"Confermato"}'},
+  aggiungi:{type:'object',description:'lista → elementi da aggiungere, es. {"canzoni":[{"titolo":"Perfect","artista":"Ed Sheeran","momento":"Primo ballo"}]}'},
+  rimuovi:{type:'object',description:'lista → indici da togliere (da 0)'},
+  cambia:{type:'array',description:'[{lista,indice,campi}] per modificare un elemento di una lista',items:{type:'object'}},
+  serata:{type:'object',description:'per crea: i campi della nuova serata'},
+  valori:{type:'object',description:'per impostazioni: solo le chiavi da cambiare tra modello_claude, voce_attiva, dotazione_standard, modello_preventivo'},
+  scheda:{type:'string',enum:['ser','prev','sposi','org']}},required:['tipo']}}},required:['azioni']}};
+function storiaMessaggi(){const M=[];chat.forEach(m=>{if(m.t==='…')return;const role=m.r==='io'?'user':'assistant';let t=(m.vero||m.t)+(m.azioni?'\n[Avevo proposto queste modifiche: '+m.azioni+']':'');if(M.length&&M[M.length-1].role===role)M[M.length-1].content+='\n'+t;else M.push({role,content:t})});
+ while(M.length&&M[0].role!=='user')M.shift();return M.slice(-16)}
 async function eseguiAI(testo,mostra){const t=String(testo||'').trim();if(!t||busy==='ai')return;
  if(attesa){if(/^(s[iì]|ok|okay|va bene|confermo|conferma|vai|fai|procedi)\b/i.test(t)){chat.push({r:'io',t});conferma(true);return}if(/^(no|annulla|lascia|fermo|stop)\b/i.test(t)){chat.push({r:'io',t});conferma(false);return}attesa=null;const u=chat[chat.length-1];if(u)u.conf=false}
  if(!cap.sample){avviso('Serve la chiave API di Claude nelle Impostazioni.');return}
- busy='ai';chat.push({r:'io',t:mostra||t});chat.push({r:'cl',t:'…'});aggiornaAss();
- const storia=chat.slice(0,-2).slice(-8).map(m=>(m.r==='io'?'Andrea: ':'Assistente: ')+m.t).join('\n');
+ busy='ai';chat.push({r:'io',t:mostra||t,vero:t});chat.push({r:'cl',t:'…'});aggiornaAss();
  aiCtl=new AbortController();const t0=Date.now();const tick=setInterval(()=>{const st=$('#cvStato');if(st&&CV.stato==='penso')st.textContent='Ci penso… '+Math.round((Date.now()-t0)/1000)+' s'},1000);
- try{const o=await ask(`Sei l'assistente dell'app "Serate DJ" di Andrea Canovi, DJ in provincia di Reggio Emilia (matrimoni, feste, bar). Parli italiano in modo naturale e breve, come al telefono: frasi corte, niente elenchi, simboli o markdown.
-Puoi leggere e cambiare OGNI parte del programma: tutte le serate e i loro preventivi, canzoni, incontri, cose da fare, attrezzatura, e le impostazioni (modello_claude: claude-sonnet-5-5|claude-haiku-5-5|claude-opus-5-5, voce_attiva, dotazione_standard, modello_preventivo{opzioni,inclusi,perche,partenza,oraExtra}). Mai la chiave API.
+ const aVoce=CV.modo==='voce';
+ const system=`Sei Claude, l'assistente personale di Andrea Canovi dentro la sua app "Serate DJ". Andrea è un DJ "vecchio stampo" della provincia di Reggio Emilia (parte da Castelnovo ne' Monti): suona a matrimoni, feste private e bar, pubblico ideale 35-40 anni, genere club/house con remix e mashup, ama Purple Disco Machine, HUGEL, Claptone e l'italo dance anni 2000.
+Comportati come Claude in una normale conversazione: sei sveglio, ragioni, capisci anche frasi dette in fretta o trascritte male dal microfono, ricordi quello che vi siete detti, e puoi parlare di tutto (musica, consigli per le serate, scalette, come rispondere agli sposi, prezzi…), non solo dei dati dell'app.
+${aVoce?'Stai parlando A VOCE: rispondi come al telefono, frasi corte e naturali, niente elenchi, simboli o markdown, numeri scritti in modo che si leggano bene.':'Stai scrivendo in chat: risposte chiare e brevi, al massimo qualche riga.'}
+Hai accesso a tutti i dati dell'app (qui sotto). Quando Andrea vuole cambiare, aggiungere, creare o eliminare qualcosa usa lo strumento proponi_modifiche: le modifiche non partono finché lui non conferma, quindi nel testo dì in una frase cosa cambierai e chiedi conferma. Per le domande rispondi usando i dati, senza strumento. Se qualcosa è ambiguo chiedi. Non inventare dati.
+Regole sui dati: "questa serata" = quella aperta. Trova le serate per nome, sposi, data o luogo. Date relative da oggi (${today()}, ${fmt(today())}); senza anno la prossima data futura. Se gli sposi scelgono un'opzione: prev.scelta (indice, A=0) e stato "Confermato". Importi come numeri. Le "cose da fare" sono la lista promemoria. Mai toccare la chiave API.
 ${SCHEMA}
-Stato attuale dell'app: ${statoApp()}
-${storia?'Conversazione finora:\n'+storia:''}
-Andrea dice: """${t}"""
-Regole: fai esattamente quello che chiede e lascia tutto il resto com'è. "Questa serata" = quella aperta. Trova le serate per nome, sposi, data o luogo. Date relative da oggi; senza anno la prossima data futura. Se gli sposi scelgono un'opzione: prev.scelta e stato "Confermato". Importi come numeri. Se è ambiguo o rischioso (es. eliminare) chiedi prima, senza azioni. Alle domande rispondi con i dati.
-Le modifiche non vengono fatte subito: Andrea le conferma. Se ci sono modifiche, "risposta" dice cosa farai e chiede conferma (es. «Sposto il matrimonio di Francesco e Cecilia al 12 giugno e metto il cachet a 900 euro. Confermi?»).
-Per cambiare una serata manda SOLO le differenze con "modifica": "imposta" usa percorsi con il punto (es. "data", "ing.cachet", "prev.scelta", "loc.referente"); "aggiungi"/"rimuovi"/"cambia" lavorano sulle liste canzoni, promemoria, strum, soluzioni, incontri, prev.opzioni, prev.inclusi (indici da 0).
-Rispondi SOLO con JSON: {"risposta":"max 2-3 frasi","azioni":[ {"tipo":"modifica","id":"...","imposta":{"percorso":valore},"aggiungi":{"lista":[elementi]},"rimuovi":{"lista":[indici]},"cambia":[{"lista":"promemoria","indice":0,"campi":{"fatto":true}}]} | {"tipo":"crea","serata":{titolo,tipo,data,...solo i campi noti}} | {"tipo":"elimina","id":"..."} | {"tipo":"impostazioni","valori":{solo le chiavi da cambiare}} | {"tipo":"apri","id":"...","scheda":"ser|prev|sposi|org"} ]}`,true,2500,aiCtl.signal,CV.modo==='voce'&&cfg.voceVeloce!==false?'claude-haiku-5-5':undefined);
-  let az=Array.isArray(o?.azioni)?o.azioni.filter(a=>a&&typeof a==='object'):[];
+Impostazioni attuali e tutte le serate (JSON): ${statoApp()}`;
+ try{const o=await chiamaClaude({system,messages:storiaMessaggi(),tools:[STRUMENTO],maxT:4000,signal:aiCtl.signal,modello:aVoce&&cfg.voceVeloce===true?'claude-haiku-5-5':undefined});
+  const testoR=(o.content||[]).filter(c=>c.type==='text').map(c=>c.text).join(' ').trim();
+  let az=[];(o.content||[]).filter(c=>c.type==='tool_use'&&c.name==='proponi_modifiche').forEach(c=>{const A=c.input&&c.input.azioni;if(Array.isArray(A))az.push(...A.filter(a=>a&&typeof a==='object'))});
   az=az.map(a=>a.tipo==='modifica'&&ev[a.id]?{tipo:'aggiorna',serata:applicaPatch(ev[a.id],a)}:a).filter(a=>a.tipo!=='modifica');
-  const risp=String(o?.risposta||'Fatto.'),cambia=az.filter(a=>a.tipo!=='apri');
-  if(cambia.length){attesa={az,ante:anteprima(az)};chat[chat.length-1]={r:'cl',t:risp,conf:true}}
+  const cambia=az.filter(a=>a.tipo!=='apri');const risp=testoR||(cambia.length?'Ecco cosa cambierei. Confermi?':'Fatto.');
+  if(cambia.length){const ante=anteprima(az);attesa={az,ante};chat[chat.length-1]={r:'cl',t:risp,conf:true,azioni:ante.map(x=>x.t+': '+x.righe.join('; ')).join(' | ')}}
   else{chat[chat.length-1]={r:'cl',t:risp};applica(az)}
   clearInterval(tick);busy='';aggiornaAss();await parla(risp)}
  catch(err){clearInterval(tick);busy='';const ann=err&&err.name==='AbortError';chat[chat.length-1]={r:'cl',t:ann?'Ok, mi fermo.':'Non ci sono riuscito: '+(err&&err.message||err)};aggiornaAss();if(!ann)await parla('Non ci sono riuscito.')}
@@ -1009,7 +1074,7 @@ function dlgSet(){dlg(`<h3>Impostazioni</h3>
  <h3 style="margin-top:18px;font-size:16px">Voce di Claude</h3>
  <div class="griglia"><label class="f">Voce<select id="sV"><option value="">Automatica (la migliore)</option>${(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^it/i.test(v.lang)).map(v=>`<option${cfg.voce===v.name?' selected':''}>${esc(v.name)}</option>`).join('')}</select></label>
  <label class="f">Velocità<select id="sR">${[['0.95','Lenta'],['1.05','Normale'],['1.15','Veloce']].map(([v,l])=>`<option value="${v}"${String(cfg.vel||'1.05')===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
- <div class="riga" style="margin-top:8px"><button class="btn sm" type="button" id="sProvaV">▶ Prova la voce</button><label class="pm" style="border:0;padding:0"><input type="checkbox" id="sVel"${cfg.voceVeloce!==false?' checked':''}><span>Risposte rapide a voce</span></label></div>
+ <div class="riga" style="margin-top:8px"><button class="btn sm" type="button" id="sProvaV">▶ Prova la voce</button><label class="pm" style="border:0;padding:0"><input type="checkbox" id="sVel"${cfg.voceVeloce===true?' checked':''}><span>Risposte più rapide a voce (meno brillanti)</span></label></div>
  <p class="nota" style="margin:6px 0 0">Per una voce più naturale: su iPhone vai in Impostazioni → Accessibilità → Contenuti letti → Voci → Italiano e scarica una voce «Avanzata» (es. Alice o Federica), poi sceglila qui.</p>
  
 <label class="f" style="margin-top:12px">Modello<select id="sM">${[['claude-sonnet-5-5','Sonnet (consigliato)'],['claude-haiku-5-5','Haiku (più economico)'],['claude-opus-5-5','Opus (il più bravo)']].map(([v,l])=>`<option value="${v}"${cfg.model===v?' selected':''}>${l}</option>`).join('')}</select></label>
@@ -1026,7 +1091,7 @@ function demo(){const n=blank();Object.assign(n,{titolo:'Matrimonio Francesco e 
 /* ---------- interazioni ---------- */
 document.addEventListener('input',x=>{const t=x.target,e=ev[sel];
  if(t.dataset&&t.dataset.voce!==undefined&&e){const m=e.incontri[+t.dataset.i];m.nomi=m.nomi||{};m.nomi[t.dataset.voce]=t.value.trim();save();clearTimeout(timers.v);timers.v=setTimeout(()=>{const el=document.activeElement;const k=el&&el.dataset?el.dataset.voce:null;panelOnly();if(k){const n=document.querySelector(`[data-voce="${k}"][data-i="${t.dataset.i}"]`);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}},900);return}
- if(t.id==='q'){const p=t.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(p,p);return}
+ if(t.id==='q'||t.id==='agQ'){const id=t.id,p=t.selectionStart,v=t.value;render();const q=$('#'+id);q.value=v;q.focus();q.setSelectionRange(p,p);return}
  if(!e)return;
  if(t.dataset.k){let v=t.type==='checkbox'?t.checked:t.value;sv(e,t.dataset.k,v);save();refresh();return}
  if(t.dataset.inc){e.prev.inclusi[+t.dataset.inc]=t.value;save();return}
@@ -1045,7 +1110,7 @@ document.addEventListener('change',async x=>{const t=x.target;
  if(t.id==='sF'){const f=t.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o||typeof o.ev!=='object')throw 0;const n=Object.keys(o.ev).length;
   dlg(`<h3>Ripristinare la copia?</h3><p>Il file contiene ${n} serate. Quelle già presenti vengono aggiornate, le altre restano.</p><div class="riga"><button class="btn blu" type="button" id="sImpOk">Ripristina</button><button class="btn" type="button" data-close>Annulla</button></div>`);
   $('#sImpOk').onclick=()=>{Object.entries(o.ev).forEach(([k,v])=>{ev[k]=norm({...v,id:k})});if(Array.isArray(o.kit))kit=o.kit;persist();close();render();avviso(n+' serate ripristinate.')}}catch(err){avviso('Questo file non è una copia di Serate DJ.')}}});
-document.addEventListener('keydown',x=>{if(x.key==='Escape')close();if(x.key==='Enter'&&x.target.id==='sq'){x.preventDefault();$('#bSearch')?.click()}if(x.key==='Enter'&&!x.shiftKey&&x.target.id==='cvT'){x.preventDefault();$('#cvInvia')?.click()}if(x.key==='Enter'&&!x.shiftKey&&x.target.id==='aiT'){x.preventDefault();$('#aiGo')?.click()}if(x.key==='Enter'&&x.target.id==='gQ'){x.preventDefault();$('#gGo')?.click()}
+document.addEventListener('keydown',x=>{if(x.key==='Escape')close();if(x.key==='Enter'&&x.target.id==='sq'){x.preventDefault();$('#bSearch')?.click()}if(x.key==='Enter'&&!x.shiftKey&&x.target.id==='cvT'){x.preventDefault();$('#cvInvia')?.click()}if(x.key==='Enter'&&!x.shiftKey&&x.target.id==='aiT'){x.preventDefault();$('#aiGo')?.click()}if(x.key==='Enter'&&x.target.id==='qaT'){x.preventDefault();$('#qaS')?.click()}if(x.key==='Enter'&&x.target.id==='qaP'){x.preventDefault();$('#qaPS')?.click()}if(x.key==='Enter'&&x.target.id==='gQ'){x.preventDefault();$('#gGo')?.click()}
  if((x.key==='Enter'||x.key===' ')&&(x.target.dataset?.day||x.target.getAttribute?.('role')==='button')&&x.target.tagName!=='BUTTON'){x.preventDefault();x.target.click()}});
 $('#dlg').addEventListener('click',x=>{if(x.target.id==='dlg')close()});
 document.addEventListener('click',async x=>{const b=x.target.closest('button,[data-day],a,[role=button]');if(!b||b.tagName==='A')return;const D=b.dataset,e=ev[sel];
@@ -1103,6 +1168,11 @@ Rispondi SOLO con JSON con solo i campi detti o deducibili: {"titolo":"","tipo":
  if(b.id==='bTogli'){const L=daTogliere();if(L.length)dlgTogli(L);return}
  if(b.id==='bTogliOk'){const L=daTogliere();togliIcs(L);segnaTolte(L);close();avviso('Disdetta inviata al calendario dell\'iPhone.',4000);return}
  if(b.id==='bTogliFatto'){segnaTolte(daTogliere());close();return}
+ if(D.ap){const k=D.ap;agOpen=agOpen===k?null:k;if(agOpen)sel=k.split('|')[1];render();if(agOpen)setTimeout(()=>{const el=document.querySelector('.ap.aperto');el&&el.scrollIntoView({block:'start',behavior:'smooth'})},30);return}
+ if(D.agf){agFilt=D.agf;render();return}
+ if(b.id==='agInc'){dlgNuovoInc(sel);return}
+ if(D.agnuovoinc){dlgNuovoInc(D.agnuovoinc);return}
+ if(b.id==='niOk'){const e2=ev[$('#niS').value];if(!e2)return;const m={id:uid(),data:$('#niD').value||today(),ora:$('#niO').value,con:$('#niC').value.trim()||e2.cliente.nome||'',come:$('#niW').value,testo:'',ai:''};e2.incontri.unshift(m);save();close();sel=e2.id;agOpen='i|'+e2.id+'|0';if(view!=='ag'){view='ag';lastView='ag'}render();avviso('Incontro aggiunto: lo trovi anche nel calendario.');return}
  if(b.id==='bDemo'){const n=demo();open(n.id,'prev');return}
  if(b.id==='bSync'){const P=pending(),ch=P.filter(e=>e.cal);if(ch.length){dlg(`<h3>Prima togli le vecchie</h3><p>${ch.length===1?'Una serata è cambiata':ch.length+' serate sono cambiate'} dopo che l'avevi messa nel calendario: ${esc(ch.map(nome).join(', '))}.</p><p class="nota">Nel Calendario dell'iPhone apri la vecchia versione e tocca <b>Elimina evento</b>, altrimenti la trovi doppia.</p><div class="riga"><button class="btn blu" type="button" id="bSync2">Ho capito, aggiungi</button><button class="btn" type="button" data-close>Annulla</button></div>`);return}ics(P,'serate-dj.ics');return}
  if(b.id==='bSync2'){close();ics(pending(),'serate-dj.ics');return}
@@ -1141,6 +1211,8 @@ Rispondi SOLO con JSON con solo i campi detti o deducibili: {"titolo":"","tipo":
  if(b.id==='usePrev'){syncCachet(e);save();render();return}
  if(D.mic){const t=document.getElementById(D.mic);if(t)micToggle(b,t);return}
  if(D.play){const t=res.l[+D.play];if(t)play(b,t.preview);return}
+ if(b.id==='qaS'){const v=$('#qaT').value.trim();if(!v){$('#qaT').focus();return}const p2=v.split(/\s+[-–]\s+/);addSong(e,p2.length>1?{artista:p2[0],titolo:p2.slice(1).join(' - '),momento:$('#qaM').value}:{titolo:v,momento:$('#qaM').value});const mo=$('#qaM').value;render();const t=$('#qaT');if(t){t.focus();$('#qaM').value=mo}return}
+ if(b.id==='qaPS'){const v=$('#qaP').value.trim();if(!v){$('#qaP').focus();return}e.promemoria.push({testo:v,data:'',fatto:false});save();render();$('#qaP')?.focus();return}
  if(b.id==='bRec'){if(!cfg.aaiKey){avviso('Prima metti la chiave di AssemblyAI nelle Impostazioni.');dlgSet();return}avviaRegistrazione(e);return}
  if(b.id==='bAudio'){if(!cfg.aaiKey){avviso('Prima metti la chiave di AssemblyAI nelle Impostazioni.');dlgSet();return}$('#fAudio').click();return}
  if(D.retr){const m=e.incontri[+D.retr];trascrivi(e.id,m.id);return}
