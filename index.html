@@ -280,6 +280,8 @@ label.f.l{grid-column:1/-1}
 @keyframes respira{50%{transform:scale(1.07)}}
 @media(max-width:1100px){.widgets{grid-template-columns:repeat(2,minmax(0,1fr))}.h2{grid-row:auto}.hero{min-height:340px}}
 @media(max-width:600px){.widgets{gap:12px}.wg{padding:14px;border-radius:20px;min-height:170px}.big-n{font-size:40px}.ring{width:80px;height:80px}.ring span{width:62px;height:62px;font-size:26px}.wtodo .tl,.wprev .tl{display:none}.barre{gap:3px}}
+.cons{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:var(--pannello-2);border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer;color:var(--testo)}
+.cons:hover{background:#333336}.cons .ci{font-size:20px;flex:none;width:28px;text-align:center}.cons>span:nth-child(2){flex:1;min-width:0}.cons b{display:block;font-size:14.5px}.cons small{display:block;font-size:12.5px;color:var(--testo-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cons i{font-style:normal;color:var(--testo-3);font-size:20px}
 .carte{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px}
 .carta{display:flex;gap:12px;text-align:left;background:var(--pannello);border:1px solid var(--bordo);border-radius:var(--raggio);box-shadow:var(--ombra);padding:14px;cursor:pointer;width:100%;align-items:center}
 .carta:hover{border-color:var(--bordo-forte)}.carta.passata{opacity:.55}
@@ -316,6 +318,7 @@ label.f.l{grid-column:1/-1}
 .mic svg{width:18px;height:18px;fill:currentColor}.mic.on{background:var(--rosso);border-color:var(--rosso);color:#fff;animation:battito 1.2s infinite}
 @keyframes battito{50%{box-shadow:0 0 0 8px rgba(255,69,58,.25)}}
 .tw{display:flex;gap:8px;align-items:flex-start}.tw textarea{flex:1}
+.altri{margin-top:12px;border-top:1px solid var(--bordo);padding-top:10px}.altri summary{cursor:pointer;color:var(--blu-scuro);font-weight:600;font-size:13.5px;padding:4px 0;list-style:none}.altri summary::before{content:'＋ '}.altri[open] summary::before{content:'－ '}.altri .griglia{margin-top:10px}
 .regbox{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .rec-btn{background:var(--rosso);border-color:var(--rosso);color:#fff;font-weight:700}
 .trstato{margin-top:10px;font-size:14px;color:var(--testo-2);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -396,7 +399,7 @@ label.f.l{grid-column:1/-1}
 
 <script>
 {
-const VERSIONE='2.9.4';
+const VERSIONE='3.0';
 const STATI=['Richiesta','Preventivo','Confermato','Fatto','Annullato'];
 const TIPI=['Matrimonio','Festa privata','Compleanno','Bar / locale','Aziendale','Altro'];
 const MOMENTI=['Aperitivo','Ingresso sposi','Cena','Taglio torta','Primo ballo','Ballo','Chiusura','Richiesta ospiti','Da NON suonare'];
@@ -404,7 +407,9 @@ const KIT0=['Console','Laptop con Rekordbox','Chiavette USB di backup','Cuffie',
 const INCLUSI0=['Gli incontri con gli sposi','L\'incontro con {ref} per scegliere le soluzioni migliori per la festa','Tutte le modifiche e gli spostamenti fino al giorno dell\'evento'];
 const OPZ0=()=>[{nome:'Una postazione',prezzo:800,pista:'2 casse, console, 2 luci per effetti',cena:'1 cassa per il sottofondo in sala centrale',dj:1,logistica:'Basta un\'auto'},
  {nome:'Doppia postazione',prezzo:1000,pista:'Postazione completa: 2 casse, console, 2 luci per effetti',cena:'Postazione completa per la cena animata in sala da pranzo, per tutta la cena',dj:2,logistica:'Due auto, oppure un furgoncino a noleggio'}];
-const TABS=[['ser','Serata'],['prev','Preventivo'],['inc','Incontri'],['song','Canzoni'],['loc','Location'],['kit','Attrezzatura'],['sol','Soluzioni'],['rem','Cose da fare'],['note','Riassunto e note']];
+const TABS=[['ser','Serata'],['prev','Preventivo'],['sposi','Sposi e canzoni'],['org','Organizzazione']];
+const SUB={ser:['ser'],prev:['prev'],sposi:['inc','song'],org:['rem','kit','sol','note']};
+const T4=k=>({ser:'ser',loc:'ser',prev:'prev',inc:'sposi',song:'sposi',sposi:'sposi',kit:'org',sol:'org',rem:'org',note:'org',org:'org'})[k]||'ser';
 const ICO={cal:'<path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v5M15 3v5"/>',ser:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>',prev:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
 const MIC='<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z"/></svg>';
 let songMode='cerca',ev={},view='cal',lastView='cal',sel=null,tab='ser',filt='Prossime',pfilt='Aperti',kit=KIT0.slice(),selDay=null,res=null,ideas=null,busy='',timers={};
@@ -485,8 +490,8 @@ function jsonp(url){return new Promise((ok,ko)=>{const cb='__cb'+(++jn)+Date.now
 async function deezer(q){const o=await jsonp('https://api.deezer.com/search?limit=12&output=jsonp&q='+encodeURIComponent(q));if(o&&o.error)throw new Error(o.error.message||'errore Deezer');
  return(o.data||[]).map(t=>({titolo:String(t.title||''),artista:String(t.artist?.name||''),durata:+t.duration||0,link:String(t.link||''),preview:String(t.preview||''),cover:String(t.album?.cover_medium||'')}))}
 async function ytInfo(u){const o=await jsonp('https://noembed.com/embed?url='+encodeURIComponent(u));if(!o||o.error)throw new Error('video non trovato');return o}
-async function ask(prompt,json,maxT=1500,signal){if(!cfg.apiKey)throw new Error('manca la chiave API di Claude nelle Impostazioni');
- const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},signal,body:JSON.stringify({model:cfg.model||'claude-sonnet-5-5',max_tokens:maxT,messages:[{role:'user',content:prompt}]})});
+async function ask(prompt,json,maxT=1500,signal,modello){if(!cfg.apiKey)throw new Error('manca la chiave API di Claude nelle Impostazioni');
+ const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},signal,body:JSON.stringify({model:modello||cfg.model||'claude-sonnet-5-5',max_tokens:maxT,messages:[{role:'user',content:prompt}]})});
  const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o?.error?.message||('errore '+r.status));
  const text=(o.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('').trim();if(!json)return text;const m=text.match(/[\[{][\s\S]*[\]}]/);if(!m)throw new Error('risposta non leggibile');return JSON.parse(m[0])}
 /* ricerca del posto: due motori gratuiti di OpenStreetMap insieme.
@@ -546,6 +551,20 @@ function wMese(by,td){const start=new Date(cur);start.setDate(1-((cur.getDay()+6
 const incTit=(e,m)=>'Incontro'+(m.con?' con '+m.con:'')+(m.come&&m.come!=='Di persona'?' ('+m.come.toLowerCase()+')':'');
 function elInc(x){const d=pd(x.d),n=days(x.d);return`<button type="button" class="el" data-open="${esc(x.e.id)}" data-otab="inc"><div class="data-b inc-b"><b>${d?d.getDate():'?'}</b><span>${d?esc(d.toLocaleDateString('it-IT',{month:'short'})):''}</span></div>
  <div><h4>🤝 ${esc(incTit(x.e,x.m))}</h4><p>${n!=null&&n>=0?`<span class="cd${n<=2?' caldo':''}">${n===0?'Oggi':n===1?'Domani':'tra '+n+' giorni'}</span> · `:''}${x.m.ora?'ore '+esc(x.m.ora)+' · ':''}${esc(nome(x.e))}</p></div></button>`}
+function consigli(){const td=today(),C=[],all=Object.values(ev),chi=e=>e.cliente.nome||nome(e),qd=s2=>{const n=days(s2);return n===0?'oggi':n===1?'domani':n<7?fmt(s2,{weekday:'long'}):fmt(s2,{day:'numeric',month:'short'})};
+ const P=pending(),T=daTogliere();
+ if(T.length)C.push({p:0,ic:'🗑',t:`Togli dal calendario iPhone ${T.length===1?'una serata non accettata':T.length+' serate non accettate'}`,sub:T.map(x=>x.nome).join(', '),az:'bTogli'});
+ all.forEach(e=>{if(e.stato==='Annullato')return;const st=e.stato,dd=e.data?days(e.data):null;
+  e.incontri.forEach(m=>{const n=days(m.data);if(n!=null&&n>=0&&n<=3)C.push({p:1,ic:'🤝',t:`Incontro con ${m.con||chi(e)} ${qd(m.data)}${m.ora?' alle '+m.ora:''}`,sub:nome(e),id:e.id,tab:'sposi'})});
+  if(e.prev.attivo&&(st==='Richiesta'||st==='Preventivo')&&!e.prev.inviato&&e.prev.opzioni.length)C.push({p:2,ic:'📨',t:`Manda il preventivo a ${chi(e)}`,sub:'Opzioni da '+eur(minP(e))+(e.data?' · '+fmt(e.data,{day:'numeric',month:'short'}):''),id:e.id,tab:'prev'});
+  if(st==='Preventivo'&&e.prev.inviato){const n=-days(e.prev.inviato);if(n>=7)C.push({p:3,ic:'📞',t:`Ricontatta ${chi(e)}`,sub:`Preventivo inviato ${n} giorni fa, ancora nessuna risposta`,id:e.id,tab:'prev'})}
+  if(st==='Confermato'&&dd!=null&&dd>=0&&dd<=7){const ok=e.strum.filter(x=>x.ok).length;if(e.strum.length&&ok<e.strum.length)C.push({p:1,ic:'🎛',t:`Prepara l'attrezzatura per ${nome(e)}`,sub:`${ok} di ${e.strum.length} cose caricate · ${qd(e.data)}`,id:e.id,tab:'org'})}
+  if(st==='Confermato'&&e.tipo==='Matrimonio'&&dd!=null&&dd>=0&&dd<=60&&!e.canzoni.some(c=>c.momento==='Primo ballo'))C.push({p:4,ic:'💃',t:`Chiedi a ${chi(e)} il primo ballo`,sub:'Manca la canzone del primo ballo',id:e.id,tab:'sposi'});
+  if(dd!=null&&dd>=0&&dd<=45&&e.loc.nome&&!e.loc.lat)C.push({p:6,ic:'📍',t:`Trova ${e.loc.nome} sulla mappa`,sub:'Così hai distanza e navigatore',id:e.id,tab:'ser'});
+  if(dd!=null&&dd<0&&st==='Confermato')C.push({p:5,ic:'✍️',t:`Com'è andata ${nome(e)}?`,sub:'Segnala come Fatto e scrivi il riassunto',id:e.id,tab:'org'});
+  if(dd!=null&&dd<0&&(st==='Confermato'||st==='Fatto')&&!e.ing.pagato&&num(e.ing.cachet))C.push({p:2,ic:'💶',t:`Da incassare: ${nome(e)}`,sub:pTot(e).o?'Saldo '+eur(pTot(e).saldo):'Cachet '+eur(num(e.ing.cachet)),id:e.id,tab:'ser'})});
+ if(P.length)C.push({p:3,ic:'📅',t:`Aggiungi al calendario iPhone ${P.length===1?'una serata':P.length+' serate'}`,sub:'Con avvisi 7 e 2 giorni prima',az:'bSync'});
+ return C.sort((a,b)=>a.p-b.p)}
 function vCal(){const td=today(),all=Object.values(ev),L=items(),by={};L.forEach(x=>(by[x.d]=by[x.d]||[]).push(x));
  const next=all.filter(e=>e.data>=td&&e.stato!=='Annullato').sort((a,b)=>a.data.localeCompare(b.data));const h=next[0];
  const todo=all.filter(e=>e.stato!=='Annullato'&&e.stato!=='Fatto').flatMap(e=>e.promemoria.map((p,i)=>({e,p,i})));
@@ -565,25 +584,21 @@ function vCal(){const td=today(),all=Object.values(ev),L=items(),by={};L.forEach
   ${pr.length?`<div class="hero-bar"><i style="width:${Math.round(pf/pr.length*100)}%"></i></div><p class="hero-s">${pf} di ${pr.length} cose fatte</p>`:''}
   <div class="riga" style="margin-top:auto"><button class="btn hero-btn" type="button" data-open="${esc(h.id)}">Apri la serata</button>${h.loc.lat&&h.loc.lon?`<a class="btn hero-btn2" href="https://maps.apple.com/?daddr=${h.loc.lat},${h.loc.lon}" target="_blank" rel="noopener">Portami lì</a>`:''}</div></section>`}
  else hero=`<section class="wg w2 hero vuoto-h"><div class="hero-top"><span class="hero-l">PROSSIMA SERATA</span></div><div class="hero-n"><b>—</b></div><h2>Nessuna serata in programma</h2><p class="hero-d">Aggiungi la prossima o crea un preventivo.</p><div class="riga" style="margin-top:auto"><button class="btn hero-btn" type="button" data-new>+ Nuova serata</button>${all.length?'':'<button class="btn hero-btn2" type="button" id="bDemo">Serata di esempio</button>'}</div></section>`;
+ const CS=consigli();
  return`<div class="widgets vista">${hero}${wMese(by,td)}
+ <section class="wg w2 wcons"><div class="wh"><span class="wi" style="background:linear-gradient(135deg,#0a84ff,#7a5cff)">✦</span><b>Consigli</b><span class="wsub" style="margin:0 0 0 6px">cosa fare adesso</span></div>
+  ${CS.length?CS.slice(0,6).map(c=>`<button type="button" class="cons"${c.az?` id="${c.az}"`:` data-open="${esc(c.id)}" data-otab="${c.tab||'ser'}"`}><span class="ci">${c.ic}</span><span><b>${esc(c.t)}</b>${c.sub?`<small>${esc(c.sub)}</small>`:''}</span><i>›</i></button>`).join(''):'<p class="vuoto-msg">Tutto in ordine 👌</p>'}</section>
+ <section class="wg w2 wnext"><div class="wh"><span class="wi" style="background:#bf5af2">♫</span><b>In arrivo</b><span class="wsub" style="margin:0 0 0 6px">serate e incontri</span><span class="sp"></span><button class="wlink" type="button" data-v="list">Tutte ›</button></div>
+  ${[...next.slice(1).map(e=>({d:e.data,h:elItem(e)})),...L.filter(x=>x.t==='inc'&&x.d>=td).map(x=>({d:x.d+(x.m.ora||''),h:elInc(x)}))].sort((a,b)=>a.d.localeCompare(b.d)).slice(0,5).map(x=>x.h).join('')||'<p class="vuoto-msg">Nient\'altro in programma.</p>'}</section>
  <section class="wg wtodo"><div class="wh"><span class="wi" style="background:#30d158">✓</span><b>Da fare</b></div>
   <div class="ring" style="--p:${pct}"><span>${aperte.length}</span></div><p class="wsub">${aperte.length?aperte.length===1?'cosa da fare':'cose da fare':'Tutto fatto'}</p>
   <div class="tl">${aperte.slice(0,3).map(x=>`<label class="pm"><input type="checkbox" data-remck="${esc(x.e.id)}" data-i="${x.i}"><span>${esc(x.p.testo)}<small>${x.p.data?esc(fmt(x.p.data,{day:'numeric',month:'short'}))+' · ':''}${esc(nome(x.e))}</small></span></label>`).join('')}</div></section>
- <section class="wg wprev" data-v="prev" role="button" tabindex="0"><div class="wh"><span class="wi" style="background:#ff9f0a">€</span><b>Preventivi</b></div>
-  <div class="big-n">${prevA.length}</div><p class="wsub">${prevA.length===1?'in attesa di risposta':'in attesa di risposta'}${daInv?` · <b style="color:var(--ambra)">${daInv} da inviare</b>`:''}</p>
-  <div class="tl">${prevA.slice(0,3).map(e=>`<p class="tli">${esc(nome(e))}<small>${e.data?esc(fmt(e.data,{day:'numeric',month:'short'})):''}${e.prev.opzioni.length?' · da '+esc(eur(minP(e))):''}</small></p>`).join('')||'<p class="vuoto-msg">Nessun preventivo aperto.</p>'}</div></section>
  <section class="wg wclaude" id="wClaude" role="button" tabindex="0"><div class="wh"><span class="wi" style="background:rgba(255,255,255,.2)">✦</span><b>Claude</b></div>
   <div class="orb-mini"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z"/></svg></div>
   <p class="wsub" style="color:#e8e4ff">${cap.sample?'Tocca e parla: cambio quello che vuoi':'Metti la chiave API nelle Impostazioni'}</p></section>
- <section class="wg wiph"><div class="wh"><span class="wi" style="background:#0a84ff">📅</span><b>iPhone</b></div>
-  ${P.length?`<div class="big-n" style="color:var(--rosa)">${P.length}</div><p class="wsub">${P.length===1?'serata da aggiungere':'serate da aggiungere'} al calendario</p><button class="btn blu sm" type="button" id="bSync" style="margin-top:auto">Aggiungi</button>`:`<div class="big-n" style="color:var(--verde)">✓</div><p class="wsub">Calendario iPhone aggiornato, avvisi 7 e 2 giorni prima</p>`}
-  ${avvisi.length?`<p class="tli" style="color:var(--rosa)">⚠ ${esc(avvisi[0].l)}: ${esc(nome(avvisi[0].e))}</p>`:''}
-  ${daTogliere().length?`<p class="tli" style="color:var(--rosso)">✕ ${daTogliere().length} da togliere (non accettate)</p><button class="btn sm rosso" type="button" id="bTogli" style="margin-top:6px">Togli dal calendario</button>`:''}</section>
- <section class="wg w2 wnext"><div class="wh"><span class="wi" style="background:#bf5af2">♫</span><b>In arrivo</b><span class="wsub" style="margin:0 0 0 6px">serate e incontri</span><span class="sp"></span><button class="wlink" type="button" data-v="list">Tutte ›</button></div>
-  ${[...next.slice(1).map(e=>({d:e.data,h:elItem(e)})),...L.filter(x=>x.t==='inc'&&x.d>=td).map(x=>({d:x.d+(x.m.ora||''),h:elInc(x)}))].sort((a,b)=>a.d.localeCompare(b.d)).slice(0,5).map(x=>x.h).join('')||'<p class="vuoto-msg">Nient\'altro in programma.</p>'}</section>
- <section class="wg w2 wstag"><div class="wh"><span class="wi" style="background:#5e5ce6">▮</span><b>Stagione</b><span class="sp"></span><span class="wsub" style="margin:0">serate nei prossimi 12 mesi</span></div>
-  <div class="barre">${mesi.map((m,i)=>`<div class="bc${i===0?' ora':''}"><span class="bn">${m.n||''}</span><div class="bb"><i style="height:${Math.round(m.n/mx*100)}%"></i><i class="ok" style="height:${Math.round(m.a/mx*100)}%"></i></div><span class="bl">${m.l}</span></div>`).join('')}</div>
-  <p class="wsub" style="margin:6px 0 0"><span class="ld"></span> confermate <span class="ld2"></span> in trattativa</p></section>
+ <section class="wg w2 wprev" data-v="prev" role="button" tabindex="0"><div class="wh"><span class="wi" style="background:#ff9f0a">€</span><b>Preventivi</b></div>
+  <div class="big-n">${prevA.length}</div><p class="wsub">${prevA.length===1?'in attesa di risposta':'in attesa di risposta'}${daInv?` · <b style="color:var(--ambra)">${daInv} da inviare</b>`:''}</p>
+  <div class="tl">${prevA.slice(0,3).map(e=>`<p class="tli">${esc(nome(e))}<small>${e.data?esc(fmt(e.data,{day:'numeric',month:'short'})):''}${e.prev.opzioni.length?' · da '+esc(eur(minP(e))):''}</small></p>`).join('')||'<p class="vuoto-msg">Nessun preventivo aperto.</p>'}</div></section>
  </div>`}
 /* ---------- serate ---------- */
 function carta(e,extra=''){const d=pd(e.data),Q=quota(e);return`<button type="button" class="carta${e.data&&e.data<today()?' passata':''}" data-open="${esc(e.id)}">
@@ -613,14 +628,19 @@ function splitHtml(e){const Q=quota(e);return`<div><b>${eur(Q.c)}</b><span>cache
 function totHtml(e){const T=pTot(e),P=e.prev;return`<div><b>${T.o?eur(T.base):'—'}</b><span>${T.o?'opzione '+LET(P.scelta):'opzione non scelta'}</span></div>
  <div><b>${eur(T.extra)}</b><span>${num(P.oreExtra)} ${num(P.oreExtra)===1?'ora extra':'ore extra'}</span></div>
  <div class="tt"><b>${T.o?eur(T.t):'—'}</b><span>totale</span></div><div><b>${T.o?eur(T.saldo):'—'}</b><span>saldo da ricevere</span></div>`}
-function panel(e){const P=e.prev;
+function panel(e){const t4=T4(tab),v=tab;tab=t4;let h='';try{h=SUB[t4].map(k=>{tab=k;return panelSub(ev[sel]||e)}).join('')}finally{tab=t4}return h}
+function panelSub(e){const P=e.prev;
  if(tab==='ser')return pan(0,'La serata',`<div class="griglia">${inp(e,'titolo','Nome serata','text',1,'Es. Matrimonio Francesco e Cecilia')}${sl(e,'tipo','Tipo',TIPI)}${sl(e,'stato','Stato',STATI)}
-  ${inp(e,'data','Data','date')}${inp(e,'inizio','Inizio','time')}${inp(e,'fine','Fine','time')}${inp(e,'ospiti','Ospiti (circa)','number')}</div>`)
-  +pan(0,'Con chi suono e cachet',`<div class="griglia">${inp(e,'ing.con','Con chi suono','text',0,'Es. Marco DJ')}${inp(e,'ing.cachet','Cachet totale €','number')}${inp(e,'ing.quote','Diviso per (persone)','number')}${inp(e,'ing.spese','Spese da togliere € (benzina, furgone…)','number')}</div>
+  ${inp(e,'data','Data','date')}${inp(e,'inizio','Inizio','time')}${inp(e,'fine','Fine','time')}</div>`)
+  +pan(0,'Cliente e luogo',`<div class="griglia">${inp(e,'cliente.nome','Cliente (es. gli sposi)')}${inp(e,'cliente.tel','Telefono','tel')}
+  <div class="luogo">${inp(e,'loc.nome','Luogo')}<button class="btn" type="button" data-geo>📍 Cerca</button></div>${inp(e,'loc.referente','Referente sul posto (es. Giovanni)')}</div>${geoInfo(e)}
+  ${/^[+\d][\d\s]{5,}$/.test(e.cliente.tel)?`<div class="riga"><a class="btn sm" href="https://wa.me/${esc(e.cliente.tel.replace(/\D/g,'').replace(/^(?!39)/,'39'))}" target="_blank" rel="noopener">Scrivi su WhatsApp</a></div>`:''}
+  <details class="altri"><summary>Altri dettagli</summary><div class="griglia">${inp(e,'ospiti','Ospiti (circa)','number')}${inp(e,'cliente.email','Email cliente','email')}${inp(e,'loc.indirizzo','Indirizzo')}${inp(e,'loc.tel','Telefono referente','tel')}${sl(e,'loc.ambiente','Ambiente',['Interno','Esterno','Interno + esterno'])}${inp(e,'loc.maps','Link Google Maps','url')}
+   ${ta(e,'loc.corrente','Corrente e spazio','Prese, distanza dal quadro, spazio per pista e sala da pranzo…')}${ta(e,'loc.accesso','Accesso e scarico','Orario montaggio, strada, parcheggio furgone…')}${ta(e,'loc.note','Note sul luogo')}</div></details>`)
+  +pan(0,'Cachet',`<div class="griglia">${inp(e,'ing.con','Con chi suono','text',0,'Es. Marco DJ')}${inp(e,'ing.cachet','Cachet totale €','number')}${inp(e,'ing.quote','Diviso per (persone)','number')}</div>
   <div class="divisione" id="split">${splitHtml(e)}</div><div class="riga"><label class="pm" style="border:0;padding:0"><input type="checkbox" data-k="ing.pagato"${e.ing.pagato?' checked':''}><span>Pagato</span></label>
-  ${pTot(e).o?`<button class="btn sm vuoto" type="button" id="usePrev">Usa il totale del preventivo (${esc(eur(pTot(e).t))})</button>`:''}</div>`)
-  +pan(0,'Cliente',`<div class="griglia">${inp(e,'cliente.nome','Nome (es. gli sposi)')}${inp(e,'cliente.tel','Telefono','tel')}${inp(e,'cliente.email','Email','email')}</div>
-  ${/^[+\d][\d\s]{5,}$/.test(e.cliente.tel)?`<div class="riga"><a class="btn sm" href="https://wa.me/${esc(e.cliente.tel.replace(/\D/g,'').replace(/^(?!39)/,'39'))}" target="_blank" rel="noopener">Scrivi su WhatsApp</a></div>`:''}`);
+  ${pTot(e).o?`<button class="btn sm vuoto" type="button" id="usePrev">Usa il totale del preventivo (${esc(eur(pTot(e).t))})</button>`:''}</div>
+  <details class="altri"><summary>Spese</summary><div class="griglia">${inp(e,'ing.spese','Spese da togliere € (benzina, furgone…)','number')}</div></details>`);
  if(tab==='prev'){if(!P.attivo)return pan(0,'Preventivo',`<p class="nota" style="margin:0 0 12px">Il preventivo segue i tuoi passaggi: evento, opzioni e prezzi, extra e servizi inclusi, logistica, cose da fare.</p><div class="riga"><button class="btn blu" type="button" id="bStartPrev">Crea il preventivo dal mio modello</button><button class="btn" type="button" id="bStartVuoto">Preventivo vuoto</button></div>`);
   const T=pTot(e),ok1=!!(e.cliente.nome&&e.data&&e.loc.nome&&e.inizio),ok2=P.opzioni.length>0&&P.opzioni.every(o=>num(o.prezzo)),ok5=e.promemoria.length>0&&e.promemoria.every(p=>p.fatto);
   return`<div class="stato-prev"><b>${T.o?'Scelta: opzione '+LET(P.scelta)+' · '+esc(eur(T.t)):P.opzioni.length?'Opzioni da '+esc(eur(minP(e))):'Nessuna opzione'}</b><span class="sp">${esc(e.stato)}${P.inviato?' · inviato il '+esc(fmt(P.inviato,{day:'numeric',month:'long'})):''}</span>
@@ -692,10 +712,10 @@ function testata(e){const d=pd(e.data),n=days(e.data),Q=quota(e);
  <div class="info"><h2>${esc(nome(e))}</h2><p>${esc([e.data&&cap1(fmt(e.data,{weekday:'long'})),e.inizio&&('ore '+e.inizio+(e.fine?' – '+e.fine:'')),e.loc.nome,e.ing.con&&'con '+e.ing.con].filter(Boolean).join(' · ')||'Data e location da inserire')}</p>
  <p><span class="chip ${esc(e.stato)}">${esc(e.stato)}</span>${n!=null&&n>=0?` <span class="cd${n<=7?' caldo':''}">${n===0?'Oggi':n===1?'Domani':'tra '+n+' giorni'}</span>`:''}</p></div>
  <div class="cifra"><b>${eur(Q.mia)}</b><span>${Q.n>1?'la tua parte':'il tuo cachet'}${e.ing.pagato?' · pagato':''}</span></div>`}
-function vEv(){const e=ev[sel];const c={inc:e.incontri.length,song:e.canzoni.length,rem:e.promemoria.filter(p=>!p.fatto).length};const inCal=e.cal&&e.cal.sig===sig(e);
+function vEv(){const e=ev[sel];const c={sposi:e.canzoni.length+e.incontri.length,org:e.promemoria.filter(p=>!p.fatto).length};const tb=T4(tab);const inCal=e.cal&&e.cal.sig===sig(e);
  return`<div class="vista"><div class="azioni"><button class="btn sm" type="button" data-back>← Indietro</button><span style="flex:1"></span><button class="btn sm" type="button" id="bIcs">${inCal?'Nel calendario ✓':'Calendario iPhone'}</button><button class="btn sm vuoto" type="button" id="bDup">Duplica</button><button class="btn sm vuoto rosso" type="button" id="bDel">Elimina</button></div>
  <div class="testata" id="testata">${testata(e)}</div>
- <div class="schede" role="tablist">${TABS.map(([k,l])=>`<button class="sch" role="tab" type="button" data-tab="${k}" aria-selected="${k===tab}">${l}${c[k]?`<i>${c[k]}</i>`:''}</button>`).join('')}</div>
+ <div class="schede" role="tablist">${TABS.map(([k,l])=>`<button class="sch" role="tab" type="button" data-tab="${k}" aria-selected="${k===tb}">${l}${c[k]?`<i>${c[k]}</i>`:''}</button>`).join('')}</div>
  <div id="panel">${panel(e)}</div></div>`}
 
 /* ---------- disegno ---------- */
@@ -712,7 +732,7 @@ function render(){const v=view==='ev'?lastView:view;
 function panelOnly(){const p=$('#panel');if(p)p.innerHTML=panel(ev[sel])}
 function refresh(){const e=ev[sel];if(!e)return;$('#testata').innerHTML=testata(e);$('#sotto').textContent=nome(e);
  const s=$('#split');if(s)s.innerHTML=splitHtml(e);const t=$('#tot');if(t)t.innerHTML=totHtml(e)}
-function open(id,t){sel=id;if(view!=='ev')lastView=view;view='ev';tab=t||(lastView==='prev'?'prev':'ser');res=null;ideas=null;render();window.scrollTo(0,0)}
+function open(id,t){sel=id;if(view!=='ev')lastView=view;view='ev';tab=T4(t||(lastView==='prev'?'prev':'ser'));res=null;ideas=null;render();window.scrollTo(0,0)}
 
 /* ---------- preventivo: modello, testo, stampa ---------- */
 const MOD0=()=>({opzioni:OPZ0(),inclusi:INCLUSI0.slice(),perche:'L\'opzione B costa di più perché servono due DJ e due impianti, che non stanno in un\'unica auto.',partenza:'Castelnovo ne\' Monti',oraExtra:100});
@@ -792,7 +812,7 @@ async function audioLeggi(k){try{const d=await idb();return await new Promise(ok
 async function audioTogli(k){try{const d=await idb();d.transaction('a','readwrite').objectStore('a').delete(k)}catch(e){}}
 async function aaiBase(key){if(cfg.aaiBase)return cfg.aaiBase;for(const b of['https://api.eu.assemblyai.com','https://api.assemblyai.com']){try{const r=await fetch(b+'/v2/transcript?limit=1',{headers:{authorization:key}});if(r.ok){cfg.aaiBase=b;persist();return b}}catch(e){}}throw new Error('chiave AssemblyAI non valida o servizio non raggiungibile')}
 async function trascrivi(eid,mid){const e=ev[eid];if(!e)return;const m=e.incontri.find(x=>x.id===mid);if(!m)return;
- const agg=()=>{save();if(view==='ev'&&sel===eid&&tab==='inc'&&!document.activeElement?.matches('input,textarea'))panelOnly()};
+ const agg=()=>{save();if(view==='ev'&&sel===eid&&tab==='sposi'&&!document.activeElement?.matches('input,textarea'))panelOnly()};
  if(!cfg.aaiKey){m.stato='errore';m.errore='Manca la chiave di AssemblyAI nelle Impostazioni';agg();return}
  const blob=await audioLeggi(mid);if(!blob){m.stato='errore';m.errore='Audio non più disponibile: ricaricalo';agg();return}
  try{m.stato='carico';agg();const base=await aaiBase(cfg.aaiKey),H={authorization:cfg.aaiKey};
@@ -834,14 +854,14 @@ canzoni[{titolo,artista,momento (${MOMENTI.join('|')}),link,nota}], strum[{nome,
 incontri[{data,ora "HH:MM",con,come,testo}] (gli incontri finiscono anche nel calendario), promemoria[{data,testo,fatto}] (le "cose da fare"), riassunto, note.`;
 /* voce: robusta sull'iPhone (non resta mai bloccata) */
 let parlando=Promise.resolve();
-function vocePreferita(){const V=(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^it/i.test(v.lang));
+function vocePreferita(){const V=(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^it/i.test(v.lang));if(cfg.voce){const s2=V.find(v=>v.name===cfg.voce);if(s2)return s2}
  return V.find(v=>/premium|enhanced|migliorata|neural|natural/i.test(v.name))||V.find(v=>/alice|federica|emma|elsa|google/i.test(v.name))||V[0]||null}
 function sbloccaVoce(){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 function parla(t,forza){parlando=new Promise(ok=>{const S=window.speechSynthesis;if(!(voce||forza)||!S||CV.modo==='testo'&&!forza)return ok();
  let fatto=false,partito=false;const t0=Date.now();const fine=()=>{if(fatto)return;fatto=true;clearInterval(iv);ok()};
  const iv=setInterval(()=>{if(S.speaking||S.pending)partito=true;else if(partito||Date.now()-t0>3000)fine();if(Date.now()-t0>90000){try{S.cancel()}catch(e){}fine()}},250);
  try{S.cancel()}catch(e){}
- const u=new SpeechSynthesisUtterance(String(t).replace(/[•✓✦]/g,'').replace(/€\s?([\d.,]+)/g,'$1 euro').replace(/\n+/g,'. ').slice(0,900));u.lang='it-IT';u.rate=1.05;const v=vocePreferita();if(v)u.voice=v;
+ const u=new SpeechSynthesisUtterance(String(t).replace(/[•✓✦]/g,'').replace(/€\s?([\d.,]+)/g,'$1 euro').replace(/\n+/g,'. ').slice(0,900));u.lang='it-IT';u.rate=num(cfg.vel)||1.05;const v=vocePreferita();if(v)u.voice=v;
  u.onstart=()=>{partito=true};u.onend=fine;u.onerror=fine;setTimeout(()=>{try{S.speak(u);S.resume&&S.resume()}catch(e){fine()}},80)});return parlando}
 const anteHtml=A=>`<div class="ante"><b>Cosa cambio:</b>${A.map(x=>`<div class="ant"><span>${esc(x.t)}</span><ul>${x.righe.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`).join('')}</div>`;
 const confHtml=()=>attesa?anteHtml(attesa.ante)+'<div class="conf"><button class="btn verde" type="button" id="aiSi">✓ Sì, fai</button><button class="btn" type="button" id="aiNo">No</button></div>':'';
@@ -875,7 +895,7 @@ Andrea dice: """${t}"""
 Regole: fai esattamente quello che chiede e lascia tutto il resto com'è. "Questa serata" = quella aperta. Trova le serate per nome, sposi, data o luogo. Date relative da oggi; senza anno la prossima data futura. Se gli sposi scelgono un'opzione: prev.scelta e stato "Confermato". Importi come numeri. Se è ambiguo o rischioso (es. eliminare) chiedi prima, senza azioni. Alle domande rispondi con i dati.
 Le modifiche non vengono fatte subito: Andrea le conferma. Se ci sono modifiche, "risposta" dice cosa farai e chiede conferma (es. «Sposto il matrimonio di Francesco e Cecilia al 12 giugno e metto il cachet a 900 euro. Confermi?»).
 Per cambiare una serata manda SOLO le differenze con "modifica": "imposta" usa percorsi con il punto (es. "data", "ing.cachet", "prev.scelta", "loc.referente"); "aggiungi"/"rimuovi"/"cambia" lavorano sulle liste canzoni, promemoria, strum, soluzioni, incontri, prev.opzioni, prev.inclusi (indici da 0).
-Rispondi SOLO con JSON: {"risposta":"max 2-3 frasi","azioni":[ {"tipo":"modifica","id":"...","imposta":{"percorso":valore},"aggiungi":{"lista":[elementi]},"rimuovi":{"lista":[indici]},"cambia":[{"lista":"promemoria","indice":0,"campi":{"fatto":true}}]} | {"tipo":"crea","serata":{titolo,tipo,data,...solo i campi noti}} | {"tipo":"elimina","id":"..."} | {"tipo":"impostazioni","valori":{solo le chiavi da cambiare}} | {"tipo":"apri","id":"...","scheda":"ser|prev|inc|song|loc|kit|sol|rem|note"} ]}`,true,2500,aiCtl.signal);
+Rispondi SOLO con JSON: {"risposta":"max 2-3 frasi","azioni":[ {"tipo":"modifica","id":"...","imposta":{"percorso":valore},"aggiungi":{"lista":[elementi]},"rimuovi":{"lista":[indici]},"cambia":[{"lista":"promemoria","indice":0,"campi":{"fatto":true}}]} | {"tipo":"crea","serata":{titolo,tipo,data,...solo i campi noti}} | {"tipo":"elimina","id":"..."} | {"tipo":"impostazioni","valori":{solo le chiavi da cambiare}} | {"tipo":"apri","id":"...","scheda":"ser|prev|sposi|org"} ]}`,true,2500,aiCtl.signal,CV.modo==='voce'&&cfg.voceVeloce!==false?'claude-haiku-5-5':undefined);
   let az=Array.isArray(o?.azioni)?o.azioni.filter(a=>a&&typeof a==='object'):[];
   az=az.map(a=>a.tipo==='modifica'&&ev[a.id]?{tipo:'aggiorna',serata:applicaPatch(ev[a.id],a)}:a).filter(a=>a.tipo!=='modifica');
   const risp=String(o?.risposta||'Fatto.'),cambia=az.filter(a=>a.tipo!=='apri');
@@ -917,7 +937,7 @@ function applica(az){let fatte=0,apri=null;
    if(Array.isArray(v.dotazione_standard))kit=v.dotazione_standard.map(String).filter(Boolean);
    if(v.modello_preventivo&&typeof v.modello_preventivo==='object'){const m={...MOD(),...v.modello_preventivo};if(!Array.isArray(m.opzioni))m.opzioni=MOD().opzioni;if(!Array.isArray(m.inclusi))m.inclusi=MOD().inclusi;cfg.modello=m}
    fatte++}
-  else if(a.tipo==='apri'&&ev[a.id])apri={id:a.id,scheda:TABS.some(x=>x[0]===a.scheda)?a.scheda:null}}
+  else if(a.tipo==='apri'&&ev[a.id])apri={id:a.id,scheda:a.scheda?T4(a.scheda):null}}
  if(fatte)persist();
  if(apri){sel=apri.id;if(view!=='ev')lastView=view;view='ev';if(apri.scheda)tab=apri.scheda}
  render();return fatte}
@@ -987,7 +1007,13 @@ function dlgSet(){dlg(`<h3>Impostazioni</h3>
  <p class="nota" style="margin:8px 0 12px">Resta solo in questo telefono. Ogni riassunto o proposta costa qualche centesimo sul tuo account Anthropic.</p>
  <label class="f" style="margin-top:4px">Chiave di AssemblyAI (trascrizione degli incontri con le voci divise)<input id="sA" type="password" autocomplete="off" placeholder="la trovi su assemblyai.com" value="${esc(cfg.aaiKey||'')}"></label>
  <div class="riga" style="margin-top:8px"><button class="btn sm" type="button" id="sTestA">Prova la chiave</button><span id="sEsitoA" class="nota" style="margin:0"></span></div>
- <label class="f" style="margin-top:12px">Modello<select id="sM">${[['claude-sonnet-5-5','Sonnet (consigliato)'],['claude-haiku-5-5','Haiku (più economico)'],['claude-opus-5-5','Opus (il più bravo)']].map(([v,l])=>`<option value="${v}"${cfg.model===v?' selected':''}>${l}</option>`).join('')}</select></label>
+ <h3 style="margin-top:18px;font-size:16px">Voce di Claude</h3>
+ <div class="griglia"><label class="f">Voce<select id="sV"><option value="">Automatica (la migliore)</option>${(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^it/i.test(v.lang)).map(v=>`<option${cfg.voce===v.name?' selected':''}>${esc(v.name)}</option>`).join('')}</select></label>
+ <label class="f">Velocità<select id="sR">${[['0.95','Lenta'],['1.05','Normale'],['1.15','Veloce']].map(([v,l])=>`<option value="${v}"${String(cfg.vel||'1.05')===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
+ <div class="riga" style="margin-top:8px"><button class="btn sm" type="button" id="sProvaV">▶ Prova la voce</button><label class="pm" style="border:0;padding:0"><input type="checkbox" id="sVel"${cfg.voceVeloce!==false?' checked':''}><span>Risposte rapide a voce</span></label></div>
+ <p class="nota" style="margin:6px 0 0">Per una voce più naturale: su iPhone vai in Impostazioni → Accessibilità → Contenuti letti → Voci → Italiano e scarica una voce «Avanzata» (es. Alice o Federica), poi sceglila qui.</p>
+ 
+<label class="f" style="margin-top:12px">Modello<select id="sM">${[['claude-sonnet-5-5','Sonnet (consigliato)'],['claude-haiku-5-5','Haiku (più economico)'],['claude-opus-5-5','Opus (il più bravo)']].map(([v,l])=>`<option value="${v}"${cfg.model===v?' selected':''}>${l}</option>`).join('')}</select></label>
  <label class="f" style="margin-top:12px">Dotazione standard (una per riga)<textarea id="kT" style="min-height:150px">${esc(kit.join('\n'))}</textarea></label>
  <p class="nota" style="margin:12px 0 0">Modello del preventivo: ${esc(MOD().opzioni.map((o,i)=>LET(i)+' '+eur(num(o.prezzo))).join(' · '))}, ora extra ${esc(eur(num(MOD().oraExtra)))}. Per cambiarlo apri un preventivo e tocca «Usa come modello», oppure chiedilo a Claude.</p>
  <h3 style="margin-top:18px;font-size:16px">Copia di sicurezza</h3><p class="nota" style="margin:0 0 8px">I dati stanno solo in questo telefono: salvane una copia ogni tanto (iCloud Drive o Google Drive). Serve anche per passarli al PC.</p>
@@ -1027,13 +1053,29 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
  if(D.close!==undefined){close();if(D.open)open(D.open);return}
  if(D.v){if(D.v==='set'){dlgSet();return}view=D.v;lastView=D.v;sel=null;render();window.scrollTo(0,0);return}
  if(D.back!==undefined){view=lastView;sel=null;render();return}
- if(D.new!==undefined||D.newday){const n=blank();if(D.newday)n.data=D.newday;ev[n.id]=n;const pv=view==='prev'||(view==='ev'&&lastView==='prev');if(pv){startPrev(n,true)}save();if(view==='ev')view=lastView;open(n.id,pv?'prev':'ser');setTimeout(()=>(pv?$('[data-k="cliente.nome"]'):$('[data-k=titolo]'))?.focus(),0);return}
+ if((D.new!==undefined||D.newday)&&cap.sample&&!b.closest('.box')){const dd=D.newday||'',pv=view==='prev'||(view==='ev'&&lastView==='prev');
+  dlg(`<h3>${pv?'Nuovo preventivo':'Nuova serata'}</h3><p class="nota" style="margin:0 0 10px">Scrivi o detta in poche parole e Claude compila tutto. Es. «matrimonio di Luca e Sara il 12 luglio 2027 al Castello di Canossa, dalle 19 alle 2, con Marco».</p>
+  <textarea id="nsT" style="min-height:110px" placeholder="Descrivi la serata…"></textarea><div class="riga"><button class="btn blu" type="button" id="nsAI" data-nday="${dd}" data-npv="${pv?1:''}">✦ Crea con Claude</button><button class="btn" type="button" data-new data-newday="${dd}" id="nsVuota">Compila a mano</button></div>`);return}
+ if(b.id==='nsAI'){const t=$('#nsT').value.trim();if(!t){$('#nsT').focus();return}b.disabled=true;b.textContent='Claude compila…';
+  try{const o=await ask(`Oggi è ${today()}. Sono Andrea Canovi, DJ in provincia di Reggio Emilia (parto da Castelnovo ne' Monti). Dalla descrizione crea una serata.
+Tipi possibili: ${TIPI.join(', ')}. Momenti delle canzoni: ${MOMENTI.join(', ')}. Opzioni del mio preventivo standard: ${MOD().opzioni.map((o,i)=>LET(i)+' '+o.nome+' '+num(o.prezzo)+'€').join('; ')}.
+Descrizione: «${t}»
+Rispondi SOLO con JSON con solo i campi detti o deducibili: {"titolo":"","tipo":"","data":"YYYY-MM-DD","inizio":"HH:MM","fine":"HH:MM","ospiti":"","cliente":{"nome":"","tel":""},"loc":{"nome":"luogo con il paese","referente":""},"ing":{"con":"","cachet":0,"quote":1},"preventivo":false,"opzione_scelta":"","canzoni":[{"titolo":"","artista":"","momento":""}],"promemoria":[{"testo":"","data":""}],"note":""}. Date senza anno: la prossima data futura. Titolo come «Matrimonio Luca e Sara». preventivo true se si parla di preventivo o opzioni; opzione_scelta A/B solo se detta.`,true,1500);
+   const n=pulisci({...o,promemoria:[],canzoni:[]},blank());(o.canzoni||[]).forEach(c=>{if(c&&c.titolo)n.canzoni.push({titolo:String(c.titolo),artista:String(c.artista||''),momento:MOMENTI.includes(c.momento)?c.momento:'Ballo',link:'',nota:''})});
+   (o.promemoria||[]).forEach(p2=>{if(p2&&p2.testo)n.promemoria.push({testo:String(p2.testo),data:/^\d{4}-\d\d-\d\d$/.test(p2.data||'')?p2.data:'',fatto:false})});
+   if(!num(n.ing.quote))n.ing.quote=n.ing.con?2:1;
+   if(D.nday&&!n.data)n.data=D.nday;const vuolePrev=D.npv||o.preventivo||n.tipo==='Matrimonio';if(vuolePrev)startPrev(n,true);
+   const L2=String(o.opzione_scelta||'').trim().toUpperCase(),oi=L2?L2.charCodeAt(0)-65:-1;if(oi>=0&&oi<n.prev.opzioni.length){n.prev.scelta=oi;n.stato='Confermato';syncCachet(n)}
+   ev[n.id]=n;save();close();if(view==='ev')view=lastView;open(n.id,'ser');avviso('Serata creata da Claude: controlla i dati.',4000);
+   if(n.loc.nome){cercaLuogo(n.loc.nome).then(R=>{const x=R&&R[0];if(x&&ev[n.id]){Object.assign(n.loc,{indirizzo:n.loc.indirizzo||x.indirizzo,lat:Math.round(x.lat*1e6)/1e6,lon:Math.round(x.lon*1e6)/1e6});save();if(sel===n.id)render();aggiornaDistanza(n)}}).catch(()=>{})}}
+  catch(err){b.disabled=false;b.textContent='✦ Crea con Claude';avviso('Claude non ha risposto: '+(err&&err.message||err),5000)}return}
+ if(D.new!==undefined||D.newday){if(b.closest('.box'))close();const n=blank();if(D.newday)n.data=D.newday;ev[n.id]=n;const pv=view==='prev'||(view==='ev'&&lastView==='prev');if(pv){startPrev(n,true)}save();if(view==='ev')view=lastView;open(n.id,pv?'prev':'ser');setTimeout(()=>(pv?$('[data-k="cliente.nome"]'):$('[data-k=titolo]'))?.focus(),0);return}
  if(D.open){x.stopPropagation();open(D.open,D.otab||undefined);return}
  if(D.day){selDay=selDay===D.day?null:D.day;render();return}
  if(D.m){if(D.m==='0'){const t=new Date();cur=new Date(t.getFullYear(),t.getMonth(),1);selDay=today()}else cur=new Date(cur.getFullYear(),cur.getMonth()+ +D.m,1);render();return}
  if(D.f){filt=D.f;render();return}
  if(D.pf){pfilt=D.pf;render();return}
- if(D.tab){tab=D.tab;render();return}
+ if(D.tab){tab=T4(D.tab);render();window.scrollTo({top:Math.min(window.scrollY,($('.schede')?.offsetTop||0)-70)});return}
  if(b.id==='wClaude'||b.id==='fab'){apriAssistente();return}
  if(D.modo){scegliModo(D.modo,true);return}
  if(b.id==='cvOrb'){if(!CV.modo){scegliModo(CV.ultimo||'voce',true);return}if(CV.modo==='testo'){scegliModo('voce',true);return}
@@ -1044,6 +1086,7 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
  if(b.id==='aiMic'){dettaTesto(b);return}
  if(b.id==='aiSi'||b.id==='aiNo'){conferma(b.id==='aiSi');if(CV.on&&CV.modo==='voce')parlando.then(()=>CV.on&&CV.modo==='voce'&&!srKO&&ascoltaConv(false));return}
  if(b.id==='aiUndo'){if(undo){ev=undo.ev;kit=undo.kit;if(undo.cfg)cfg={...undo.cfg,apiKey:cfg.apiKey};if(undo.voce!=null)voce=undo.voce;undo=null;if(sel&&!ev[sel]){sel=null;view=lastView}persist();render();chat.push({r:'cl',t:'Ho annullato l\'ultima modifica.'});aggiornaAss()}return}
+ if(b.id==='sProvaV'){const ov=cfg.voce,orr=cfg.vel;cfg.voce=$('#sV').value;cfg.vel=$('#sR').value;parla('Ciao Andrea, sono Claude. Dimmi cosa vuoi cambiare nelle tue serate.',true);cfg.voce=ov;cfg.vel=orr;return}
  if(b.id==='sTestA'){const k=$('#sA').value.trim(),out=$('#sEsitoA');if(!k){out.textContent='Incolla prima la chiave.';return}b.disabled=true;out.style.color='';out.textContent='Provo…';const ob=cfg.aaiBase;cfg.aaiBase='';
   try{await aaiBase(k);out.style.color='var(--verde)';out.textContent='✓ Funziona! Ora tocca Salva.'}catch(err){cfg.aaiBase=ob;out.style.color='var(--rosso)';out.textContent='✗ Chiave non valida: ricopiala tutta.'}b.disabled=false;return}
  if(b.id==='recP'){const mr=REC.mr;if(!mr)return;if(mr.state==='recording'){mr.pause();REC.tp=Date.now();b.textContent='▶ Riprendi'}else{mr.resume();REC.pausa+=Date.now()-REC.tp;b.textContent='⏸ Pausa'}return}
@@ -1060,7 +1103,7 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
   try{const t=await ask('Rispondi solo con la parola: ok');out.style.color='var(--verde)';out.textContent='✓ Funziona! Ora tocca Salva.'}
   catch(err){out.style.color='var(--rosso)';const msg=String(err&&err.message||err);out.textContent='✗ '+(/invalid x-api-key|authentication/i.test(msg)?'Chiave non valida: ricopiala tutta.':/credit|balance|billing/i.test(msg)?'Chiave giusta, ma mancano i crediti sull\'account.':/workspace/i.test(msg)?'Chiave senza workspace: creane una scegliendo un workspace.':/model/i.test(msg)?'Modello non disponibile: prova un altro modello.':msg)}
   finally{cfg=old;b.disabled=false}return}
- if(b.id==='sOk'){const na=$('#sA').value.trim();if(na!==cfg.aaiKey){cfg.aaiKey=na;cfg.aaiBase=''}cfg.apiKey=$('#sK').value.trim();cfg.model=$('#sM').value;kit=$('#kT').value.split('\n').map(s=>s.trim()).filter(Boolean);cap.sample=!!cfg.apiKey;persist();close();render();avviso('Impostazioni salvate.');return}
+ if(b.id==='sOk'){cfg.voce=$('#sV').value;cfg.vel=$('#sR').value;cfg.voceVeloce=$('#sVel').checked;const na=$('#sA').value.trim();if(na!==cfg.aaiKey){cfg.aaiKey=na;cfg.aaiBase=''}cfg.apiKey=$('#sK').value.trim();cfg.model=$('#sM').value;kit=$('#kT').value.split('\n').map(s=>s.trim()).filter(Boolean);cap.sample=!!cfg.apiKey;persist();close();render();avviso('Impostazioni salvate.');return}
  if(b.id==='sExp'){const data=JSON.stringify({app:'Serate DJ',v:2,salvato:new Date().toISOString(),ev,kit},null,1),f=new File([data],'serate-dj-copia-'+today()+'.json',{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:f.name});return}catch(err){if(err.name==='AbortError')return}}
   const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return}
@@ -1115,7 +1158,7 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
  if(D.cq){const t=res.l[+D.cq];b.disabled=true;b.textContent='Cerco…';try{const L=await deezer(t.artista+' '+t.titolo);const m=L[0];if(m){Object.assign(t,{preview:m.preview,cover:m.cover,link:m.link,durata:m.durata,daCercare:false});panelOnly();const pb=document.querySelector(`[data-play="${D.cq}"]`);if(pb&&t.preview)play(pb,t.preview)}else{b.textContent='Non trovata'}}catch(err){b.textContent='Non trovata'}return}
  if(b.id==='bAddAll'){res.l.forEach(t=>addSong(e,t));avviso(res.l.length+' canzoni aggiunte.');res=null;panelOnly();return}
  if(b.id==='bSearch'){const q=$('#sq').value.trim();if(!q)return;busy='s';res={q,l:[]};panelOnly();try{res={q,l:await deezer(q)}}catch(err){res={q,l:[],err:'Ricerca non riuscita: '+(err&&err.message||err)}}busy='';panelOnly();return}
- if(D.addres){const t=res.l[+D.addres];addSong(e,{...t,momento:t.momento||'Ballo'});b.textContent='Aggiunta ✓';b.disabled=true;setTimeout(()=>{if(tab==='song')panelOnly()},700);return}
+ if(D.addres){const t=res.l[+D.addres];addSong(e,{...t,momento:t.momento||'Ballo'});b.textContent='Aggiunta ✓';b.disabled=true;setTimeout(()=>{if(tab==='sposi')panelOnly()},700);return}
  if(b.id==='bIdeas'){const mo=$('#im').value;busy='i';ideas={mo,l:[]};panelOnly();
   try{const o=await ask(`${PROFILO}\nSerata: ${e.tipo}, ${e.ospiti||'?'} ospiti. Già in scaletta: ${e.canzoni.map(c=>c.artista+' - '+c.titolo).join('; ')||'niente'}.\nProponi 8 brani reali e famosi adatti al momento "${mo}", nel mio stile ma adatti al pubblico. Rispondi SOLO con JSON: [{"titolo":"","artista":"","perche":"max 6 parole"}]`,true);
    ideas={mo,l:(Array.isArray(o)?o:o?.brani||[]).filter(t=>t&&t.titolo).map(t=>({titolo:String(t.titolo),artista:String(t.artista||''),perche:String(t.perche||'')}))}}
@@ -1136,7 +1179,7 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
  if(b.id==='pOk'){const mo=$('#pM').value;$('#pT').value.split('\n').map(s=>s.trim()).filter(Boolean).forEach(l=>{const p=l.split(/\s+[-–]\s+/);addSong(e,p.length>1?{artista:p[0],titolo:p.slice(1).join(' - '),momento:mo}:{titolo:l,momento:mo})});close();panelOnly();return}
  if(b.id==='bCopy'){const t=prevText(e);try{await navigator.clipboard.writeText(t);avviso('Testo del preventivo copiato: incollalo su WhatsApp o in una mail.')}
   catch(err){dlg(`<h3>Testo del preventivo</h3><textarea readonly>${esc(t)}</textarea><div class="riga"><button class="btn" type="button" data-close>Chiudi</button></div>`)}return}
- if(b.id==='bIcs'){if(!e.data&&!e.incontri.some(m=>m.data&&m.data>=today())){tab=tab==='prev'?'prev':'ser';render();avviso('Inserisci prima la data della serata.');return}
+ if(b.id==='bIcs'){if(!e.data&&!e.incontri.some(m=>m.data&&m.data>=today())){tab=T4(tab)==='prev'?'prev':'ser';render();avviso('Inserisci prima la data della serata.');return}
   if(e.cal&&e.cal.sig!==sig(e)){dlg(`<h3>La serata è cambiata</h3><p>L'hai già messa nel calendario il ${esc(fmt(e.cal.il,{day:'numeric',month:'long'}))}, poi hai cambiato data, orario o luogo.</p><p class="nota">Nel Calendario dell'iPhone apri la vecchia serata e tocca <b>Elimina evento</b>, poi qui tocca Aggiungi.</p><div class="riga"><button class="btn blu" type="button" id="bIcs1">Aggiungi la versione nuova</button><button class="btn" type="button" data-close>Annulla</button></div>`);return}
   ics([e],fileName(e));return}
  if(b.id==='bIcs1'){close();ics([e],fileName(e));return}
