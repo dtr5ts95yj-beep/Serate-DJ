@@ -396,7 +396,7 @@ label.f.l{grid-column:1/-1}
 
 <script>
 {
-const VERSIONE='2.9.3';
+const VERSIONE='2.9.4';
 const STATI=['Richiesta','Preventivo','Confermato','Fatto','Annullato'];
 const TIPI=['Matrimonio','Festa privata','Compleanno','Bar / locale','Aziendale','Altro'];
 const MOMENTI=['Aperitivo','Ingresso sposi','Cena','Taglio torta','Primo ballo','Ballo','Chiusura','Richiesta ospiti','Da NON suonare'];
@@ -489,9 +489,19 @@ async function ask(prompt,json,maxT=1500,signal){if(!cfg.apiKey)throw new Error(
  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},signal,body:JSON.stringify({model:cfg.model||'claude-sonnet-5-5',max_tokens:maxT,messages:[{role:'user',content:prompt}]})});
  const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o?.error?.message||('errore '+r.status));
  const text=(o.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('').trim();if(!json)return text;const m=text.match(/[\[{][\s\S]*[\]}]/);if(!m)throw new Error('risposta non leggibile');return JSON.parse(m[0])}
-async function cercaLuogo(q){const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&countrycodes=it&accept-language=it&q='+encodeURIComponent(q));if(!r.ok)throw new Error('ricerca non disponibile');
- return(await r.json()).map(x=>{const a=x.address||{},paese=a.village||a.town||a.city||a.hamlet||a.municipality||'';const via=[a.road,a.house_number].filter(Boolean).join(' ');
-  return{nome:String(x.name||'')||String(x.display_name||'').split(',')[0],indirizzo:[via,[a.postcode,paese].filter(Boolean).join(' '),a.county&&a.county!==paese?a.county:''].filter(Boolean).join(', ')||String(x.display_name||''),completo:String(x.display_name||''),lat:+x.lat,lon:+x.lon,tipo:String(x.type||'').replace(/_/g,' ')}})}
+/* ricerca del posto: due motori gratuiti di OpenStreetMap insieme.
+   Photon perdona gli errori di battitura ed è centrato sulla zona di Andrea; Nominatim è più preciso sugli indirizzi. */
+async function conTempo(url,ms=9000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error('errore '+r.status);return await r.json()}finally{clearTimeout(t)}}
+async function cercaPhoton(q){const lat=44.43,lon=10.40;const o=await conTempo(`https://photon.komoot.io/api/?limit=8&lat=${lat}&lon=${lon}&q=`+encodeURIComponent(q));
+ return(o.features||[]).filter(f=>!f.properties.countrycode||f.properties.countrycode==='IT').map(f=>{const a=f.properties,citta=a.city||a.town||a.village||'',paese=a.district&&citta&&a.district!==citta?a.district+' ('+citta+')':(citta||a.district||'');const via=[a.street,a.housenumber].filter(Boolean).join(' ');
+  return{nome:String(a.name||via||paese||q),indirizzo:[via,[a.postcode,paese].filter(Boolean).join(' '),a.county&&a.county!==paese?a.county:''].filter(Boolean).join(', ')||String(a.state||''),lat:+f.geometry.coordinates[1],lon:+f.geometry.coordinates[0],tipo:String(a.osm_value||'').replace(/_/g,' ')}})}
+async function cercaNominatim(q){const o=await conTempo('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&countrycodes=it&accept-language=it&q='+encodeURIComponent(q));
+ return o.map(x=>{const a=x.address||{},paese=a.village||a.town||a.city||a.hamlet||a.municipality||'';const via=[a.road,a.house_number].filter(Boolean).join(' ');
+  return{nome:String(x.name||'')||String(x.display_name||'').split(',')[0],indirizzo:[via,[a.postcode,paese].filter(Boolean).join(' '),a.county&&a.county!==paese?a.county:''].filter(Boolean).join(', ')||String(x.display_name||''),lat:+x.lat,lon:+x.lon,tipo:String(x.type||'').replace(/_/g,' ')}})}
+async function cercaLuogo(q){const[a,b]=await Promise.allSettled([cercaNominatim(q),cercaPhoton(q)]);
+ const L=[...(a.status==='fulfilled'?a.value:[]),...(b.status==='fulfilled'?b.value:[])],visti=new Set(),out=[];
+ L.forEach(x=>{if(!isFinite(x.lat)||!isFinite(x.lon))return;const k=x.nome.toLowerCase()+'|'+x.lat.toFixed(3)+'|'+x.lon.toFixed(3);if(!visti.has(k)){visti.add(k);out.push(x)}});
+ if(!out.length&&a.status==='rejected'&&b.status==='rejected')throw new Error('servizio di ricerca non raggiungibile');return out.slice(0,10)}
 async function percorso(a,b){const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false`);const o=await r.json();if(!o.routes||!o.routes[0])throw new Error('percorso non trovato');return{km:Math.round(o.routes[0].distance/100)/10,min:Math.round(o.routes[0].duration/60)}}
 async function aggiornaDistanza(e){const L=e.loc,P=e.prev;if(!(L.lat&&L.lon)||!P.partenza)return;
  try{if(!(P.pLat&&P.pLon&&P.pNome===P.partenza)){const R=await cercaLuogo(P.partenza);if(!R[0])return;P.pLat=R[0].lat;P.pLon=R[0].lon;P.pNome=P.partenza}
@@ -1067,10 +1077,10 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
    const t=e.promemoria.find(p=>/quale opzione/i.test(p.testo));if(t)t.fatto=true;avviso(`Opzione ${LET(i)} scelta: serata confermata, cachet ${eur(pTot(e).t)}${num(e.prev.opzioni[i].dj)>1?' diviso per '+num(e.prev.opzioni[i].dj):''}.`,4000)}save();render();return}
  if(b.id==='bStartPrev'||b.id==='bStartVuoto'){startPrev(e,b.id==='bStartPrev');render();return}
  if(b.id==='bTodo0'){todo0(e);save();panelOnly();return}
- if(D.geo!==undefined){dlg(`<h3>Cerca il posto</h3><div class="riga" style="margin-top:4px"><input id="gQ" type="search" placeholder="Es. Rifugio dell'Aquila Ligonchio" value="${esc([e.loc.nome].filter(Boolean).join(' '))}" style="flex:1"><button class="btn blu" type="button" id="gGo">Cerca</button></div><div id="gR"></div><p class="nota" style="margin:12px 0 0">Ricerca su OpenStreetMap: scrivi il nome del locale e il paese.</p><div class="riga"><button class="btn" type="button" data-close>Chiudi</button></div>`);if($('#gQ').value)$('#gGo').click();return}
+ if(D.geo!==undefined){dlg(`<h3>Cerca il posto</h3><div class="riga" style="margin-top:4px"><input id="gQ" type="search" placeholder="Es. Rifugio dell'Aquila Ligonchio" value="${esc([e.loc.nome].filter(Boolean).join(' '))}" style="flex:1"><button class="btn blu" type="button" id="gGo">Cerca</button></div><div id="gR"></div><p class="nota" style="margin:12px 0 0">Scrivi il nome del locale e il paese (es. «Rifugio Aquila Ligonchio»). Vanno bene anche errori di battitura.</p><div class="riga"><button class="btn" type="button" data-close>Chiudi</button></div>`);if($('#gQ').value)$('#gGo').click();return}
  if(b.id==='gGo'){const q=$('#gQ').value.trim();if(!q)return;const R=$('#gR');R.innerHTML='<p class="vuoto-msg" style="margin-top:10px">Cerco…</p>';
-  try{const L=await cercaLuogo(q);GEO=L;R.innerHTML=L.length?L.map((x,i)=>`<button type="button" class="lr" data-gpick="${i}"><b>${esc(x.nome)}</b><span>${esc(x.indirizzo)}${x.tipo?' · '+esc(x.tipo):''}</span></button>`).join(''):'<p class="vuoto-msg" style="margin-top:10px">Nessun posto trovato: prova con il nome del paese.</p>'}
-  catch(err){R.innerHTML='<p class="vuoto-msg" style="margin-top:10px">Ricerca non riuscita: controlla la connessione.</p>'}return}
+  try{const L=await cercaLuogo(q);GEO=L;R.innerHTML=L.length?L.map((x,i)=>`<button type="button" class="lr" data-gpick="${i}"><b>${esc(x.nome)}</b><span>${esc(x.indirizzo)}${x.tipo?' · '+esc(x.tipo):''}</span></button>`).join(''):`<p class="vuoto-msg" style="margin-top:10px">Nessun posto trovato per «${esc(q)}». Prova solo con il nome del paese (es. «Ligonchio»), poi scegli il paese: la distanza viene giusta lo stesso.</p><div class="riga"><a class="btn sm" href="https://maps.apple.com/?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">Cercalo in Mappe</a></div>`}
+  catch(err){R.innerHTML=`<p class="vuoto-msg" style="margin-top:10px">Ricerca non riuscita (${esc(err&&err.message||err)}). Controlla la connessione e riprova.</p>`}return}
  if(D.gpick){const x=GEO[+D.gpick];Object.assign(e.loc,{nome:e.loc.nome&&!/^\s*$/.test(e.loc.nome)&&x.tipo&&!/(village|town|city|hamlet)/.test(x.tipo)?x.nome:(e.loc.nome||x.nome),indirizzo:x.indirizzo,lat:Math.round(x.lat*1e6)/1e6,lon:Math.round(x.lon*1e6)/1e6,km:0,min:0});
   if(x.tipo&&!/(village|town|city|hamlet|municipality|administrative)/.test(x.tipo))e.loc.nome=x.nome;save();close();render();avviso('Posto trovato. Calcolo la distanza…');aggiornaDistanza(e);return}
  if(b.id==='bInviato'){e.prev.inviato=today();if(e.stato==='Richiesta')e.stato='Preventivo';save();render();avviso('Segnato come inviato.');return}
