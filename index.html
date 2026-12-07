@@ -127,6 +127,12 @@ main{flex:1;padding:8px 32px 40px}
 #conv[data-stato=parlo] .orb{background:radial-gradient(circle at 35% 30%,#ffb0c0,#ff4f74 45%,#7a5cff);box-shadow:0 0 70px rgba(255,79,116,.5);animation:respira .5s ease-in-out infinite alternate}
 #conv[data-stato=pausa] .orb{filter:grayscale(.6) brightness(.8)}
 .cv-stato{font-size:15px;color:var(--testo-2);min-height:20px;text-align:center}
+.due{display:flex;gap:28px;justify-content:center}
+.tondo{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:var(--testo);font-weight:600;font-size:14px;cursor:pointer}
+.tondo span{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid var(--bordo-forte);transition:background .2s}
+.tondo svg{width:28px;height:28px;fill:currentColor}.tondo[data-modo=testo] svg{fill:none}
+#conv[data-modo=voce] .tondo[data-modo=voce] span{background:var(--blu);border-color:var(--blu)}#conv[data-modo=testo] .tondo[data-modo=testo] span{background:var(--blu);border-color:var(--blu)}
+#conv[data-modo=testo] .tondo span{width:46px;height:46px}#conv[data-modo=testo] .tondo svg{width:22px;height:22px}#conv[data-modo=testo] .due{gap:18px}
 .modi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:560px}
 .modo{text-align:left;border:1px solid var(--bordo-forte);background:rgba(255,255,255,.04);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--testo)}
 .modo:hover{border-color:var(--blu)}.modo b{display:block;font-size:15px}.modo span{display:block;font-size:12.5px;color:var(--testo-2);margin-top:3px}
@@ -390,7 +396,7 @@ label.f.l{grid-column:1/-1}
 
 <script>
 {
-const VERSIONE='2.9';
+const VERSIONE='2.9.1';
 const STATI=['Richiesta','Preventivo','Confermato','Fatto','Annullato'];
 const TIPI=['Matrimonio','Festa privata','Compleanno','Bar / locale','Aziendale','Altro'];
 const MOMENTI=['Aperitivo','Ingresso sposi','Cena','Taglio torta','Primo ballo','Ballo','Chiusura','Richiesta ospiti','Da NON suonare'];
@@ -895,18 +901,18 @@ function apriAssistente(){if(!cap.sample){avviso('Prima metti la chiave API di C
  <div class="cv-centro">
   <button type="button" class="orb" id="cvOrb" aria-label="Parla con Claude"><i></i><i></i><i></i>${CUFFIE}</button>
   <div class="cv-stato" id="cvStato"></div>
-  <div class="modi" id="cvModi">
-   <button type="button" class="modo" data-modo="voce"><b>🎧 Modalità vocale</b><span>Parli e Claude ti risponde a voce, come al telefono</span></button>
-   <button type="button" class="modo" data-modo="testo"><b>📝 Modalità trascrizione</b><span>Detti o scrivi, controlli il testo e lo invii. Risposta scritta</span></button>
+  <div class="due" id="cvModi">
+   <button type="button" class="tondo" data-modo="voce" aria-label="Parla"><span><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z"/></svg></span>Parla</button>
+   <button type="button" class="tondo" data-modo="testo" aria-label="Scrivi"><span><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>Scrivi</button>
   </div>
   <div class="cv-voce"><div class="cv-testi"><p id="cvIo" class="cv-io"></p><p id="cvCl" class="cv-cl"></p></div><div id="cvConf"></div>
    <div class="cv-in" id="cvIn" hidden><textarea id="cvT" rows="2" placeholder="Tocca 🎤 sulla tastiera e parla"></textarea><button class="btn blu" type="button" id="cvInvia">Invia</button></div></div>
  </div>
- <div class="cv-testo"><div class="chat" id="chat"></div><div class="ai-in"><button type="button" class="mic" id="aiMic" aria-label="Detta">${MIC}</button><textarea id="aiT" rows="2" placeholder="Scrivi o tocca il microfono per dettare"></textarea><button class="btn blu" type="button" id="aiGo">Invia</button></div></div>
- <p class="cv-nota" id="cvNota">Tocca il pallino o scegli la modalità</p></div>`);
+ <div class="cv-testo"><div class="chat" id="chat"></div><div class="ai-in"><textarea id="aiT" rows="2" placeholder="Scrivi qui il messaggio per Claude"></textarea><button class="btn blu" type="button" id="aiGo">Invia</button></div></div>
+ <p class="cv-nota" id="cvNota">🎤 Parla: ti rispondo a voce · ✏️ Scrivi: chattiamo per iscritto</p></div>`);
  CV.on=true;aggiornaAss();$('#cvOrb').focus()}
 function scegliModo(m,gesto){CV.modo=m;try{localStorage.setItem('djModo',m)}catch(e){}const c=$('#conv');if(!c)return;c.dataset.modo=m;
- if(m==='voce'){sbloccaVoce();$('#cvNota').textContent='Parla quando il pallino è blu. Di\' «basta» per chiudere. Tocca il pallino per interrompere.';ascoltaConv(gesto)}
+ if(m==='voce'){sbloccaVoce();$('#cvNota').textContent='Parla quando il pallino è blu: quando smetti, ti rispondo. Tocca il pallino per inviare subito. Di\' «basta» per chiudere.';ascoltaConv(gesto)}
  else{try{CV.rec&&CV.rec.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}$('#cvNota').textContent='';const ch=$('#chat');ch.innerHTML=chatHtml();ch.scrollTop=ch.scrollHeight;$('#aiT').focus()}
  aggiornaAss()}
 function aggiornaAss(){const c=$('#conv');if(!c)return;c.dataset.stato=CV.stato;const u=$('#aiUndo');if(u)u.hidden=!undo;
@@ -924,13 +930,18 @@ async function convInvia(t){t=String(t||'').trim();if(!t||!CV.on)return;
  CV.stato='parlo';aggiornaAss();await parlando;if(CV.on&&CV.modo==='voce')ascoltaConv(false)}
 function ascoltaConv(gesto){if(!CV.on||CV.modo!=='voce')return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR||srKO){convTastiera(!srKO);return}
- const rec=new SR();rec.lang='it-IT';rec.continuous=false;rec.interimResults=true;let fin='',inter='';CV.rec=rec;CV.stato='ascolto';aggiornaAss();
- const ko=()=>{CV.rec=null;if(gesto)convTastiera(true);else{CV.stato='pausa';aggiornaAss()}};
+ const rec=new SR();rec.lang='it-IT';rec.continuous=true;rec.interimResults=true;let fin='',inter='',inviato=false,sil=null,muto=null;CV.rec=rec;CV.stato='ascolto';aggiornaAss();
+ const ko=()=>{if(inviato)return;inviato=true;clearTimeout(sil);clearTimeout(muto);CV.rec=null;CV.invia=null;if(gesto)convTastiera(true);else{CV.stato='pausa';aggiornaAss()}};
  const stop=sorveglia(rec,ko);
- rec.onresult=x=>{inter='';for(let i=x.resultIndex;i<x.results.length;i++){const r=x.results[i];if(r.isFinal)fin=joinT(fin,r[0].transcript);else inter=joinT(inter,r[0].transcript)}$('#cvIo')&&($('#cvIo').textContent=joinT(fin,inter))};
- rec.onerror=e=>{if(KO.includes(e.error)){stop();ko()}};
- rec.onend=()=>{stop();if(CV.rec!==rec)return;CV.rec=null;if(!CV.on||srKO)return;const t=joinT(fin,inter).trim();
-  if(!t){CV.stato='pausa';aggiornaAss();return}setTimeout(()=>convInvia(t),150)};
+ /* l'iPhone spesso non dice mai "ho finito": appena smetti di parlare invio io */
+ const invia=()=>{if(inviato)return;inviato=true;clearTimeout(sil);clearTimeout(muto);stop();CV.invia=null;try{rec.abort()}catch(e){}if(CV.rec===rec)CV.rec=null;if(!CV.on)return;
+  const t=joinT(fin,inter).trim();if(!t){CV.stato='pausa';aggiornaAss();$('#cvStato').textContent='Non ti ho sentito: tocca il pallino e riprova';return}setTimeout(()=>convInvia(t),60)};
+ CV.invia=invia;
+ muto=setTimeout(()=>{if(!fin&&!inter)invia()},9000);
+ rec.onresult=x=>{inter='';let ultimoFinale=false;for(let i=x.resultIndex;i<x.results.length;i++){const r=x.results[i];if(r.isFinal){fin=joinT(fin,r[0].transcript);ultimoFinale=true}else inter=joinT(inter,r[0].transcript)}
+  $('#cvIo')&&($('#cvIo').textContent=joinT(fin,inter));clearTimeout(muto);clearTimeout(sil);sil=setTimeout(invia,ultimoFinale&&!inter?900:1700)};
+ rec.onerror=e=>{if(KO.includes(e.error)){stop();ko()}else if(e.error==='no-speech')invia()};
+ rec.onend=()=>{stop();if(!inviato)invia()};
  try{rec.start()}catch(e){stop();ko()}}
 /* modalità trascrizione: il microfono scrive nella casella, poi invii tu */
 function dettaTesto(b){micToggle(b,$('#aiT'))}
@@ -993,7 +1004,7 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
  if(b.id==='wClaude'||b.id==='fab'){apriAssistente();return}
  if(D.modo){scegliModo(D.modo,true);return}
  if(b.id==='cvOrb'){if(!CV.modo){scegliModo(CV.ultimo||'voce',true);return}if(CV.modo==='testo'){scegliModo('voce',true);return}
-  if(busy==='ai'){try{aiCtl&&aiCtl.abort()}catch(e){}return}if(CV.rec){try{CV.rec.stop()}catch(e){}return}if(CV.stato==='parlo'){try{speechSynthesis.cancel()}catch(e){}return}sbloccaVoce();ascoltaConv(true);return}
+  if(busy==='ai'){try{aiCtl&&aiCtl.abort()}catch(e){}return}if(CV.rec){if(CV.invia)CV.invia();else try{CV.rec.stop()}catch(e){}return}if(CV.stato==='parlo'){try{speechSynthesis.cancel()}catch(e){}return}sbloccaVoce();ascoltaConv(true);return}
  if(b.id==='cvStop'){chiudiConv();return}
  if(b.id==='cvInvia'){const t=$('#cvT');const v=t.value;t.value='';convInvia(v);return}
  if(b.id==='aiGo'){const t=$('#aiT'),v=t.value;if(MS.rec)try{MS.rec.stop()}catch(e){}t.value='';eseguiAI(v);return}
