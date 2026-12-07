@@ -264,7 +264,7 @@ label.f.l{grid-column:1/-1}
 .md{border:0;background:none;border-radius:10px;padding:5px 0 4px;cursor:pointer;color:var(--testo);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:40px}
 .md span{font-size:14px;font-weight:600;width:28px;height:28px;display:grid;place-items:center;border-radius:50%}.md:hover{background:rgba(255,255,255,.05)}
 .md.fuori{opacity:.3}.md.oggi span{background:#ff453a;color:#fff}.md.sel{background:rgba(10,132,255,.18)}.md.ha span{font-weight:800}
-.md i{display:flex;gap:2px;height:5px}.md i b{width:5px;height:5px;border-radius:50%;background:var(--verde)}.md i b.Richiesta{background:var(--blu)}.md i b.Preventivo{background:var(--ambra)}.md i b.Fatto{background:var(--testo-3)}.md i b.rem{background:var(--rosa)}
+.md i{display:flex;gap:2px;height:5px}.md i b{width:5px;height:5px;border-radius:50%;background:var(--verde)}.md i b.Richiesta{background:var(--blu)}.md i b.Preventivo{background:var(--ambra)}.md i b.Fatto{background:var(--testo-3)}.md i b.rem{background:var(--rosa)}.md i b.inc{background:#bf5af2}.inc-b b{color:#bf5af2}
 .giorno{margin-top:10px;border-top:1px solid var(--bordo);padding-top:10px}
 .ring{--p:0;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--verde) calc(var(--p)*1%),#3a3a3c 0);display:grid;place-items:center;margin:2px auto 0}
 .ring span{width:72px;height:72px;border-radius:50%;background:var(--pannello);display:grid;place-items:center;font-size:30px;font-weight:800}
@@ -396,7 +396,7 @@ label.f.l{grid-column:1/-1}
 
 <script>
 {
-const VERSIONE='2.9.1';
+const VERSIONE='2.9.2';
 const STATI=['Richiesta','Preventivo','Confermato','Fatto','Annullato'];
 const TIPI=['Matrimonio','Festa privata','Compleanno','Bar / locale','Aziendale','Altro'];
 const MOMENTI=['Aperitivo','Ingresso sposi','Cena','Taglio torta','Primo ballo','Ballo','Chiusura','Richiesta ospiti','Da NON suonare'];
@@ -440,8 +440,8 @@ const nome=e=>e.titolo||e.cliente.nome||'Serata senza nome';
 const quota=e=>{const c=num(e.ing.cachet),n=Math.max(1,Math.round(num(e.ing.quote))||1);return{c,n,netto:c-num(e.ing.spese),mia:(c-num(e.ing.spese))/n}};
 const pTot=e=>{const P=e.prev,o=P.opzioni[P.scelta];const base=o?num(o.prezzo):0,extra=num(P.oreExtra)*num(P.oraExtra),t=base+extra;return{o,base,extra,t,saldo:t-num(P.acconto)}};
 const minP=e=>{const v=e.prev.opzioni.map(o=>num(o.prezzo)).filter(Boolean);return v.length?Math.min(...v):0};
-const sig=e=>[nome(e),e.data,e.inizio,e.fine,e.loc.nome,e.loc.indirizzo,e.loc.lat||''].join('|');
-const pending=()=>Object.values(ev).filter(e=>e.data&&e.data>=today()&&e.stato!=='Annullato'&&(!e.cal||e.cal.sig!==sig(e)));
+const sig=e=>[nome(e),e.data,e.inizio,e.fine,e.loc.nome,e.loc.indirizzo,e.loc.lat||'',...(e.incontri||[]).filter(m=>m.data&&m.data>=today()).map(m=>m.data+(m.ora||'')+(m.con||''))].join('|');
+const pending=()=>Object.values(ev).filter(e=>e.stato!=='Annullato'&&((e.data&&e.data>=today())||e.incontri.some(m=>m.data&&m.data>=today()))&&(!e.cal||e.cal.sig!==sig(e)));
 const refNome=e=>e.loc.referente||'il referente della location';
 
 /* ---------- salvataggio (nel telefono) ---------- */
@@ -519,18 +519,22 @@ const pan=(n,t,body,right='',ok)=>`<section class="pannello"><div class="ptesta"
 /* ---------- calendario ---------- */
 function items(){const L=[];Object.values(ev).forEach(e=>{if(e.data&&e.stato!=='Annullato')L.push({t:'ev',d:e.data,e});
  e.promemoria.forEach((p,i)=>{if(p.data)L.push({t:'rem',d:p.data,e,p,i})});
+ if(e.stato!=='Annullato')e.incontri.forEach((m,i)=>{if(m.data)L.push({t:'inc',d:m.data,e,m,i})});
  if(e.data&&e.stato!=='Annullato'&&e.stato!=='Fatto')[[7,'Manca una settimana'],[2,'Mancano 2 giorni']].forEach(([n,l])=>L.push({t:'auto',d:addD(e.data,-n),e,l}))});return L}
 function elItem(e){const d=pd(e.data),n=days(e.data);return`<button type="button" class="el" data-open="${esc(e.id)}"><div class="data-b"><b>${d?d.getDate():'?'}</b><span>${d?esc(d.toLocaleDateString('it-IT',{month:'short'})):''}</span></div>
  <div><h4>${esc(nome(e))}</h4><p>${n!=null&&n>=0?`<span class="cd${n<=7?' caldo':''}">${n===0?'Oggi':n===1?'Domani':'tra '+n+' giorni'}</span> · `:''}${esc([e.loc.nome,e.ing.con&&'con '+e.ing.con].filter(Boolean).join(' · ')||e.tipo)}</p></div></button>`}
 const MESI=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
 function wMese(by,td){const start=new Date(cur);start.setDate(1-((cur.getDay()+6)%7));let c='';
  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(i===35&&d.getMonth()!==cur.getMonth())break;const k=ymd(d),its=by[k]||[],evs=its.filter(x=>x.t==='ev');
-  c+=`<button type="button" class="md${d.getMonth()!==cur.getMonth()?' fuori':''}${k===td?' oggi':''}${k===selDay?' sel':''}${evs.length?' ha':''}" data-day="${k}" aria-label="${esc(fmt(k))}"><span>${d.getDate()}</span><i>${evs.slice(0,3).map(x=>`<b class="${esc(x.e.stato)}"></b>`).join('')}${its.some(x=>x.t!=='ev')?'<b class="rem"></b>':''}</i></button>`}
+  c+=`<button type="button" class="md${d.getMonth()!==cur.getMonth()?' fuori':''}${k===td?' oggi':''}${k===selDay?' sel':''}${evs.length?' ha':''}" data-day="${k}" aria-label="${esc(fmt(k))}"><span>${d.getDate()}</span><i>${evs.slice(0,3).map(x=>`<b class="${esc(x.e.stato)}"></b>`).join('')}${its.some(x=>x.t==='inc')?'<b class="inc"></b>':''}${its.some(x=>x.t==='rem'||x.t==='auto')?'<b class="rem"></b>':''}</i></button>`}
  const dl=selDay?(by[selDay]||[]):[];
  return`<section class="wg w2 wmese"><div class="wh"><span class="wi" style="background:#ff453a">${String(new Date().getDate())}</span><b>Calendario</b><span class="sp"></span><button class="nb" type="button" data-m="-1" aria-label="Mese precedente">‹</button><button class="wlink" type="button" data-m="0">${esc(cap1(cur.toLocaleDateString('it-IT',{month:'long',year:'numeric'})))}</button><button class="nb" type="button" data-m="1" aria-label="Mese successivo">›</button></div>
  <div class="mdow">${['L','M','M','G','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mgr">${c}</div>
  ${selDay?`<div class="giorno"><div class="riga" style="margin:0"><b style="flex:1">${esc(cap1(fmt(selDay,{weekday:'long',day:'numeric',month:'long'})))}</b><button class="btn blu sm" type="button" data-newday="${selDay}">+ Serata</button></div>
-  ${dl.map(x=>x.t==='ev'?elItem(x.e):`<p class="vuoto-msg">• ${esc(x.t==='rem'?x.p.testo:x.l)} — ${esc(nome(x.e))}</p>`).join('')||'<p class="vuoto-msg">Niente in questo giorno.</p>'}</div>`:''}</section>`}
+  ${dl.map(x=>x.t==='ev'?elItem(x.e):x.t==='inc'?elInc(x):`<p class="vuoto-msg">• ${esc(x.t==='rem'?x.p.testo:x.l)} — ${esc(nome(x.e))}</p>`).join('')||'<p class="vuoto-msg">Niente in questo giorno.</p>'}</div>`:''}</section>`}
+const incTit=(e,m)=>'Incontro'+(m.con?' con '+m.con:'')+(m.come&&m.come!=='Di persona'?' ('+m.come.toLowerCase()+')':'');
+function elInc(x){const d=pd(x.d),n=days(x.d);return`<button type="button" class="el" data-open="${esc(x.e.id)}" data-otab="inc"><div class="data-b inc-b"><b>${d?d.getDate():'?'}</b><span>${d?esc(d.toLocaleDateString('it-IT',{month:'short'})):''}</span></div>
+ <div><h4>🤝 ${esc(incTit(x.e,x.m))}</h4><p>${n!=null&&n>=0?`<span class="cd${n<=2?' caldo':''}">${n===0?'Oggi':n===1?'Domani':'tra '+n+' giorni'}</span> · `:''}${x.m.ora?'ore '+esc(x.m.ora)+' · ':''}${esc(nome(x.e))}</p></div></button>`}
 function vCal(){const td=today(),all=Object.values(ev),L=items(),by={};L.forEach(x=>(by[x.d]=by[x.d]||[]).push(x));
  const next=all.filter(e=>e.data>=td&&e.stato!=='Annullato').sort((a,b)=>a.data.localeCompare(b.data));const h=next[0];
  const todo=all.filter(e=>e.stato!=='Annullato'&&e.stato!=='Fatto').flatMap(e=>e.promemoria.map((p,i)=>({e,p,i})));
@@ -563,8 +567,8 @@ function vCal(){const td=today(),all=Object.values(ev),L=items(),by={};L.forEach
  <section class="wg wiph"><div class="wh"><span class="wi" style="background:#0a84ff">📅</span><b>iPhone</b></div>
   ${P.length?`<div class="big-n" style="color:var(--rosa)">${P.length}</div><p class="wsub">${P.length===1?'serata da aggiungere':'serate da aggiungere'} al calendario</p><button class="btn blu sm" type="button" id="bSync" style="margin-top:auto">Aggiungi</button>`:`<div class="big-n" style="color:var(--verde)">✓</div><p class="wsub">Calendario iPhone aggiornato, avvisi 7 e 2 giorni prima</p>`}
   ${avvisi.length?`<p class="tli" style="color:var(--rosa)">⚠ ${esc(avvisi[0].l)}: ${esc(nome(avvisi[0].e))}</p>`:''}</section>
- <section class="wg w2 wnext"><div class="wh"><span class="wi" style="background:#bf5af2">♫</span><b>In arrivo</b><span class="sp"></span><button class="wlink" type="button" data-v="list">Tutte ›</button></div>
-  ${next.slice(1,5).map(elItem).join('')||'<p class="vuoto-msg">Nessun\'altra serata in programma.</p>'}</section>
+ <section class="wg w2 wnext"><div class="wh"><span class="wi" style="background:#bf5af2">♫</span><b>In arrivo</b><span class="wsub" style="margin:0 0 0 6px">serate e incontri</span><span class="sp"></span><button class="wlink" type="button" data-v="list">Tutte ›</button></div>
+  ${[...next.slice(1).map(e=>({d:e.data,h:elItem(e)})),...L.filter(x=>x.t==='inc'&&x.d>=td).map(x=>({d:x.d+(x.m.ora||''),h:elInc(x)}))].sort((a,b)=>a.d.localeCompare(b.d)).slice(0,5).map(x=>x.h).join('')||'<p class="vuoto-msg">Nient\'altro in programma.</p>'}</section>
  <section class="wg w2 wstag"><div class="wh"><span class="wi" style="background:#5e5ce6">▮</span><b>Stagione</b><span class="sp"></span><span class="wsub" style="margin:0">serate nei prossimi 12 mesi</span></div>
   <div class="barre">${mesi.map((m,i)=>`<div class="bc${i===0?' ora':''}"><span class="bn">${m.n||''}</span><div class="bb"><i style="height:${Math.round(m.n/mx*100)}%"></i><i class="ok" style="height:${Math.round(m.a/mx*100)}%"></i></div><span class="bl">${m.l}</span></div>`).join('')}</div>
   <p class="wsub" style="margin:6px 0 0"><span class="ld"></span> confermate <span class="ld2"></span> in trattativa</p></section>
@@ -633,7 +637,7 @@ function panel(e){const P=e.prev;
  if(tab==='inc')return pan(0,'Incontri e telefonate',`<p class="nota">Scrivi o detta cosa vi siete detti${cap.sample?': Claude lo riassume, crea le cose da fare e mette in scaletta le canzoni':' (per il riassunto di Claude serve la chiave API nelle Impostazioni)'}.</p>
   <div class="regbox"><button class="btn rec-btn" type="button" id="bRec">⏺ Registra l'incontro</button><button class="btn" type="button" id="bAudio">📁 Carica un audio</button><input id="fAudio" type="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac" hidden>
    <p class="nota" style="margin:6px 0 0;flex-basis:100%">${cfg.aaiKey?'Registri o carichi l\'audio (anche da Memo Vocali): lo trascrivo dividendo le voci, poi Claude riempie la serata.':'Per trascrivere e dividere le voci serve la chiave di AssemblyAI nelle Impostazioni.'}</p></div>
-  ${e.incontri.length?e.incontri.map((m,i)=>`<div class="incontro"><div class="griglia">${rin('incontri',i,'data',m.data,'Data','date')}${rin('incontri',i,'con',m.con,'Con chi (es. gli sposi, '+refNome(e)+')')}
+  ${e.incontri.length?e.incontri.map((m,i)=>`<div class="incontro"><div class="griglia">${rin('incontri',i,'data',m.data,'Data','date')}${rin('incontri',i,'ora',m.ora||'','Ora','time')}${rin('incontri',i,'con',m.con,'Con chi (es. gli sposi, '+refNome(e)+')')}
    <select data-r="incontri" data-i="${i}" data-f="come" aria-label="Come">${['Di persona','Telefono','WhatsApp','Videochiamata'].map(x=>`<option${m.come===x?' selected':''}>${x}</option>`).join('')}</select></div>
    <div class="tw" style="margin-top:10px"><textarea id="m-${i}" data-r="incontri" data-i="${i}" data-f="testo" placeholder="Cosa ci siamo detti: opzione scelta, canzoni, orari, soldi…">${esc(m.testo)}</textarea>${micB('m-'+i)}</div>
    ${trHtml(m,i)}
@@ -728,7 +732,11 @@ function prevPrint(e){const P=e.prev,T=pTot(e);
 /* ---------- calendario iPhone (.ics) ---------- */
 const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m);
 const stamp=()=>new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
-function vevent(e){const D=e.data.replace(/-/g,''),L=['BEGIN:VEVENT','UID:'+e.id+'@serate-dj','DTSTAMP:'+stamp(),'SUMMARY:'+icsEsc('🎧 '+nome(e))];
+function vevent(e){const INC=e.incontri.filter(m=>m.data&&m.data>=today()).flatMap((m,k)=>{const D=m.data.replace(/-/g,''),Z=['BEGIN:VEVENT','UID:'+e.id+'-i'+(m.id||k)+'@serate-dj','DTSTAMP:'+stamp(),'SUMMARY:'+icsEsc('🤝 '+incTit(e,m)+' – '+nome(e))];
+  if(m.ora){const[h,mi]=m.ora.split(':').map(Number),f=new Date(2000,0,1,h,mi+60);Z.push('DTSTART:'+D+'T'+m.ora.replace(':','')+'00','DTEND:'+D+'T'+String(f.getHours()).padStart(2,'0')+String(f.getMinutes()).padStart(2,'0')+'00')}else Z.push('DTSTART;VALUE=DATE:'+D,'DTEND;VALUE=DATE:'+addD(m.data,1).replace(/-/g,''));
+  if(m.testo)Z.push('DESCRIPTION:'+icsEsc(m.testo.slice(0,500)));Z.push('BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:'+(m.ora?'-PT2H':'PT9H'),'DESCRIPTION:'+icsEsc(incTit(e,m)),'END:VALARM','END:VEVENT');return Z});
+ if(!e.data)return INC;
+ const D=e.data.replace(/-/g,''),L=[...INC,'BEGIN:VEVENT','UID:'+e.id+'@serate-dj','DTSTAMP:'+stamp(),'SUMMARY:'+icsEsc('🎧 '+nome(e))];
  if(e.inizio){const end=e.fine||'',ed=end&&end<e.inizio?addD(e.data,1).replace(/-/g,''):D;L.push('DTSTART:'+D+'T'+e.inizio.replace(':','')+'00','DTEND:'+(end?ed+'T'+end.replace(':','')+'00':D+'T235900'))}
  else L.push('DTSTART;VALUE=DATE:'+D,'DTEND;VALUE=DATE:'+addD(e.data,1).replace(/-/g,''));
  const loc=[e.loc.nome,e.loc.indirizzo].filter(Boolean).join(', ');if(loc)L.push('LOCATION:'+icsEsc(loc));
@@ -799,7 +807,7 @@ cliente{nome,tel,email}, ing{con (con chi suono),cachet,quote (diviso per quante
 loc{nome,indirizzo,referente,tel,ambiente,corrente,accesso,note},
 prev{attivo(bool: ha il preventivo),partenza,opzioni[{nome,prezzo,pista,cena,dj,logistica}],perche,oraExtra (€ all'ora dopo la fine),oreExtra,inclusi[testo],scelta (indice opzione scelta, -1 nessuna),acconto,inviato},
 canzoni[{titolo,artista,momento (${MOMENTI.join('|')}),link,nota}], strum[{nome,ok,nota}] (attrezzatura), soluzioni[{problema,soluzione}],
-incontri[{data,con,come,testo}], promemoria[{data,testo,fatto}] (le "cose da fare"), riassunto, note.`;
+incontri[{data,ora "HH:MM",con,come,testo}] (gli incontri finiscono anche nel calendario), promemoria[{data,testo,fatto}] (le "cose da fare"), riassunto, note.`;
 /* voce: robusta sull'iPhone (non resta mai bloccata) */
 let parlando=Promise.resolve();
 function vocePreferita(){const V=(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^it/i.test(v.lang));
@@ -995,7 +1003,7 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
  if(D.v){if(D.v==='set'){dlgSet();return}view=D.v;lastView=D.v;sel=null;render();window.scrollTo(0,0);return}
  if(D.back!==undefined){view=lastView;sel=null;render();return}
  if(D.new!==undefined||D.newday){const n=blank();if(D.newday)n.data=D.newday;ev[n.id]=n;const pv=view==='prev'||(view==='ev'&&lastView==='prev');if(pv){startPrev(n,true)}save();if(view==='ev')view=lastView;open(n.id,pv?'prev':'ser');setTimeout(()=>(pv?$('[data-k="cliente.nome"]'):$('[data-k=titolo]'))?.focus(),0);return}
- if(D.open){x.stopPropagation();open(D.open);return}
+ if(D.open){x.stopPropagation();open(D.open,D.otab||undefined);return}
  if(D.day){selDay=selDay===D.day?null:D.day;render();return}
  if(D.m){if(D.m==='0'){const t=new Date();cur=new Date(t.getFullYear(),t.getMonth(),1);selDay=today()}else cur=new Date(cur.getFullYear(),cur.getMonth()+ +D.m,1);render();return}
  if(D.f){filt=D.f;render();return}
@@ -1100,7 +1108,7 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
  if(b.id==='pOk'){const mo=$('#pM').value;$('#pT').value.split('\n').map(s=>s.trim()).filter(Boolean).forEach(l=>{const p=l.split(/\s+[-–]\s+/);addSong(e,p.length>1?{artista:p[0],titolo:p.slice(1).join(' - '),momento:mo}:{titolo:l,momento:mo})});close();panelOnly();return}
  if(b.id==='bCopy'){const t=prevText(e);try{await navigator.clipboard.writeText(t);avviso('Testo del preventivo copiato: incollalo su WhatsApp o in una mail.')}
   catch(err){dlg(`<h3>Testo del preventivo</h3><textarea readonly>${esc(t)}</textarea><div class="riga"><button class="btn" type="button" data-close>Chiudi</button></div>`)}return}
- if(b.id==='bIcs'){if(!e.data){tab=tab==='prev'?'prev':'ser';render();avviso('Inserisci prima la data della serata.');return}
+ if(b.id==='bIcs'){if(!e.data&&!e.incontri.some(m=>m.data&&m.data>=today())){tab=tab==='prev'?'prev':'ser';render();avviso('Inserisci prima la data della serata.');return}
   if(e.cal&&e.cal.sig!==sig(e)){dlg(`<h3>La serata è cambiata</h3><p>L'hai già messa nel calendario il ${esc(fmt(e.cal.il,{day:'numeric',month:'long'}))}, poi hai cambiato data, orario o luogo.</p><p class="nota">Nel Calendario dell'iPhone apri la vecchia serata e tocca <b>Elimina evento</b>, poi qui tocca Aggiungi.</p><div class="riga"><button class="btn blu" type="button" id="bIcs1">Aggiungi la versione nuova</button><button class="btn" type="button" data-close>Annulla</button></div>`);return}
   ics([e],fileName(e));return}
  if(b.id==='bIcs1'){close();ics([e],fileName(e));return}
