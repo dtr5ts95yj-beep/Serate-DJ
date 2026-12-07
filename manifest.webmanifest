@@ -1,12 +1,12 @@
 {
-  "name": "Eventi DJ",
-  "short_name": "Eventi DJ",
+  "name": "Serate DJ",
+  "short_name": "Serate DJ",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0f0d13",
-  "theme_color": "#0f0d13",
+  "background_color": "#1c1c1e",
+  "theme_color": "#1c1c1e",
   "icons": [
     { "src": "icone/icona-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png" }
