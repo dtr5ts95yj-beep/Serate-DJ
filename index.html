@@ -396,7 +396,7 @@ label.f.l{grid-column:1/-1}
 
 <script>
 {
-const VERSIONE='2.9.2';
+const VERSIONE='2.9.3';
 const STATI=['Richiesta','Preventivo','Confermato','Fatto','Annullato'];
 const TIPI=['Matrimonio','Festa privata','Compleanno','Bar / locale','Aziendale','Altro'];
 const MOMENTI=['Aperitivo','Ingresso sposi','Cena','Taglio torta','Primo ballo','Ballo','Chiusura','Richiesta ospiti','Da NON suonare'];
@@ -441,16 +441,17 @@ const quota=e=>{const c=num(e.ing.cachet),n=Math.max(1,Math.round(num(e.ing.quot
 const pTot=e=>{const P=e.prev,o=P.opzioni[P.scelta];const base=o?num(o.prezzo):0,extra=num(P.oreExtra)*num(P.oraExtra),t=base+extra;return{o,base,extra,t,saldo:t-num(P.acconto)}};
 const minP=e=>{const v=e.prev.opzioni.map(o=>num(o.prezzo)).filter(Boolean);return v.length?Math.min(...v):0};
 const sig=e=>[nome(e),e.data,e.inizio,e.fine,e.loc.nome,e.loc.indirizzo,e.loc.lat||'',...(e.incontri||[]).filter(m=>m.data&&m.data>=today()).map(m=>m.data+(m.ora||'')+(m.con||''))].join('|');
-const pending=()=>Object.values(ev).filter(e=>e.stato!=='Annullato'&&((e.data&&e.data>=today())||e.incontri.some(m=>m.data&&m.data>=today()))&&(!e.cal||e.cal.sig!==sig(e)));
+const pending=()=>Object.values(ev).filter(e=>e.stato!=='Annullato'&&((e.data&&e.data>=today())||e.incontri.some(m=>m.data&&m.data>=today()))&&(!e.cal||e.cal.sig!==sig(e)||e.cal.tolto));
 const refNome=e=>e.loc.referente||'il referente della location';
 
 /* ---------- salvataggio (nel telefono) ---------- */
 const KEY='eventiDJ';
 let tAvv;function avviso(t,ms=2800){const a=$('#avviso');a.textContent=t;a.hidden=!t;clearTimeout(tAvv);if(t)tAvv=setTimeout(()=>a.hidden=true,ms)}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({v:2,ev,kit,cfg}));return true}catch(e){avviso('Non riesco a salvare nel telefono: fai una copia di sicurezza.',5000);return false}}
+let tolti=[];
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({v:2,ev,kit,cfg,tolti}));return true}catch(e){avviso('Non riesco a salvare nel telefono: fai una copia di sicurezza.',5000);return false}}
 function save(){clearTimeout(timers.s);timers.s=setTimeout(persist,300)}
 window.addEventListener('pagehide',persist);
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');ev=o.ev||{};if(Array.isArray(o.kit))kit=o.kit;if(o.cfg)cfg={...cfg,...o.cfg}}catch(e){avviso('Dati non leggibili: ripristina una copia dalle Impostazioni.',6000)}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');ev=o.ev||{};if(Array.isArray(o.kit))kit=o.kit;if(Array.isArray(o.tolti))tolti=o.tolti;if(o.cfg)cfg={...cfg,...o.cfg}}catch(e){avviso('Dati non leggibili: ripristina una copia dalle Impostazioni.',6000)}
  Object.values(ev).forEach(norm);cap.sample=!!cfg.apiKey}
 
 /* ---------- dettatura ---------- */
@@ -566,7 +567,8 @@ function vCal(){const td=today(),all=Object.values(ev),L=items(),by={};L.forEach
   <p class="wsub" style="color:#e8e4ff">${cap.sample?'Tocca e parla: cambio quello che vuoi':'Metti la chiave API nelle Impostazioni'}</p></section>
  <section class="wg wiph"><div class="wh"><span class="wi" style="background:#0a84ff">📅</span><b>iPhone</b></div>
   ${P.length?`<div class="big-n" style="color:var(--rosa)">${P.length}</div><p class="wsub">${P.length===1?'serata da aggiungere':'serate da aggiungere'} al calendario</p><button class="btn blu sm" type="button" id="bSync" style="margin-top:auto">Aggiungi</button>`:`<div class="big-n" style="color:var(--verde)">✓</div><p class="wsub">Calendario iPhone aggiornato, avvisi 7 e 2 giorni prima</p>`}
-  ${avvisi.length?`<p class="tli" style="color:var(--rosa)">⚠ ${esc(avvisi[0].l)}: ${esc(nome(avvisi[0].e))}</p>`:''}</section>
+  ${avvisi.length?`<p class="tli" style="color:var(--rosa)">⚠ ${esc(avvisi[0].l)}: ${esc(nome(avvisi[0].e))}</p>`:''}
+  ${daTogliere().length?`<p class="tli" style="color:var(--rosso)">✕ ${daTogliere().length} da togliere (non accettate)</p><button class="btn sm rosso" type="button" id="bTogli" style="margin-top:6px">Togli dal calendario</button>`:''}</section>
  <section class="wg w2 wnext"><div class="wh"><span class="wi" style="background:#bf5af2">♫</span><b>In arrivo</b><span class="wsub" style="margin:0 0 0 6px">serate e incontri</span><span class="sp"></span><button class="wlink" type="button" data-v="list">Tutte ›</button></div>
   ${[...next.slice(1).map(e=>({d:e.data,h:elItem(e)})),...L.filter(x=>x.t==='inc'&&x.d>=td).map(x=>({d:x.d+(x.m.ora||''),h:elInc(x)}))].sort((a,b)=>a.d.localeCompare(b.d)).slice(0,5).map(x=>x.h).join('')||'<p class="vuoto-msg">Nient\'altro in programma.</p>'}</section>
  <section class="wg w2 wstag"><div class="wh"><span class="wi" style="background:#5e5ce6">▮</span><b>Stagione</b><span class="sp"></span><span class="wsub" style="margin:0">serate nei prossimi 12 mesi</span></div>
@@ -741,7 +743,7 @@ function vevent(e){const INC=e.incontri.filter(m=>m.data&&m.data>=today()).flatM
  else L.push('DTSTART;VALUE=DATE:'+D,'DTEND;VALUE=DATE:'+addD(e.data,1).replace(/-/g,''));
  const loc=[e.loc.nome,e.loc.indirizzo].filter(Boolean).join(', ');if(loc)L.push('LOCATION:'+icsEsc(loc));
  if(e.loc.lat&&e.loc.lon){L.push('GEO:'+e.loc.lat+';'+e.loc.lon);L.push('X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS="'+String(e.loc.indirizzo||'').replace(/"/g,"'")+'";X-APPLE-RADIUS=100;X-TITLE="'+String(e.loc.nome||'Serata').replace(/"/g,"'")+'":geo:'+e.loc.lat+','+e.loc.lon)}
- const T=pTot(e);L.push('DESCRIPTION:'+icsEsc([e.tipo,e.ing.con&&'Con: '+e.ing.con,e.cliente.nome&&'Cliente: '+e.cliente.nome+(e.cliente.tel?' '+e.cliente.tel:''),T.o?'Opzione '+LET(e.prev.scelta)+' – '+T.o.nome+': '+eur(T.t):'',quota(e).c?'Tua parte: '+eur(quota(e).mia):''].filter(Boolean).join('\n')));
+ const T=pTot(e);L.push('STATUS:'+(e.stato==='Richiesta'||e.stato==='Preventivo'?'TENTATIVE':'CONFIRMED'),'SEQUENCE:'+((e.cal&&e.cal.seq)||0));L.push('DESCRIPTION:'+icsEsc([(e.stato==='Richiesta'||e.stato==='Preventivo'?'PROVVISORIA – in attesa di risposta al preventivo':'Confermata'),e.tipo,e.ing.con&&'Con: '+e.ing.con,e.cliente.nome&&'Cliente: '+e.cliente.nome+(e.cliente.tel?' '+e.cliente.tel:''),T.o?'Opzione '+LET(e.prev.scelta)+' – '+T.o.nome+': '+eur(T.t):'',quota(e).c?'Tua parte: '+eur(quota(e).mia):''].filter(Boolean).join('\n')));
  [['-P7D','Manca una settimana'],['-P2D','Mancano 2 giorni']].forEach(([t,l])=>L.push('BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:'+t,'DESCRIPTION:'+icsEsc(l+': '+nome(e)),'END:VALARM'));
  L.push('END:VEVENT');
  e.promemoria.filter(p=>p.data&&!p.fatto&&p.testo).forEach((p,i)=>L.push('BEGIN:VEVENT','UID:'+e.id+'-p'+i+'@serate-dj','DTSTAMP:'+stamp(),'SUMMARY:'+icsEsc(p.testo+' ('+nome(e)+')'),'DTSTART;VALUE=DATE:'+p.data.replace(/-/g,''),'DTEND;VALUE=DATE:'+addD(p.data,1).replace(/-/g,''),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT9H','DESCRIPTION:'+icsEsc(p.testo),'END:VALARM','END:VEVENT'));
@@ -749,7 +751,19 @@ function vevent(e){const INC=e.incontri.filter(m=>m.data&&m.data>=today()).flatM
 function ics(list,file){const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Andrea Canovi DJ//Serate DJ//IT','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Serate DJ',...list.flatMap(vevent),'END:VCALENDAR'].join('\r\n')+'\r\n';
  const url=URL.createObjectURL(new Blob([body],{type:'text/calendar'}));const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  if(ios)location.href=url;else{const a=document.createElement('a');a.href=url;a.download=file;document.body.appendChild(a);a.click();a.remove()}
- setTimeout(()=>URL.revokeObjectURL(url),60000);list.forEach(e=>{e.cal={sig:sig(e),il:today()}});persist();setTimeout(render,400)}
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+ list.forEach(e=>{const righe=vevent(e),evs=[];let cur=null;righe.forEach(l=>{if(l==='BEGIN:VEVENT')cur={};else if(l==='END:VEVENT'){if(cur&&cur.u)evs.push(cur);cur=null}else if(cur&&!cur.inAl){if(l.startsWith('UID:'))cur.u=l.slice(4);else if(l.startsWith('DTSTART'))cur.ds=l;else if(l.startsWith('SUMMARY:'))cur.s=l.slice(8)}});
+  e.cal={sig:sig(e),il:today(),seq:((e.cal&&e.cal.seq)||0)+1,ev:evs}});persist();setTimeout(render,400)}
+/* togliere dal calendario dell'iPhone le serate annullate o eliminate */
+const daTogliere=()=>[...Object.values(ev).filter(e=>e.stato==='Annullato'&&e.cal&&Array.isArray(e.cal.ev)&&e.cal.ev.length&&!e.cal.tolto).map(e=>({e,nome:nome(e),ev:e.cal.ev,seq:e.cal.seq||1})),...tolti.map(t=>({t,nome:t.nome,ev:t.ev,seq:t.seq||1}))];
+function togliIcs(L){const R=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Andrea Canovi DJ//Serate DJ//IT','METHOD:CANCEL'];
+ L.forEach(x=>x.ev.forEach(v=>R.push('BEGIN:VEVENT','UID:'+v.u,'DTSTAMP:'+stamp(),'SEQUENCE:'+(x.seq+1),'STATUS:CANCELLED',v.ds,'SUMMARY:'+(v.s||'Serata annullata'),'END:VEVENT')));R.push('END:VCALENDAR');
+ const url=URL.createObjectURL(new Blob([R.join('\r\n')+'\r\n'],{type:'text/calendar'}));const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(ios)location.href=url;else{const a=document.createElement('a');a.href=url;a.download='togli-serate.ics';document.body.appendChild(a);a.click();a.remove()}setTimeout(()=>URL.revokeObjectURL(url),60000)}
+function dlgTogli(L){dlg(`<h3>Togliere dal calendario iPhone?</h3><p>${L.length===1?'Questa serata non è stata accettata':'Queste serate non sono state accettate'} ma ${L.length===1?'è':'sono'} ancora nel calendario dell'iPhone:</p><ul>${L.map(x=>`<li>${esc(x.nome)}${x.ev[0]?.ds?' · '+esc(fmt(x.ev[0].ds.replace(/.*:(\d{4})(\d\d)(\d\d).*/,'$1-$2-$3'),{day:'numeric',month:'long'})):''}</li>`).join('')}</ul>
+ <p class="nota">Tocca «Togli»: l'iPhone apre la disdetta e la toglie. Se dovesse restare, aprila nel Calendario e tocca <b>Elimina evento</b>.</p>
+ <div class="riga"><button class="btn rosso" type="button" id="bTogliOk">Togli dal calendario</button><button class="btn" type="button" id="bTogliFatto">L'ho già tolta io</button><button class="btn vuoto" type="button" data-close>Dopo</button></div>`)}
+function segnaTolte(L){L.forEach(x=>{if(x.e){x.e.cal.tolto=true}if(x.t)tolti=tolti.filter(y=>y!==x.t)});persist();render()}
 const fileName=e=>(nome(e).replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-')||'serata')+'.ics';
 
 /* ---------- registrazione dell'incontro e trascrizione con le voci divise (AssemblyAI) ---------- */
@@ -885,7 +899,7 @@ function applica(az){let fatte=0,apri=null;
  for(const a of az){
   if(a.tipo==='aggiorna'&&a.serata&&ev[a.serata.id]){const v=ev[a.serata.id],ps=v.prev.scelta;const n=pulisci(a.serata,v);ev[n.id]=n;if(n.prev.scelta>=0&&n.prev.scelta!==ps)syncCachet(n);fatte++}
   else if(a.tipo==='crea'&&a.serata){const n=pulisci(a.serata,blank());n.id=uid();if(n.prev.attivo&&!n.prev.opzioni.length)startPrev(n,true);if(n.prev.scelta>=0)syncCachet(n);ev[n.id]=n;apri=apri||{id:n.id};fatte++}
-  else if(a.tipo==='elimina'&&ev[a.id]){delete ev[a.id];if(sel===a.id){sel=null;view=lastView}fatte++}
+  else if(a.tipo==='elimina'&&ev[a.id]){const ex=ev[a.id];if(ex.cal&&Array.isArray(ex.cal.ev)&&ex.cal.ev.length&&!ex.cal.tolto)tolti.push({nome:nome(ex),ev:ex.cal.ev,seq:ex.cal.seq||1});delete ev[a.id];if(sel===a.id){sel=null;view=lastView}fatte++}
   else if(a.tipo==='dotazione'&&Array.isArray(a.voci)){kit=a.voci.map(String).filter(Boolean);fatte++}
   else if(a.tipo==='impostazioni'&&a.valori&&typeof a.valori==='object'){const v=a.valori;
    if(/^claude-(sonnet|haiku|opus)-/.test(v.modello_claude||''))cfg.model=v.modello_claude;
@@ -989,6 +1003,7 @@ document.addEventListener('change',async x=>{const t=x.target;
  if(t.dataset.remck){const e=ev[t.dataset.remck];e.promemoria[+t.dataset.i].fatto=true;save();setTimeout(render,250);return}
  if(t.dataset.k&&/^(prev\.oreExtra|prev\.oraExtra)$/.test(t.dataset.k)){const e=ev[sel];syncCachet(e);save();refresh()}
  if(t.dataset.k==='stato'||t.dataset.k==='data')render();
+ if(t.dataset.k==='stato'&&t.value==='Annullato'){const e=ev[sel];if(e&&e.cal&&e.cal.ev&&e.cal.ev.length&&!e.cal.tolto)setTimeout(()=>dlgTogli([{e,nome:nome(e),ev:e.cal.ev,seq:e.cal.seq||1}]),200)}
  if(t.dataset.k==='prev.partenza'){const e=ev[sel];e.loc.km=0;aggiornaDistanza(e)}
  if(t.dataset.r==='canzoni'&&t.dataset.f==='momento')panelOnly();
  if(t.id==='fAudio'){const f=t.files[0];t.value='';if(f&&ev[sel]){nuovoIncontroAudio(ev[sel],f,0);avviso('Carico «'+f.name+'» e lo trascrivo…')}return}
@@ -1024,6 +1039,9 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
  if(b.id==='recP'){const mr=REC.mr;if(!mr)return;if(mr.state==='recording'){mr.pause();REC.tp=Date.now();b.textContent='▶ Riprendi'}else{mr.resume();REC.pausa+=Date.now()-REC.tp;b.textContent='⏸ Pausa'}return}
  if(b.id==='recS'){fineRegistrazione(true);return}
  if(b.id==='recX'){fineRegistrazione(false);avviso('Registrazione annullata.');return}
+ if(b.id==='bTogli'){const L=daTogliere();if(L.length)dlgTogli(L);return}
+ if(b.id==='bTogliOk'){const L=daTogliere();togliIcs(L);segnaTolte(L);close();avviso('Disdetta inviata al calendario dell\'iPhone.',4000);return}
+ if(b.id==='bTogliFatto'){segnaTolte(daTogliere());close();return}
  if(b.id==='bDemo'){const n=demo();open(n.id,'prev');return}
  if(b.id==='bSync'){const P=pending(),ch=P.filter(e=>e.cal);if(ch.length){dlg(`<h3>Prima togli le vecchie</h3><p>${ch.length===1?'Una serata è cambiata':ch.length+' serate sono cambiate'} dopo che l'avevi messa nel calendario: ${esc(ch.map(nome).join(', '))}.</p><p class="nota">Nel Calendario dell'iPhone apri la vecchia versione e tocca <b>Elimina evento</b>, altrimenti la trovi doppia.</p><div class="riga"><button class="btn blu" type="button" id="bSync2">Ho capito, aggiungi</button><button class="btn" type="button" data-close>Annulla</button></div>`);return}ics(P,'serate-dj.ics');return}
  if(b.id==='bSync2'){close();ics(pending(),'serate-dj.ics');return}
@@ -1116,7 +1134,7 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
  if(b.id==='bUncheck'){e.strum.forEach(s=>s.ok=false);save();panelOnly();return}
  if(b.id==='bDup'){const n=JSON.parse(JSON.stringify(e));Object.assign(n,{id:uid(),titolo:nome(e)+' (copia)',data:'',stato:e.prev.attivo?'Preventivo':'Richiesta',incontri:[],promemoria:[],riassunto:'',riassuntoAI:'',cal:null,creato:today()});n.prev.scelta=-1;n.prev.acconto=0;n.prev.inviato='';n.ing.pagato=false;n.strum.forEach(s=>s.ok=false);ev[n.id]=n;save();open(n.id,'ser');return}
  if(b.id==='bDel'){dlg(`<h3>Eliminare questa serata?</h3><p>«${esc(nome(e))}» verrà cancellata con preventivo, canzoni, incontri e note. Non si può annullare.</p><div class="riga"><button class="btn rosso" type="button" id="dOk">Elimina</button><button class="btn" type="button" data-close>Annulla</button></div>`);return}
- if(b.id==='dOk'){delete ev[sel];sel=null;view=lastView;close();persist();render();return}});
+ if(b.id==='dOk'){const ex=ev[sel];if(ex&&ex.cal&&Array.isArray(ex.cal.ev)&&ex.cal.ev.length&&!ex.cal.tolto)tolti.push({nome:nome(ex),ev:ex.cal.ev,seq:ex.cal.seq||1});delete ev[sel];sel=null;view=lastView;close();persist();render();return}});
 
 /* ---------- avvio ---------- */
 $('#oggi').textContent=cap1(new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}));
