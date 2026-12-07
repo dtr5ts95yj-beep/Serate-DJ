@@ -1,5 +1,5 @@
 // Tiene la web app nel telefono: si apre anche senza rete.
-const VERSIONE = 'serate-dj-40';
+const VERSIONE = 'serate-dj-50';
 const FILE = ['./', 'index.html', 'manifest.webmanifest', 'icone/icona-192.png', 'icone/icona-512.png', 'icone/apple-touch-icon.png', 'icone/logo.svg'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSIONE).then((c) => c.addAll(FILE.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => (x.startsWith('eventi-dj')||x.startsWith('serate-dj')) && x !== VERSIONE).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
