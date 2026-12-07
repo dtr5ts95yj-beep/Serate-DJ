@@ -234,6 +234,9 @@ label.f.l{grid-column:1/-1}
 .sg{display:grid;grid-template-columns:minmax(0,1fr) 170px auto 40px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--bordo)}
 .sg b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sg span{font-size:12.5px;color:var(--testo-2)}
 .sg select{min-height:36px;padding:4px 8px;font-size:14px}
+.geo{display:flex;gap:12px;align-items:flex-start;margin-top:10px;background:var(--pannello-2);border:1px solid var(--bordo);border-radius:10px;padding:11px 13px}.geo .pin{font-size:20px;line-height:1}.geo b{display:block}.geo span{display:block;font-size:13px;color:var(--testo-2)}.geo .dist{color:var(--verde);font-weight:600;margin-top:3px}
+.luogo{display:flex;gap:8px;align-items:flex-end;grid-column:1/-1}.luogo label{flex:1}
+.lr{display:block;width:100%;text-align:left;background:var(--pannello-2);border:1px solid var(--bordo);border-radius:9px;padding:9px 12px;margin-top:6px;cursor:pointer;color:var(--testo)}.lr:hover{border-color:var(--blu)}.lr b{display:block;font-size:14.5px}.lr span{font-size:12.5px;color:var(--testo-2)}
 .lk{font-size:12.5px;font-weight:700;color:var(--blu-scuro);text-decoration:none;white-space:nowrap;padding:8px 4px}
 </style>
 
@@ -282,7 +285,7 @@ label.f.l{grid-column:1/-1}
 
 <script>
 {
-const VERSIONE='2.0.1';
+const VERSIONE='2.1';
 const STATI=['Richiesta','Preventivo','Confermato','Fatto','Annullato'];
 const TIPI=['Matrimonio','Festa privata','Compleanno','Bar / locale','Aziendale','Altro'];
 const MOMENTI=['Aperitivo','Ingresso sposi','Cena','Taglio torta','Primo ballo','Ballo','Chiusura','Richiesta ospiti','Da NON suonare'];
@@ -294,7 +297,7 @@ const TABS=[['ser','Serata'],['prev','Preventivo'],['inc','Incontri'],['song','C
 const ICO={cal:'<path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v5M15 3v5"/>',ser:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>',prev:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
 const MIC='<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z"/></svg>';
 let ev={},view='cal',lastView='cal',sel=null,tab='ser',filt='Prossime',pfilt='Aperti',kit=KIT0.slice(),selDay=null,res=null,ideas=null,busy='',timers={};
-let cfg={apiKey:'',model:'claude-sonnet-5-5'};
+let cfg={apiKey:'',model:'claude-sonnet-5-5'},GEO=[];
 let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const cap={sample:false,dict:!!(window.SpeechRecognition||window.webkitSpeechRecognition)};
 const $=s=>document.querySelector(s);
@@ -326,7 +329,7 @@ const nome=e=>e.titolo||e.cliente.nome||'Serata senza nome';
 const quota=e=>{const c=num(e.ing.cachet),n=Math.max(1,Math.round(num(e.ing.quote))||1);return{c,n,netto:c-num(e.ing.spese),mia:(c-num(e.ing.spese))/n}};
 const pTot=e=>{const P=e.prev,o=P.opzioni[P.scelta];const base=o?num(o.prezzo):0,extra=num(P.oreExtra)*num(P.oraExtra),t=base+extra;return{o,base,extra,t,saldo:t-num(P.acconto)}};
 const minP=e=>{const v=e.prev.opzioni.map(o=>num(o.prezzo)).filter(Boolean);return v.length?Math.min(...v):0};
-const sig=e=>[nome(e),e.data,e.inizio,e.fine,e.loc.nome,e.loc.indirizzo].join('|');
+const sig=e=>[nome(e),e.data,e.inizio,e.fine,e.loc.nome,e.loc.indirizzo,e.loc.lat||''].join('|');
 const pending=()=>Object.values(ev).filter(e=>e.data&&e.data>=today()&&e.stato!=='Annullato'&&(!e.cal||e.cal.sig!==sig(e)));
 const refNome=e=>e.loc.referente||'il referente della location';
 
@@ -364,6 +367,17 @@ async function ask(prompt,json){if(!cfg.apiKey)throw new Error('manca la chiave 
  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:cfg.model||'claude-sonnet-5-5',max_tokens:1500,messages:[{role:'user',content:prompt}]})});
  const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o?.error?.message||('errore '+r.status));
  const text=(o.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('').trim();if(!json)return text;const m=text.match(/[\[{][\s\S]*[\]}]/);if(!m)throw new Error('risposta non leggibile');return JSON.parse(m[0])}
+async function cercaLuogo(q){const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&countrycodes=it&accept-language=it&q='+encodeURIComponent(q));if(!r.ok)throw new Error('ricerca non disponibile');
+ return(await r.json()).map(x=>{const a=x.address||{},paese=a.village||a.town||a.city||a.hamlet||a.municipality||'';const via=[a.road,a.house_number].filter(Boolean).join(' ');
+  return{nome:String(x.name||'')||String(x.display_name||'').split(',')[0],indirizzo:[via,[a.postcode,paese].filter(Boolean).join(' '),a.county&&a.county!==paese?a.county:''].filter(Boolean).join(', ')||String(x.display_name||''),completo:String(x.display_name||''),lat:+x.lat,lon:+x.lon,tipo:String(x.type||'').replace(/_/g,' ')}})}
+async function percorso(a,b){const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false`);const o=await r.json();if(!o.routes||!o.routes[0])throw new Error('percorso non trovato');return{km:Math.round(o.routes[0].distance/100)/10,min:Math.round(o.routes[0].duration/60)}}
+async function aggiornaDistanza(e){const L=e.loc,P=e.prev;if(!(L.lat&&L.lon)||!P.partenza)return;
+ try{if(!(P.pLat&&P.pLon&&P.pNome===P.partenza)){const R=await cercaLuogo(P.partenza);if(!R[0])return;P.pLat=R[0].lat;P.pLon=R[0].lon;P.pNome=P.partenza}
+  const d=await percorso({lat:P.pLat,lon:P.pLon},L);L.km=d.km;L.min=d.min;save();if(view==='ev'&&ev[sel]===e)panelOnly()}catch(err){}}
+const durata=m=>m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min':m+' min';
+const mappe=L=>L.lat&&L.lon?`<a class="btn sm" href="https://maps.apple.com/?ll=${L.lat},${L.lon}&q=${encodeURIComponent(L.nome||'Serata')}" target="_blank" rel="noopener">Apri in Mappe</a><a class="btn sm vuoto" href="https://www.google.com/maps/search/?api=1&query=${L.lat},${L.lon}" target="_blank" rel="noopener">Google Maps</a>`:'';
+function geoInfo(e){const L=e.loc;if(!(L.lat&&L.lon))return`<p class="nota" style="margin:8px 0 0">📍 Tocca «Cerca il posto» per trovare il luogo sulla mappa: poi il calendario dell'iPhone ti dà la mappa e il tempo di viaggio.</p>`;
+ return`<div class="geo"><span class="pin">📍</span><div><b>${esc(L.nome||'Luogo')}</b><span>${esc(L.indirizzo||'')}</span>${L.km?`<span class="dist">${esc(String(L.km).replace('.',','))} km da ${esc(e.prev.partenza||'partenza')} · circa ${esc(durata(L.min))} in auto</span>`:''}</div></div><div class="riga" style="margin-top:8px">${mappe(L)}<button class="btn sm vuoto" type="button" data-geo>Cambia posto</button></div>`}
 const audio=new Audio();let playing='';
 audio.addEventListener('ended',()=>{playing='';document.querySelectorAll('.av.play').forEach(a=>{a.classList.remove('play');a.querySelector('b').textContent='▶'})});
 function play(btn,url){document.querySelectorAll('.av.play').forEach(a=>{a.classList.remove('play');a.querySelector('b').textContent='▶'});if(playing===url){audio.pause();playing='';return}
@@ -450,8 +464,8 @@ function panel(e){const P=e.prev;
   const T=pTot(e),ok1=!!(e.cliente.nome&&e.data&&e.loc.nome&&e.inizio),ok2=P.opzioni.length>0&&P.opzioni.every(o=>num(o.prezzo)),ok5=e.promemoria.length>0&&e.promemoria.every(p=>p.fatto);
   return`<div class="stato-prev"><b>${T.o?'Scelta: opzione '+LET(P.scelta)+' · '+esc(eur(T.t)):P.opzioni.length?'Opzioni da '+esc(eur(minP(e))):'Nessuna opzione'}</b><span class="sp">${esc(e.stato)}${P.inviato?' · inviato il '+esc(fmt(P.inviato,{day:'numeric',month:'long'})):''}</span>
    <button class="btn sm" type="button" id="bCopy">Copia testo</button><button class="btn sm" type="button" id="bPrint">Stampa / PDF</button>${P.inviato?'':'<button class="btn sm blu" type="button" id="bInviato">Segna come inviato</button>'}</div>
-  ${pan(1,'Evento',`<div class="griglia">${inp(e,'cliente.nome','Sposi / cliente','text',0,'Francesco e Cecilia')}${inp(e,'data','Data','date')}${inp(e,'loc.nome','Luogo','text',0,'Rifugio dell\'Aquila, Ligonchio')}
-   ${inp(e,'inizio','Dalle','time')}${inp(e,'fine','Alle','time')}${inp(e,'prev.partenza','Partenza','text',0,'Castelnovo ne\' Monti')}</div>`,'',ok1)}
+  ${pan(1,'Evento',`<div class="griglia">${inp(e,'cliente.nome','Sposi / cliente','text',0,'Francesco e Cecilia')}${inp(e,'data','Data','date')}<div class="luogo">${inp(e,'loc.nome','Luogo','text',0,'Rifugio dell\'Aquila, Ligonchio')}<button class="btn" type="button" data-geo>📍 Cerca</button></div>
+   ${inp(e,'inizio','Dalle','time')}${inp(e,'fine','Alle','time')}${inp(e,'prev.partenza','Partenza','text',0,'Castelnovo ne\' Monti')}</div>${geoInfo(e)}`,'',ok1)}
   ${pan(2,'Opzioni e prezzi',`<p class="nota">${P.opzioni.length?`${P.opzioni.length===1?'Un\'opzione':P.opzioni.length+' opzioni'} per l'orario ${esc(e.inizio||'…')} – ${esc(e.fine||'…')}. Tocca «Scegli» quando gli sposi decidono.`:'Aggiungi le opzioni da proporre.'}</p>
    <div class="opzioni">${P.opzioni.map((o,i)=>`<div class="opz${i===P.scelta?' scelta':''}"><div class="opz-t"><span class="lett">${LET(i)}</span>${rin('opz',i,'nome',o.nome,'Nome opzione')}${del('opz',i)}</div>
     <div class="prezzo"><span>€</span>${rin('opz',i,'prezzo',o.prezzo,'Prezzo','number')}</div>
@@ -468,7 +482,7 @@ function panel(e){const P=e.prev;
    <div class="righe">${P.inclusi.map((x,i)=>`<div class="r r-i"><input type="text" data-inc="${i}" value="${esc(x)}" aria-label="Servizio incluso">${del('inc',i)}</div>`).join('')}</div>
    <div class="riga"><button class="btn sm" type="button" data-addinc>+ Servizio incluso</button></div>`)}
   ${pan(4,'Logistica',`<div class="griglia">${P.opzioni.map((o,i)=>`<label class="f">Con l'opzione ${LET(i)}${o.nome?' ('+esc(o.nome)+')':''}${rin('opz',i,'logistica',o.logistica,'Es. basta un\'auto')}</label>`).join('')||'<p class="vuoto-msg">Aggiungi prima le opzioni.</p>'}</div>
-   <p class="nota" style="margin:10px 0 0">Partenza da ${esc(P.partenza||'…')} verso ${esc(e.loc.nome||'…')}.${e.loc.accesso?' Accesso: '+esc(e.loc.accesso):''}</p>`)}
+   <p class="nota" style="margin:10px 0 0">Partenza da ${esc(P.partenza||'…')} verso ${esc(e.loc.nome||'…')}${e.loc.km?`: <b style="color:var(--verde)">${esc(String(e.loc.km).replace('.',','))} km, circa ${esc(durata(e.loc.min))}</b> (solo andata)`:''}.${e.loc.accesso?' Accesso: '+esc(e.loc.accesso):''}</p>`)}
   ${pan(5,'Cose da fare',`<div class="righe">${e.promemoria.map((p,i)=>`<div class="cosa r${p.fatto?' fatto':''}"><input type="checkbox" data-r="promemoria" data-i="${i}" data-f="fatto"${p.fatto?' checked':''} aria-label="Fatto">${rin('promemoria',i,'testo',p.testo,'Cosa fare')}${rin('promemoria',i,'data',p.data,'Entro il','date')}${del('promemoria',i)}</div>`).join('')}</div>
    <div class="riga"><button class="btn sm" type="button" data-add="promemoria">+ Cosa da fare</button>${e.promemoria.length?'':'<button class="btn sm vuoto" type="button" id="bTodo0">Aggiungi le cose da fare del modello</button>'}</div>`,'',ok5)}`}
  if(tab==='inc')return pan(0,'Incontri e telefonate',`<p class="nota">Scrivi o detta cosa vi siete detti${cap.sample?': Claude lo riassume, crea le cose da fare e mette in scaletta le canzoni':' (per il riassunto di Claude serve la chiave API nelle Impostazioni)'}.</p>
@@ -491,10 +505,10 @@ function panel(e){const P=e.prev;
    ${c.titolo||c.artista?`<div><b>${esc(c.titolo||'Senza titolo')}</b><span>${esc(c.artista)}</span></div>`:`<div class="r" style="grid-template-columns:1fr 1fr">${rin('canzoni',i,'titolo','','Titolo')}${rin('canzoni',i,'artista','','Artista')}</div>`}
    <select data-r="canzoni" data-i="${i}" data-f="momento" aria-label="Momento">${MOMENTI.map(m=>`<option${c.momento===m?' selected':''}>${m}</option>`).join('')}</select>
    ${/^https:\/\//.test(c.link||'')?`<a class="lk" href="${esc(c.link)}" target="_blank" rel="noopener">${/youtu/.test(c.link)?'YouTube':'Deezer'} ↗</a>`:`<a class="lk" href="https://www.youtube.com/results?search_query=${encodeURIComponent((c.artista||'')+' '+(c.titolo||''))}" target="_blank" rel="noopener">Cerca ↗</a>`}${del('canzoni',i)}</div>`).join('')}</div>`).join(''):'<p class="vuoto-msg">Ancora nessuna canzone.</p>')}
- if(tab==='loc'){const m=e.loc.maps||'',ad=e.loc.indirizzo||e.loc.nome;return pan(0,'Location',`<div class="griglia">${inp(e,'loc.nome','Nome location')}${inp(e,'loc.indirizzo','Indirizzo')}${sl(e,'loc.ambiente','Ambiente',['Interno','Esterno','Interno + esterno'])}
+ if(tab==='loc'){const m=e.loc.maps||'',ad=e.loc.indirizzo||e.loc.nome;return pan(0,'Location',`${geoInfo(e)}<div class="griglia" style="margin-top:12px"><div class="luogo">${inp(e,'loc.nome','Nome location')}<button class="btn" type="button" data-geo>📍 Cerca</button></div>${inp(e,'loc.indirizzo','Indirizzo')}${sl(e,'loc.ambiente','Ambiente',['Interno','Esterno','Interno + esterno'])}
   ${inp(e,'loc.referente','Referente (es. Giovanni)')}${inp(e,'loc.tel','Telefono referente','tel')}${inp(e,'loc.maps','Link Google Maps','url')}
   ${ta(e,'loc.corrente','Corrente e spazio','Prese, distanza dal quadro, spazio per pista e sala da pranzo…')}${ta(e,'loc.accesso','Accesso e scarico','Orario montaggio, strada, parcheggio furgone…')}${ta(e,'loc.note','Altre note')}</div>
-  ${/^https:\/\//.test(m)||ad?`<div class="riga"><a class="btn sm" href="${esc(/^https:\/\//.test(m)?m:'https://maps.apple.com/?q='+encodeURIComponent(ad))}" target="_blank" rel="noopener">Apri in Mappe</a></div>`:''}`)}
+  ${!(e.loc.lat&&e.loc.lon)&&(/^https:\/\//.test(m)||ad)?`<div class="riga"><a class="btn sm" href="${esc(/^https:\/\//.test(m)?m:'https://maps.apple.com/?q='+encodeURIComponent(ad))}" target="_blank" rel="noopener">Apri in Mappe</a></div>`:''}`)}
  if(tab==='kit'){const ok=e.strum.filter(x=>x.ok).length;return pan(0,`Attrezzatura · <span id="kc">${ok} di ${e.strum.length}</span> caricati`,`<div class="righe">${e.strum.map((v,i)=>`<div class="r r-k${v.ok?' fatto':''}"><input type="checkbox" data-r="strum" data-i="${i}" data-f="ok"${v.ok?' checked':''} aria-label="Caricato">${rin('strum',i,'nome',v.nome,'Attrezzatura')}${rin('strum',i,'nota',v.nota,'Nota (modello, quantità…)')}${del('strum',i)}</div>`).join('')}</div>
   <div class="riga"><button class="btn sm" type="button" data-add="strum">+ Aggiungi</button><button class="btn sm vuoto" type="button" id="bLoadKit">Aggiungi dotazione standard</button><button class="btn sm vuoto" type="button" id="bUncheck">Togli le spunte</button></div>`)}
  if(tab==='sol')return pan(0,'Problemi e soluzioni',`<p class="nota">Corrente lontana, pioggia, spazio stretto, orari: come li hai risolti.</p><div class="righe">${e.soluzioni.map((v,i)=>`<div class="r r-x"><textarea style="min-height:70px" data-r="soluzioni" data-i="${i}" data-f="problema" placeholder="Problema">${esc(v.problema)}</textarea><textarea style="min-height:70px" data-r="soluzioni" data-i="${i}" data-f="soluzione" placeholder="Soluzione">${esc(v.soluzione)}</textarea>${del('soluzioni',i)}</div>`).join('')}</div>
@@ -564,6 +578,7 @@ function vevent(e){const D=e.data.replace(/-/g,''),L=['BEGIN:VEVENT','UID:'+e.id
  if(e.inizio){const end=e.fine||'',ed=end&&end<e.inizio?addD(e.data,1).replace(/-/g,''):D;L.push('DTSTART:'+D+'T'+e.inizio.replace(':','')+'00','DTEND:'+(end?ed+'T'+end.replace(':','')+'00':D+'T235900'))}
  else L.push('DTSTART;VALUE=DATE:'+D,'DTEND;VALUE=DATE:'+addD(e.data,1).replace(/-/g,''));
  const loc=[e.loc.nome,e.loc.indirizzo].filter(Boolean).join(', ');if(loc)L.push('LOCATION:'+icsEsc(loc));
+ if(e.loc.lat&&e.loc.lon){L.push('GEO:'+e.loc.lat+';'+e.loc.lon);L.push('X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS="'+String(e.loc.indirizzo||'').replace(/"/g,"'")+'";X-APPLE-RADIUS=100;X-TITLE="'+String(e.loc.nome||'Serata').replace(/"/g,"'")+'":geo:'+e.loc.lat+','+e.loc.lon)}
  const T=pTot(e);L.push('DESCRIPTION:'+icsEsc([e.tipo,e.ing.con&&'Con: '+e.ing.con,e.cliente.nome&&'Cliente: '+e.cliente.nome+(e.cliente.tel?' '+e.cliente.tel:''),T.o?'Opzione '+LET(e.prev.scelta)+' – '+T.o.nome+': '+eur(T.t):'',quota(e).c?'Tua parte: '+eur(quota(e).mia):''].filter(Boolean).join('\n')));
  [['-P7D','Manca una settimana'],['-P2D','Mancano 2 giorni']].forEach(([t,l])=>L.push('BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:'+t,'DESCRIPTION:'+icsEsc(l+': '+nome(e)),'END:VALARM'));
  L.push('END:VEVENT');
@@ -605,11 +620,12 @@ document.addEventListener('change',async x=>{const t=x.target;
  if(t.dataset.remck){const e=ev[t.dataset.remck];e.promemoria[+t.dataset.i].fatto=true;save();setTimeout(render,250);return}
  if(t.dataset.k&&/^(prev\.oreExtra|prev\.oraExtra)$/.test(t.dataset.k)){const e=ev[sel];syncCachet(e);save();refresh()}
  if(t.dataset.k==='stato'||t.dataset.k==='data')render();
+ if(t.dataset.k==='prev.partenza'){const e=ev[sel];e.loc.km=0;aggiornaDistanza(e)}
  if(t.dataset.r==='canzoni'&&t.dataset.f==='momento')panelOnly();
  if(t.id==='sF'){const f=t.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o||typeof o.ev!=='object')throw 0;const n=Object.keys(o.ev).length;
   dlg(`<h3>Ripristinare la copia?</h3><p>Il file contiene ${n} serate. Quelle già presenti vengono aggiornate, le altre restano.</p><div class="riga"><button class="btn blu" type="button" id="sImpOk">Ripristina</button><button class="btn" type="button" data-close>Annulla</button></div>`);
   $('#sImpOk').onclick=()=>{Object.entries(o.ev).forEach(([k,v])=>{ev[k]=norm({...v,id:k})});if(Array.isArray(o.kit))kit=o.kit;persist();close();render();avviso(n+' serate ripristinate.')}}catch(err){avviso('Questo file non è una copia di Serate DJ.')}}});
-document.addEventListener('keydown',x=>{if(x.key==='Escape')close();if(x.key==='Enter'&&x.target.id==='sq'){x.preventDefault();$('#bSearch')?.click()}
+document.addEventListener('keydown',x=>{if(x.key==='Escape')close();if(x.key==='Enter'&&x.target.id==='sq'){x.preventDefault();$('#bSearch')?.click()}if(x.key==='Enter'&&x.target.id==='gQ'){x.preventDefault();$('#gGo')?.click()}
  if((x.key==='Enter'||x.key===' ')&&x.target.dataset?.day){x.preventDefault();x.target.click()}});
 $('#dlg').addEventListener('click',x=>{if(x.target.id==='dlg')close()});
 document.addEventListener('click',async x=>{const b=x.target.closest('button,[data-day]');if(!b)return;const D=b.dataset,e=ev[sel];
@@ -643,6 +659,12 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
    const t=e.promemoria.find(p=>/quale opzione/i.test(p.testo));if(t)t.fatto=true;avviso(`Opzione ${LET(i)} scelta: serata confermata, cachet ${eur(pTot(e).t)}${num(e.prev.opzioni[i].dj)>1?' diviso per '+num(e.prev.opzioni[i].dj):''}.`,4000)}save();render();return}
  if(b.id==='bStartPrev'||b.id==='bStartVuoto'){startPrev(e,b.id==='bStartPrev');render();return}
  if(b.id==='bTodo0'){todo0(e);save();panelOnly();return}
+ if(D.geo!==undefined){dlg(`<h3>Cerca il posto</h3><div class="riga" style="margin-top:4px"><input id="gQ" type="search" placeholder="Es. Rifugio dell'Aquila Ligonchio" value="${esc([e.loc.nome].filter(Boolean).join(' '))}" style="flex:1"><button class="btn blu" type="button" id="gGo">Cerca</button></div><div id="gR"></div><p class="nota" style="margin:12px 0 0">Ricerca su OpenStreetMap: scrivi il nome del locale e il paese.</p><div class="riga"><button class="btn" type="button" data-close>Chiudi</button></div>`);if($('#gQ').value)$('#gGo').click();return}
+ if(b.id==='gGo'){const q=$('#gQ').value.trim();if(!q)return;const R=$('#gR');R.innerHTML='<p class="vuoto-msg" style="margin-top:10px">Cerco…</p>';
+  try{const L=await cercaLuogo(q);GEO=L;R.innerHTML=L.length?L.map((x,i)=>`<button type="button" class="lr" data-gpick="${i}"><b>${esc(x.nome)}</b><span>${esc(x.indirizzo)}${x.tipo?' · '+esc(x.tipo):''}</span></button>`).join(''):'<p class="vuoto-msg" style="margin-top:10px">Nessun posto trovato: prova con il nome del paese.</p>'}
+  catch(err){R.innerHTML='<p class="vuoto-msg" style="margin-top:10px">Ricerca non riuscita: controlla la connessione.</p>'}return}
+ if(D.gpick){const x=GEO[+D.gpick];Object.assign(e.loc,{nome:e.loc.nome&&!/^\s*$/.test(e.loc.nome)&&x.tipo&&!/(village|town|city|hamlet)/.test(x.tipo)?x.nome:(e.loc.nome||x.nome),indirizzo:x.indirizzo,lat:Math.round(x.lat*1e6)/1e6,lon:Math.round(x.lon*1e6)/1e6,km:0,min:0});
+  if(x.tipo&&!/(village|town|city|hamlet|municipality|administrative)/.test(x.tipo))e.loc.nome=x.nome;save();close();render();avviso('Posto trovato. Calcolo la distanza…');aggiornaDistanza(e);return}
  if(b.id==='bInviato'){e.prev.inviato=today();if(e.stato==='Richiesta')e.stato='Preventivo';save();render();avviso('Segnato come inviato.');return}
  if(b.id==='bPrint'){prevPrint(e);return}
  if(b.id==='usePrev'){syncCachet(e);save();render();return}
