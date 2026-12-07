@@ -109,10 +109,26 @@ main{flex:1;padding:8px 32px 40px}
 .tabbar{display:none}
 .fab{position:fixed;right:24px;bottom:24px;z-index:30;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:99px;border:0;background:linear-gradient(135deg,#0a84ff,#7a5cff);color:#fff;font-weight:700;font-size:14.5px;cursor:pointer;box-shadow:0 8px 24px rgba(10,132,255,.4)}
 .fab span{font-size:18px}
+#conv{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 50% 35%,#1d2a4a 0,#121217 60%,#0b0b0e);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;padding-top:max(24px,env(safe-area-inset-top))}
+.cv-chiudi{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px}
+.cv-nome{font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--blu-scuro);text-transform:uppercase}
+.orb{position:relative;width:170px;height:170px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#7ab8ff,#0a84ff 45%,#5a3cff);box-shadow:0 0 60px rgba(10,132,255,.45);transition:transform .3s,filter .3s}
+.orb i{position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(10,132,255,.35);opacity:0}
+#conv[data-stato=ascolto] .orb{animation:respira 1.4s ease-in-out infinite}#conv[data-stato=ascolto] .orb i{animation:onda 1.8s ease-out infinite}#conv[data-stato=ascolto] .orb i:nth-child(2){animation-delay:.6s}#conv[data-stato=ascolto] .orb i:nth-child(3){animation-delay:1.2s}
+#conv[data-stato=penso] .orb{filter:saturate(.6) brightness(.85);animation:gira 1.2s linear infinite;background:conic-gradient(from 0deg,#0a84ff,#7a5cff,#ff4f74,#0a84ff)}
+#conv[data-stato=parlo] .orb{background:radial-gradient(circle at 35% 30%,#ffb0c0,#ff4f74 45%,#7a5cff);box-shadow:0 0 70px rgba(255,79,116,.5);animation:respira .5s ease-in-out infinite alternate}
+#conv[data-stato=pausa] .orb{filter:grayscale(.7) brightness(.7)}
+@keyframes respira{50%{transform:scale(1.07)}}@keyframes onda{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.6);opacity:0}}@keyframes gira{to{transform:rotate(360deg)}}
+.cv-stato{font-size:15px;color:var(--testo-2);min-height:20px}
+.cv-testi{max-width:560px;width:100%;text-align:center;min-height:120px}.cv-io{color:var(--testo-2);font-size:15px;margin:0 0 10px}.cv-cl{font-size:19px;font-weight:600;line-height:1.4;margin:0}
+.cv-nota{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));font-size:12.5px;color:var(--testo-3);margin:0;text-align:center;padding:0 20px}
 .ai-testa{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .chat{max-height:46vh;min-height:120px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--pannello-2);border:1px solid var(--bordo);border-radius:10px}
 .msg{max-width:85%;padding:8px 12px;border-radius:14px;font-size:14.5px;white-space:pre-wrap}.msg.io{align-self:flex-end;background:var(--blu);color:#fff;border-bottom-right-radius:4px}.msg.cl{align-self:flex-start;background:#3a3a3c;border-bottom-left-radius:4px}
 .conf{display:flex;gap:8px;align-self:flex-start}
+.ante{align-self:stretch;background:#1f2a1f;border:1px solid #2f5a34;border-radius:10px;padding:9px 12px;font-size:13.5px}.ante b{color:var(--verde);font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
+.ant span{display:block;font-weight:700;margin-top:6px}.ant ul{margin:3px 0 0;padding-left:18px}.ant li{margin:2px 0}
+#cvAnte{max-width:560px;width:100%;max-height:30vh;overflow:auto}
 .ai-in{display:flex;gap:8px;align-items:flex-end;margin-top:10px}.box .ai-in textarea{min-height:56px;height:56px;flex:1}
 .mic.grande{width:56px;height:56px;background:linear-gradient(135deg,#0a84ff,#7a5cff);border:0;color:#fff}.mic.grande svg{width:24px;height:24px}.mic.grande.on{background:var(--rosso)}
 .esito{margin-top:12px;background:var(--verde-chiaro);border:1px solid #1f5c2f;border-radius:10px;padding:10px 13px;white-space:pre-wrap;font-size:14.5px}
@@ -298,7 +314,7 @@ label.f.l{grid-column:1/-1}
 
 <script>
 {
-const VERSIONE='2.3';
+const VERSIONE='2.5';
 const STATI=['Richiesta','Preventivo','Confermato','Fatto','Annullato'];
 const TIPI=['Matrimonio','Festa privata','Compleanno','Bar / locale','Aziendale','Altro'];
 const MOMENTI=['Aperitivo','Ingresso sposi','Cena','Taglio torta','Primo ballo','Ballo','Chiusura','Richiesta ospiti','Da NON suonare'];
@@ -310,7 +326,7 @@ const TABS=[['ser','Serata'],['prev','Preventivo'],['inc','Incontri'],['song','C
 const ICO={cal:'<path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v5M15 3v5"/>',ser:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>',prev:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
 const MIC='<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z"/></svg>';
 let ev={},view='cal',lastView='cal',sel=null,tab='ser',filt='Prossime',pfilt='Aperti',kit=KIT0.slice(),selDay=null,res=null,ideas=null,busy='',timers={};
-let cfg={apiKey:'',model:'claude-sonnet-5-5'},GEO=[];
+let cfg={apiKey:'',model:'claude-sonnet-5-5',modello:null},GEO=[];
 let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const cap={sample:false,dict:!!(window.SpeechRecognition||window.webkitSpeechRecognition)};
 const $=s=>document.querySelector(s);
@@ -476,7 +492,7 @@ function panel(e){const P=e.prev;
  if(tab==='prev'){if(!P.attivo)return pan(0,'Preventivo',`<p class="nota" style="margin:0 0 12px">Il preventivo segue i tuoi passaggi: evento, opzioni e prezzi, extra e servizi inclusi, logistica, cose da fare.</p><div class="riga"><button class="btn blu" type="button" id="bStartPrev">Crea il preventivo dal mio modello</button><button class="btn" type="button" id="bStartVuoto">Preventivo vuoto</button></div>`);
   const T=pTot(e),ok1=!!(e.cliente.nome&&e.data&&e.loc.nome&&e.inizio),ok2=P.opzioni.length>0&&P.opzioni.every(o=>num(o.prezzo)),ok5=e.promemoria.length>0&&e.promemoria.every(p=>p.fatto);
   return`<div class="stato-prev"><b>${T.o?'Scelta: opzione '+LET(P.scelta)+' · '+esc(eur(T.t)):P.opzioni.length?'Opzioni da '+esc(eur(minP(e))):'Nessuna opzione'}</b><span class="sp">${esc(e.stato)}${P.inviato?' · inviato il '+esc(fmt(P.inviato,{day:'numeric',month:'long'})):''}</span>
-   <button class="btn sm" type="button" id="bCopy">Copia testo</button><button class="btn sm" type="button" id="bPrint">Stampa / PDF</button>${P.inviato?'':'<button class="btn sm blu" type="button" id="bInviato">Segna come inviato</button>'}</div>
+   <button class="btn sm" type="button" id="bCopy">Copia testo</button><button class="btn sm" type="button" id="bPrint">Stampa / PDF</button><button class="btn sm vuoto" type="button" id="bModello">Usa come modello</button>${P.inviato?'':'<button class="btn sm blu" type="button" id="bInviato">Segna come inviato</button>'}</div>
   ${pan(1,'Evento',`<div class="griglia">${inp(e,'cliente.nome','Sposi / cliente','text',0,'Francesco e Cecilia')}${inp(e,'data','Data','date')}<div class="luogo">${inp(e,'loc.nome','Luogo','text',0,'Rifugio dell\'Aquila, Ligonchio')}<button class="btn" type="button" data-geo>📍 Cerca</button></div>
    ${inp(e,'inizio','Dalle','time')}${inp(e,'fine','Alle','time')}${inp(e,'prev.partenza','Partenza','text',0,'Castelnovo ne\' Monti')}</div>${geoInfo(e)}`,'',ok1)}
   ${pan(2,'Opzioni e prezzi',`<p class="nota">${P.opzioni.length?`${P.opzioni.length===1?'Un\'opzione':P.opzioni.length+' opzioni'} per l'orario ${esc(e.inizio||'…')} – ${esc(e.fine||'…')}. Tocca «Scegli» quando gli sposi decidono.`:'Aggiungi le opzioni da proporre.'}</p>
@@ -556,8 +572,10 @@ function refresh(){const e=ev[sel];if(!e)return;$('#testata').innerHTML=testata(
 function open(id,t){sel=id;if(view!=='ev')lastView=view;view='ev';tab=t||(lastView==='prev'?'prev':'ser');res=null;ideas=null;render();window.scrollTo(0,0)}
 
 /* ---------- preventivo: modello, testo, stampa ---------- */
-function startPrev(e,modello){const P=e.prev;P.attivo=true;if(modello){if(!P.opzioni.length)P.opzioni=OPZ0();if(!P.inclusi.length)P.inclusi=INCLUSI0.map(x=>x.replace('{ref}',e.loc.referente||'il referente della location'));
-  if(!P.perche)P.perche='L\'opzione B costa di più perché servono due DJ e due impianti, che non stanno in un\'unica auto.';if(!P.partenza)P.partenza='Castelnovo ne\' Monti';if(!e.promemoria.length)todo0(e)}
+const MOD0=()=>({opzioni:OPZ0(),inclusi:INCLUSI0.slice(),perche:'L\'opzione B costa di più perché servono due DJ e due impianti, che non stanno in un\'unica auto.',partenza:'Castelnovo ne\' Monti',oraExtra:100});
+const MOD=()=>({...MOD0(),...(cfg.modello||{})});
+function startPrev(e,modello){const P=e.prev;P.attivo=true;if(modello){const M=MOD();if(!P.opzioni.length)P.opzioni=JSON.parse(JSON.stringify(M.opzioni));if(!P.inclusi.length)P.inclusi=M.inclusi.map(x=>String(x).replace('{ref}',e.loc.referente||'il referente della location'));
+  if(!P.perche)P.perche=M.perche;if(!P.partenza)P.partenza=M.partenza;if(M.oraExtra!=null)P.oraExtra=M.oraExtra;if(!e.promemoria.length)todo0(e)}
  if(e.stato==='Richiesta')e.stato='Preventivo';save()}
 function todo0(e){const P=e.prev,ref=e.loc.referente||'il referente della location',lets=P.opzioni.map((_,i)=>LET(i)).join(' o ');
  const L=[`Farsi dire dagli sposi quale opzione scelgono${lets?' ('+lets+')':''}`,'Incontro con gli sposi','Incontro con '+ref];
@@ -607,10 +625,16 @@ loc{nome,indirizzo,referente,tel,ambiente,corrente,accesso,note,lat,lon,km,min},
 prev{attivo(bool: ha il preventivo),partenza,opzioni[{nome,prezzo,pista,cena,dj,logistica}],perche,oraExtra (€ all'ora dopo la fine),oreExtra,inclusi[testo],scelta (indice opzione scelta, -1 nessuna),acconto,inviato},
 canzoni[{titolo,artista,momento (${MOMENTI.join('|')}),link}], strum[{nome,ok,nota}] (attrezzatura), soluzioni[{problema,soluzione}],
 incontri[{data,con,come,testo,ai}], promemoria[{data,testo,fatto}] (le "cose da fare"), riassunto, note.`;
-function parla(t){try{if(!voce||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[•✓✦]/g,'').slice(0,600));u.lang='it-IT';
- const v=speechSynthesis.getVoices().find(v=>/^it/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
-function chatHtml(){return chat.length?chat.map((m,i)=>`<div class="msg ${m.r}">${esc(m.t)}</div>${m.conf&&attesa&&i===chat.length-1?'<div class="conf"><button class="btn sm verde" type="button" id="aiSi">✓ Sì, fai</button><button class="btn sm" type="button" id="aiNo">No</button></div>':''}`).join(''):'<p class="nota" style="margin:0">Parlami o scrivimi. Esempi: «gli sposi del 5 giugno hanno scelto l\'opzione B», «crea un compleanno il 20 marzo al Bar Centrale», «aggiungi le casse piccole alla dotazione standard», «quante serate ho a giugno?».</p>'}
-function dlgAI(){dlg(`<div class="ai-testa"><h3 style="margin:0;flex:1">✦ Chiedi a Claude</h3><button class="btn sm vuoto" type="button" id="aiVoce">${voce?'🔊 Voce sì':'🔇 Voce no'}</button></div>
+let parlando=Promise.resolve();
+function vocePreferita(){const V=(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^it/i.test(v.lang));
+ return V.find(v=>/premium|enhanced|migliorata|neural|natural/i.test(v.name))||V.find(v=>/alice|federica|emma|elsa|google/i.test(v.name))||V[0]||null}
+function parla(t){parlando=new Promise(ok=>{try{if(!voce||!window.speechSynthesis)return ok();speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(String(t).replace(/[•✓✦€]/g,m=>m==='€'?' euro':'').replace(/\n+/g,'. ').slice(0,700));u.lang='it-IT';u.rate=1.05;const v=vocePreferita();if(v)u.voice=v;
+ u.onend=ok;u.onerror=ok;setTimeout(ok,25000);speechSynthesis.speak(u)}catch(e){ok()}});return parlando}
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{};
+const anteHtml=A=>`<div class="ante"><b>Cosa cambio:</b>${A.map(x=>`<div class="ant"><span>${esc(x.t)}</span><ul>${x.righe.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+function chatHtml(){return chat.length?chat.map((m,i)=>`<div class="msg ${m.r}">${esc(m.t)}</div>${m.conf&&attesa&&i===chat.length-1?anteHtml(attesa.ante)+'<div class="conf"><button class="btn sm verde" type="button" id="aiSi">✓ Sì, fai</button><button class="btn sm" type="button" id="aiNo">No</button></div>':''}`).join(''):'<p class="nota" style="margin:0">Parlami o scrivimi. Esempi: «gli sposi del 5 giugno hanno scelto l\'opzione B», «crea un compleanno il 20 marzo al Bar Centrale», «aggiungi le casse piccole alla dotazione standard», «quante serate ho a giugno?».</p>'}
+function dlgAI(){dlg(`<div class="ai-testa"><h3 style="margin:0;flex:1;white-space:nowrap">✦ Claude</h3>${cap.dict?'<button class="btn sm blu" type="button" id="cvApri">🎙 Conversazione</button>':''}<button class="btn sm vuoto" type="button" id="aiVoce">${voce?'🔊 Voce sì':'🔇 Voce no'}</button></div>
  <div class="chat" id="chat">${chatHtml()}</div>
  <div class="ai-in">${cap.dict?`<button type="button" class="mic grande" id="aiMic" aria-label="Parla">${MIC}</button>`:''}<textarea id="aiT" rows="2" placeholder="${cap.dict?'Tocca il microfono e parla, oppure scrivi':'Scrivi cosa vuoi fare'}"></textarea><button class="btn blu" type="button" id="aiGo"${cap.sample?'':' disabled'}>Invia</button></div>
  <div class="riga" id="aiAz" style="margin-top:8px">${undo?'<button class="btn sm" type="button" id="aiUndo">Annulla l\'ultima modifica</button>':''}<span style="flex:1"></span><button class="btn sm" type="button" data-close>Chiudi</button></div>
@@ -620,42 +644,92 @@ function pulisci(o,base){const n=norm({...base,...o,id:base.id,cal:base.cal,crea
  n.prev.scelta=Number.isInteger(+n.prev.scelta)?+n.prev.scelta:-1;if(n.prev.scelta>=n.prev.opzioni.length)n.prev.scelta=-1;
  if(!STATI.includes(n.stato))n.stato=base.stato||'Richiesta';if(!TIPI.includes(n.tipo))n.tipo=base.tipo||'Altro';
  n.canzoni.forEach(c=>{if(!MOMENTI.includes(c.momento))c.momento='Ballo'});return n}
+function impostazioniAttuali(){return{modello_claude:cfg.model,voce_attiva:voce,dotazione_standard:kit,modello_preventivo:MOD()}}
 function statoApp(){const L=Object.values(ev).map(e=>{const c=JSON.parse(JSON.stringify(e));delete c.cal;c.incontri=c.incontri.map(m=>({...m,ai:''}));return c});
- return JSON.stringify({oggi:today(),schermata:view==='ev'?'serata aperta id='+sel+' scheda '+tab:view,dotazione_standard:kit,serate:L})}
+ return JSON.stringify({oggi:today(),schermata:view==='ev'?'serata aperta id='+sel+' scheda '+tab:view,impostazioni:impostazioniAttuali(),serate:L})}
 function aggiornaChat(){const c=$('#chat');if(!c)return;c.innerHTML=chatHtml();c.scrollTop=c.scrollHeight;const a=$('#aiAz');if(a&&undo&&!$('#aiUndo'))a.insertAdjacentHTML('afterbegin','<button class="btn sm" type="button" id="aiUndo">Annulla l\'ultima modifica</button>')}
 async function eseguiAI(testo){const t=String(testo||'').trim();if(!t||busy==='ai')return;
  if(attesa){if(/^(s[iì]|ok|okay|va bene|confermo|conferma|vai|fai|procedi)\b/i.test(t)){chat.push({r:'io',t});conferma(true);return}if(/^(no|annulla|lascia|fermo|stop)\b/i.test(t)){chat.push({r:'io',t});conferma(false);return}attesa=null;chat[chat.length-1].conf=false}if(!cap.sample){avviso('Serve la chiave API di Claude nelle Impostazioni.');return}
  busy='ai';chat.push({r:'io',t});chat.push({r:'cl',t:'…'});aggiornaChat();const go=$('#aiGo');if(go)go.disabled=true;
  const storia=chat.slice(0,-2).slice(-8).map(m=>(m.r==='io'?'Andrea: ':'Assistente: ')+m.t).join('\n');
- try{const o=await ask(`Sei l'assistente vocale dell'app "Serate DJ" di Andrea Canovi, DJ in provincia di Reggio Emilia (matrimoni, feste, bar). Parli italiano, in modo breve e diretto, come a voce.
-Puoi leggere e cambiare OGNI parte del programma: tutte le serate e i loro preventivi, canzoni, incontri, cose da fare, attrezzatura, e la dotazione standard.
+ try{const o=await ask(`Sei l'assistente vocale dell'app "Serate DJ" di Andrea Canovi, DJ in provincia di Reggio Emilia (matrimoni, feste, bar). Parli italiano come in una telefonata: frasi corte, naturali, niente elenchi né simboli, niente markdown; i numeri scritti in modo che si leggano bene a voce.
+Puoi leggere e cambiare OGNI parte del programma: tutte le serate e i loro preventivi, canzoni, incontri, cose da fare, attrezzatura, e le impostazioni (modello di Claude: claude-sonnet-5-5|claude-haiku-5-5|claude-opus-5-5, voce sì/no, dotazione standard, modello del preventivo con opzioni, servizi inclusi, perché, partenza, ora extra). La chiave API non la tocchi mai.
 ${SCHEMA}
 Stato attuale dell'app: ${statoApp()}
 ${storia?'Conversazione finora:\n'+storia:''}
 Andrea dice: """${t}"""
 Regole: fai esattamente quello che chiede e lascia tutto il resto com'è. Se si riferisce a "questa serata" usa quella aperta. Trova le serate per nome, sposi, data o luogo. Date relative calcolate da oggi; senza anno usa la prossima data futura. Se gli sposi scelgono un'opzione: prev.scelta e stato "Confermato". Importi come numeri. Se una richiesta è ambigua o rischiosa (es. eliminare), chiedi conferma senza fare azioni. Se fa una domanda, rispondi usando i dati.
 Le modifiche NON vengono fatte subito: Andrea deve confermarle. Quindi se ci sono modifiche, "risposta" descrive cosa farai (es. «Sposto il matrimonio di Francesco e Cecilia al 12 giugno e metto il cachet a 900 euro. Confermi?»).
-Rispondi SOLO con JSON: {"risposta":"cosa dici ad Andrea, max 2-3 frasi","azioni":[ {"tipo":"aggiorna","serata":{serata COMPLETA aggiornata, con lo stesso id}} | {"tipo":"crea","serata":{serata completa nuova senza id}} | {"tipo":"elimina","id":"..."} | {"tipo":"dotazione","voci":["..."]} | {"tipo":"apri","id":"...","scheda":"ser|prev|inc|song|loc|kit|sol|rem|note"} ]}`,true,8000);
+Rispondi SOLO con JSON: {"risposta":"cosa dici ad Andrea, max 2-3 frasi","azioni":[ {"tipo":"aggiorna","serata":{serata COMPLETA aggiornata, con lo stesso id}} | {"tipo":"crea","serata":{serata completa nuova senza id}} | {"tipo":"elimina","id":"..."} | {"tipo":"impostazioni","valori":{solo le chiavi da cambiare tra modello_claude, voce_attiva, dotazione_standard, modello_preventivo}} | {"tipo":"apri","id":"...","scheda":"ser|prev|inc|song|loc|kit|sol|rem|note"} ]}`,true,8000);
   const az=Array.isArray(o?.azioni)?o.azioni.filter(a=>a&&typeof a==='object'):[];const risp=String(o?.risposta||'Fatto.');
   const cambia=az.filter(a=>a.tipo!=='apri');
-  if(cambia.length){attesa={az};chat[chat.length-1]={r:'cl',t:risp,conf:true}}
+  if(cambia.length){attesa={az,ante:anteprima(az)};chat[chat.length-1]={r:'cl',t:risp,conf:true}}
   else{chat[chat.length-1]={r:'cl',t:risp};applica(az)}
-  aggiornaChat();parla(risp)}
- catch(err){chat[chat.length-1]={r:'cl',t:'Non ci sono riuscito: '+(err&&err.message||err)};aggiornaChat()}
+  aggiornaChat();aggiornaConv();parla(risp)}
+ catch(err){chat[chat.length-1]={r:'cl',t:'Non ci sono riuscito: '+(err&&err.message||err)};aggiornaChat();aggiornaConv();parla('Non ci sono riuscito.')}
  busy='';if($('#aiGo'))$('#aiGo').disabled=!cap.sample}
+const ETI={titolo:'Nome serata',tipo:'Tipo',stato:'Stato',data:'Data',inizio:'Inizio',fine:'Fine',ospiti:'Ospiti','cliente.nome':'Cliente','cliente.tel':'Telefono cliente','cliente.email':'Email cliente',
+ 'ing.con':'Con chi suoni','ing.cachet':'Cachet','ing.quote':'Diviso per','ing.spese':'Spese','ing.pagato':'Pagato','loc.nome':'Luogo','loc.indirizzo':'Indirizzo','loc.referente':'Referente','loc.tel':'Telefono referente','loc.ambiente':'Ambiente','loc.corrente':'Corrente e spazio','loc.accesso':'Accesso','loc.note':'Note location',
+ 'prev.attivo':'Preventivo','prev.partenza':'Partenza','prev.perche':'Perché costa di più','prev.oraExtra':'Ora extra (€)','prev.oreExtra':'Ore extra','prev.acconto':'Acconto','prev.inviato':'Preventivo inviato','prev.scelta':'Opzione scelta',riassunto:'Riassunto',note:'Note'};
+const LISTE={canzoni:['Canzoni',x=>[x.artista,x.titolo].filter(Boolean).join(' – ')+(x.momento?' ('+x.momento+')':'')],promemoria:['Cose da fare',x=>x.testo+(x.fatto?' ✓':'')+(x.data?' entro '+fmt(x.data,{day:'numeric',month:'short'}):'')],strum:['Attrezzatura',x=>x.nome+(x.ok?' ✓':'')],soluzioni:['Soluzioni',x=>x.problema],incontri:['Incontri',x=>(x.con||'incontro')+' del '+fmt(x.data,{day:'numeric',month:'short'})],'prev.inclusi':['Servizi inclusi',x=>x]};
+const val=(k,v)=>{if(v===''||v==null)return'—';if(typeof v==='boolean')return v?'sì':'no';if(/data|inviato/.test(k)&&pd(v))return fmt(v,{day:'numeric',month:'long',year:'numeric'});if(/cachet|spese|acconto|oraExtra/.test(k))return eur(num(v));if(k==='prev.scelta')return +v>=0?LET(+v):'nessuna';return String(v).length>60?String(v).slice(0,57)+'…':String(v)};
+function diffSerata(a,b){const out=[];for(const k in ETI){const x=g(a,k),y=g(b,k);if(String(x??'')!==String(y??''))out.push(`${ETI[k]}: ${val(k,x)} → ${val(k,y)}`)}
+ const A=a.prev.opzioni,B=b.prev.opzioni;for(let i=0;i<Math.max(A.length,B.length);i++){const o=A[i],n=B[i];if(!o)out.push(`Nuova opzione ${LET(i)}: ${n.nome||''} ${eur(num(n.prezzo))}`);else if(!n)out.push(`Tolta l'opzione ${LET(i)} (${o.nome})`);
+  else ['nome','prezzo','pista','cena','dj','logistica'].forEach(f=>{if(String(o[f]??'')!==String(n[f]??''))out.push(`Opzione ${LET(i)} – ${f}: ${f==='prezzo'?eur(num(o[f])):val(f,o[f])} → ${f==='prezzo'?eur(num(n[f])):val(f,n[f])}`)})}
+ for(const k in LISTE){const[lab,f]=LISTE[k],X=g(a,k)||[],Y=g(b,k)||[],sx=X.map(z=>JSON.stringify(z)),sy=Y.map(z=>JSON.stringify(z));
+  Y.forEach((z,i)=>{if(!sx.includes(sy[i]))out.push(`${lab}: + ${f(z)}`)});X.forEach((z,i)=>{if(!sy.includes(sx[i])&&!Y.some(w=>f(w).replace(' ✓','')===f(z).replace(' ✓','')))out.push(`${lab}: − ${f(z)}`)})}
+ return out}
+function anteprima(az){const L=[];for(const a of az){
+ if(a.tipo==='aggiorna'&&a.serata&&ev[a.serata.id]){const v=ev[a.serata.id],n=pulisci(JSON.parse(JSON.stringify(a.serata)),v);if(n.prev.scelta>=0&&n.prev.scelta!==v.prev.scelta)syncCachet(n);const d=diffSerata(v,n);L.push({t:nome(v),righe:d.length?d:['nessun cambiamento']})}
+ else if(a.tipo==='crea'&&a.serata){const n=pulisci(a.serata,blank());L.push({t:'Nuova serata',righe:[nome(n),[n.tipo,n.data&&fmt(n.data),n.inizio&&('ore '+n.inizio),n.loc.nome].filter(Boolean).join(' · ')]})}
+ else if(a.tipo==='elimina'&&ev[a.id])L.push({t:'Elimina',righe:['⚠ '+nome(ev[a.id])+(ev[a.id].data?' del '+fmt(ev[a.id].data,{day:'numeric',month:'long'}):'')]});
+ else if(a.tipo==='dotazione'&&Array.isArray(a.voci))L.push({t:'Dotazione standard',righe:a.voci.map(String)});
+ else if(a.tipo==='impostazioni'&&a.valori){const v=a.valori,R=[];if(v.modello_claude)R.push('Modello di Claude: '+cfg.model+' → '+v.modello_claude);if(typeof v.voce_attiva==='boolean')R.push('Voce: '+(voce?'sì':'no')+' → '+(v.voce_attiva?'sì':'no'));
+  if(Array.isArray(v.dotazione_standard))R.push('Dotazione standard: '+v.dotazione_standard.length+' voci');if(v.modello_preventivo){const m=v.modello_preventivo;if(m.opzioni)R.push('Modello preventivo – opzioni: '+m.opzioni.map((o,i)=>LET(i)+' '+(o.nome||'')+' '+eur(num(o.prezzo))).join(', '));['partenza','oraExtra','perche'].forEach(k=>{if(m[k]!=null)R.push('Modello preventivo – '+k+': '+(k==='oraExtra'?eur(num(m[k])):m[k]))});if(m.inclusi)R.push('Modello preventivo – servizi inclusi: '+m.inclusi.length)}
+  L.push({t:'Impostazioni',righe:R.length?R:['—']})}}
+ return L}
 function applica(az){let fatte=0,apri=null;
- if(az.some(a=>a.tipo!=='apri'))undo={ev:JSON.parse(JSON.stringify(ev)),kit:kit.slice()};
+ if(az.some(a=>a.tipo!=='apri'))undo={ev:JSON.parse(JSON.stringify(ev)),kit:kit.slice(),cfg:JSON.parse(JSON.stringify(cfg)),voce};
  for(const a of az){
   if(a.tipo==='aggiorna'&&a.serata&&ev[a.serata.id]){const v=ev[a.serata.id],ps=v.prev.scelta;const n=pulisci(a.serata,v);ev[n.id]=n;if(n.prev.scelta>=0&&n.prev.scelta!==ps)syncCachet(n);fatte++}
   else if(a.tipo==='crea'&&a.serata){const n=pulisci(a.serata,blank());n.id=uid();if(n.prev.attivo&&!n.prev.opzioni.length)startPrev(n,true);if(n.prev.scelta>=0)syncCachet(n);ev[n.id]=n;apri=apri||{id:n.id};fatte++}
   else if(a.tipo==='elimina'&&ev[a.id]){delete ev[a.id];if(sel===a.id){sel=null;view=lastView}fatte++}
   else if(a.tipo==='dotazione'&&Array.isArray(a.voci)){kit=a.voci.map(String).filter(Boolean);fatte++}
+  else if(a.tipo==='impostazioni'&&a.valori&&typeof a.valori==='object'){const v=a.valori;
+   if(/^claude-(sonnet|haiku|opus)-/.test(v.modello_claude||''))cfg.model=v.modello_claude;
+   if(typeof v.voce_attiva==='boolean'){voce=v.voce_attiva;try{localStorage.setItem('djVoce',voce?'1':'0')}catch(e){}}
+   if(Array.isArray(v.dotazione_standard))kit=v.dotazione_standard.map(String).filter(Boolean);
+   if(v.modello_preventivo&&typeof v.modello_preventivo==='object'){const m={...MOD(),...v.modello_preventivo};if(!Array.isArray(m.opzioni))m.opzioni=MOD().opzioni;if(!Array.isArray(m.inclusi))m.inclusi=MOD().inclusi;cfg.modello=m}
+   fatte++}
   else if(a.tipo==='apri'&&ev[a.id])apri={id:a.id,scheda:TABS.some(x=>x[0]===a.scheda)?a.scheda:null}}
  if(fatte)persist();
  if(apri){sel=apri.id;if(view!=='ev')lastView=view;view='ev';if(apri.scheda)tab=apri.scheda}
  render();return fatte}
 function conferma(si){if(!attesa)return;const az=attesa.az;attesa=null;chat[chat.length-1].conf=false;
- if(si){applica(az);chat.push({r:'cl',t:'Fatto ✓'});parla('Fatto')}else{chat.push({r:'cl',t:'Va bene, non cambio niente.'});parla('Va bene, non cambio niente')}aggiornaChat()}
+ if(si){applica(az);chat.push({r:'cl',t:'Fatto ✓'});parla('Fatto.')}else{chat.push({r:'cl',t:'Va bene, non cambio niente.'});parla('Va bene, non cambio niente.')}aggiornaChat();aggiornaConv()}
+/* modalità conversazione: parli, risponde a voce e riascolta da sola */
+const CV={on:false,rec:null,stato:''};
+function aggiornaConv(){const c=$('#conv');if(!c)return;const ult=[...chat].reverse();const io=ult.find(m=>m.r==='io'),cl=ult.find(m=>m.r==='cl');
+ c.dataset.stato=CV.stato;$('#cvStato').textContent={ascolto:'Ti ascolto…',penso:'Ci penso…',parlo:'',pausa:'Tocca il cerchio per parlare'}[CV.stato]||'';
+ $('#cvIo').textContent=io?io.t:'';$('#cvCl').textContent=cl&&cl.t!=='…'?cl.t:'';$('#cvConf').hidden=!attesa;$('#cvAnte').innerHTML=attesa?anteHtml(attesa.ante):''}
+function apriConv(){if(!cap.sample){avviso('Serve la chiave API di Claude nelle Impostazioni.');return}if(!cap.dict){avviso('Il microfono qui non è disponibile: apri l\'app in Safari o Chrome.');return}
+ close();document.body.insertAdjacentHTML('beforeend',`<div id="conv" data-stato=""><button class="btn sm cv-chiudi" type="button" id="cvStop">✕ Chiudi</button>
+ <div class="cv-nome">✦ Claude · Serate DJ</div><button type="button" class="orb" id="cvOrb" aria-label="Parla"><i></i><i></i><i></i></button><div class="cv-stato" id="cvStato"></div>
+ <div class="cv-testi"><p id="cvIo" class="cv-io"></p><p id="cvCl" class="cv-cl"></p></div>
+ <div id="cvAnte"></div><div class="riga" id="cvConf" hidden style="justify-content:center"><button class="btn verde" type="button" id="aiSi">✓ Sì, fai</button><button class="btn" type="button" id="aiNo">No</button></div>
+ <p class="cv-nota">Parla quando il cerchio è blu. Di' «basta» per chiudere.</p></div>`);
+ CV.on=true;try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}ascoltaConv()}
+function chiudiConv(){CV.on=false;try{CV.rec&&CV.rec.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}$('#conv')?.remove()}
+function ascoltaConv(){if(!CV.on)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const rec=new SR();rec.lang='it-IT';rec.continuous=false;rec.interimResults=true;
+ let fin='',inter='';CV.rec=rec;CV.stato='ascolto';aggiornaConv();
+ rec.onresult=x=>{inter='';for(let i=x.resultIndex;i<x.results.length;i++){const r=x.results[i];if(r.isFinal)fin=joinT(fin,r[0].transcript);else inter=joinT(inter,r[0].transcript)}$('#cvIo')&&($('#cvIo').textContent=joinT(fin,inter))};
+ rec.onerror=e=>{if(e.error==='not-allowed'){avviso('Microfono non autorizzato.');chiudiConv()}};
+ rec.onend=async()=>{CV.rec=null;if(!CV.on)return;const t=joinT(fin,inter).trim();
+  if(!t){CV.stato='pausa';aggiornaConv();return}
+  if(/^(basta|chiudi|fine|stop|ciao|grazie basta)\b/i.test(t)){await parla('Ciao!');chiudiConv();return}
+  CV.stato='penso';aggiornaConv();const a=$('#cvIo');if(a)a.textContent=t;
+  await eseguiAI(t);if(!CV.on)return;CV.stato='parlo';aggiornaConv();await parlando;if(CV.on)ascoltaConv()};
+ try{rec.start()}catch(e){CV.stato='pausa';aggiornaConv()}}
 function ascolta(b){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
  if(MS.rec){try{MS.rec.stop()}catch(e){}return}
  try{speechSynthesis.cancel()}catch(e){}
@@ -674,6 +748,7 @@ function dlgSet(){dlg(`<h3>Impostazioni</h3>
  <p class="nota" style="margin:8px 0 12px">Resta solo in questo telefono. Ogni riassunto o proposta costa qualche centesimo sul tuo account Anthropic.</p>
  <label class="f">Modello<select id="sM">${[['claude-sonnet-5-5','Sonnet (consigliato)'],['claude-haiku-5-5','Haiku (più economico)'],['claude-opus-5-5','Opus (il più bravo)']].map(([v,l])=>`<option value="${v}"${cfg.model===v?' selected':''}>${l}</option>`).join('')}</select></label>
  <label class="f" style="margin-top:12px">Dotazione standard (una per riga)<textarea id="kT" style="min-height:150px">${esc(kit.join('\n'))}</textarea></label>
+ <p class="nota" style="margin:12px 0 0">Modello del preventivo: ${esc(MOD().opzioni.map((o,i)=>LET(i)+' '+eur(num(o.prezzo))).join(' · '))}, ora extra ${esc(eur(num(MOD().oraExtra)))}. Per cambiarlo apri un preventivo e tocca «Usa come modello», oppure chiedilo a Claude.</p>
  <h3 style="margin-top:18px;font-size:16px">Copia di sicurezza</h3><p class="nota" style="margin:0 0 8px">I dati stanno solo in questo telefono: salvane una copia ogni tanto (iCloud Drive o Google Drive). Serve anche per passarli al PC.</p>
  <div class="riga" style="margin-top:0"><button class="btn sm" type="button" id="sExp">Salva copia</button><button class="btn sm" type="button" id="sImp">Ripristina copia</button><input id="sF" type="file" accept=".json,application/json" hidden></div>
  <div class="riga" style="margin-top:18px"><button class="btn blu" type="button" id="sOk">Salva</button><button class="btn" type="button" data-close>Chiudi</button></div><p class="nota" style="margin:12px 0 0">Serate DJ ${VERSIONE}</p>`)}
@@ -715,13 +790,16 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
  if(D.f){filt=D.f;render();return}
  if(D.pf){pfilt=D.pf;render();return}
  if(D.tab){tab=D.tab;render();return}
- if(b.id==='fab'){dlgAI();return}
+ if(b.id==='fab'){dlgAI();const m=$('#aiMic');if(m&&cap.sample)ascolta(m);return}
  if(b.id==='aiGo'){const t=$('#aiT').value;$('#aiT').value='';eseguiAI(t);return}
  if(b.id==='aiMic'){ascolta(b);return}
- if(b.id==='aiSi'){conferma(true);return}
- if(b.id==='aiNo'){conferma(false);return}
+ if(b.id==='cvApri'){apriConv();return}
+ if(b.id==='cvStop'){chiudiConv();return}
+ if(b.id==='cvOrb'){if(CV.rec){try{CV.rec.stop()}catch(e){}}else{try{speechSynthesis.cancel()}catch(e){}ascoltaConv()}return}
+ if(b.id==='aiSi'){conferma(true);if(CV.on)parlando.then(()=>CV.on&&ascoltaConv());return}
+ if(b.id==='aiNo'){conferma(false);if(CV.on)parlando.then(()=>CV.on&&ascoltaConv());return}
  if(b.id==='aiVoce'){voce=!voce;try{localStorage.setItem('djVoce',voce?'1':'0')}catch(e){}b.textContent=voce?'🔊 Voce sì':'🔇 Voce no';if(!voce)try{speechSynthesis.cancel()}catch(e){}return}
- if(b.id==='aiUndo'){if(undo){ev=undo.ev;kit=undo.kit;undo=null;if(sel&&!ev[sel]){sel=null;view=lastView}persist();render();chat.push({r:'cl',t:'Ho annullato l\'ultima modifica.'});aggiornaChat();b.remove()}return}
+ if(b.id==='aiUndo'){if(undo){ev=undo.ev;kit=undo.kit;if(undo.cfg)cfg={...undo.cfg,apiKey:cfg.apiKey};if(undo.voce!=null)voce=undo.voce;undo=null;if(sel&&!ev[sel]){sel=null;view=lastView}persist();render();chat.push({r:'cl',t:'Ho annullato l\'ultima modifica.'});aggiornaChat();b.remove()}return}
  if(b.id==='bDemo'){const n=demo();open(n.id,'prev');return}
  if(b.id==='bSync'){const P=pending(),ch=P.filter(e=>e.cal);if(ch.length){dlg(`<h3>Prima togli le vecchie</h3><p>${ch.length===1?'Una serata è cambiata':ch.length+' serate sono cambiate'} dopo che l'avevi messa nel calendario: ${esc(ch.map(nome).join(', '))}.</p><p class="nota">Nel Calendario dell'iPhone apri la vecchia versione e tocca <b>Elimina evento</b>, altrimenti la trovi doppia.</p><div class="riga"><button class="btn blu" type="button" id="bSync2">Ho capito, aggiungi</button><button class="btn" type="button" data-close>Annulla</button></div>`);return}ics(P,'serate-dj.ics');return}
  if(b.id==='bSync2'){close();ics(pending(),'serate-dj.ics');return}
@@ -755,6 +833,8 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
   if(x.tipo&&!/(village|town|city|hamlet|municipality|administrative)/.test(x.tipo))e.loc.nome=x.nome;save();close();render();avviso('Posto trovato. Calcolo la distanza…');aggiornaDistanza(e);return}
  if(b.id==='bInviato'){e.prev.inviato=today();if(e.stato==='Richiesta')e.stato='Preventivo';save();render();avviso('Segnato come inviato.');return}
  if(b.id==='bPrint'){prevPrint(e);return}
+ if(b.id==='bModello'){dlg(`<h3>Usare questo preventivo come modello?</h3><p>I prossimi preventivi partiranno con queste opzioni e questi prezzi (${esc(e.prev.opzioni.map((o,i)=>LET(i)+' '+eur(num(o.prezzo))).join(', '))}), i servizi inclusi, la partenza da ${esc(e.prev.partenza||'…')} e ${esc(eur(num(e.prev.oraExtra)))} l'ora extra.</p><div class="riga"><button class="btn blu" type="button" id="bModOk">Sì, usalo come modello</button><button class="btn" type="button" data-close>Annulla</button></div>`);return}
+ if(b.id==='bModOk'){const P=e.prev,ref=e.loc.referente;cfg.modello={opzioni:JSON.parse(JSON.stringify(P.opzioni)),inclusi:P.inclusi.map(x=>ref?String(x).split(ref).join('{ref}'):x),perche:P.perche,partenza:P.partenza,oraExtra:num(P.oraExtra)};persist();close();avviso('Modello del preventivo aggiornato.');return}
  if(b.id==='usePrev'){syncCachet(e);save();render();return}
  if(D.mic){const t=document.getElementById(D.mic);if(t)micToggle(b,t);return}
  if(D.play){const t=res.l[+D.play];if(t)play(b,t.preview);return}
