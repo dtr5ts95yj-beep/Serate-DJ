@@ -310,6 +310,18 @@ label.f.l{grid-column:1/-1}
 .mic svg{width:18px;height:18px;fill:currentColor}.mic.on{background:var(--rosso);border-color:var(--rosso);color:#fff;animation:battito 1.2s infinite}
 @keyframes battito{50%{box-shadow:0 0 0 8px rgba(255,69,58,.25)}}
 .tw{display:flex;gap:8px;align-items:flex-start}.tw textarea{flex:1}
+.regbox{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.rec-btn{background:var(--rosso);border-color:var(--rosso);color:#fff;font-weight:700}
+.trstato{margin-top:10px;font-size:14px;color:var(--testo-2);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--bordo-forte);border-top-color:var(--blu);animation:gira .8s linear infinite;display:inline-block}
+.trbox{margin-top:10px;border:1px solid var(--bordo);border-radius:10px;padding:10px 12px;background:var(--pannello)}
+.trvoci{display:flex;flex-wrap:wrap;gap:8px 14px;margin-bottom:8px}.vc{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--testo-2);font-weight:600}.vc i{width:10px;height:10px;border-radius:50%;flex:none}.vc input{width:120px;min-height:34px;padding:4px 8px;font-size:15px}
+.trbox summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--testo-2);padding:4px 0}
+.trlista{max-height:320px;overflow:auto;font-size:14.5px}.trlista p{margin:6px 0;overflow-wrap:anywhere}
+#rec{position:fixed;inset:0;z-index:90;background:radial-gradient(circle at 50% 35%,#3a1418,#141016 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.rec-dot{width:96px;height:96px;border-radius:50%;background:var(--rosso);box-shadow:0 0 0 0 rgba(255,69,58,.6);animation:recpulse 1.4s infinite}
+@keyframes recpulse{0%{box-shadow:0 0 0 0 rgba(255,69,58,.55)}100%{box-shadow:0 0 0 34px rgba(255,69,58,0)}}
+.rec-t{font-size:48px;font-weight:800;font-variant-numeric:tabular-nums}#rec p{margin:0;font-size:16px}#rec small{color:var(--testo-2);font-size:13px}
 .incontro{border:1px solid var(--bordo);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--pannello-2)}
 .ai{border-left:3px solid var(--blu);background:rgba(10,132,255,.08);border-radius:0 8px 8px 0;padding:10px 14px;margin-top:10px;white-space:pre-wrap;font-size:14.5px}
 .ai small{display:block;font-weight:700;color:var(--blu-scuro);margin-bottom:4px;white-space:normal}
@@ -374,10 +386,11 @@ label.f.l{grid-column:1/-1}
 </style>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
 <div id="stampa"></div>
+<datalist id="nomiV"><option value="Andrea"><option value="Sposa"><option value="Sposo"><option value="Giovanni"></datalist>
 
 <script>
 {
-const VERSIONE='2.8';
+const VERSIONE='2.9';
 const STATI=['Richiesta','Preventivo','Confermato','Fatto','Annullato'];
 const TIPI=['Matrimonio','Festa privata','Compleanno','Bar / locale','Aziendale','Altro'];
 const MOMENTI=['Aperitivo','Ingresso sposi','Cena','Taglio torta','Primo ballo','Ballo','Chiusura','Richiesta ospiti','Da NON suonare'];
@@ -612,9 +625,12 @@ function panel(e){const P=e.prev;
   ${pan(5,'Cose da fare',`<div class="righe">${e.promemoria.map((p,i)=>`<div class="cosa r${p.fatto?' fatto':''}"><input type="checkbox" data-r="promemoria" data-i="${i}" data-f="fatto"${p.fatto?' checked':''} aria-label="Fatto">${rin('promemoria',i,'testo',p.testo,'Cosa fare')}${rin('promemoria',i,'data',p.data,'Entro il','date')}${del('promemoria',i)}</div>`).join('')}</div>
    <div class="riga"><button class="btn sm" type="button" data-add="promemoria">+ Cosa da fare</button>${e.promemoria.length?'':'<button class="btn sm vuoto" type="button" id="bTodo0">Aggiungi le cose da fare del modello</button>'}</div>`,'',ok5)}`}
  if(tab==='inc')return pan(0,'Incontri e telefonate',`<p class="nota">Scrivi o detta cosa vi siete detti${cap.sample?': Claude lo riassume, crea le cose da fare e mette in scaletta le canzoni':' (per il riassunto di Claude serve la chiave API nelle Impostazioni)'}.</p>
+  <div class="regbox"><button class="btn rec-btn" type="button" id="bRec">⏺ Registra l'incontro</button><button class="btn" type="button" id="bAudio">📁 Carica un audio</button><input id="fAudio" type="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac" hidden>
+   <p class="nota" style="margin:6px 0 0;flex-basis:100%">${cfg.aaiKey?'Registri o carichi l\'audio (anche da Memo Vocali): lo trascrivo dividendo le voci, poi Claude riempie la serata.':'Per trascrivere e dividere le voci serve la chiave di AssemblyAI nelle Impostazioni.'}</p></div>
   ${e.incontri.length?e.incontri.map((m,i)=>`<div class="incontro"><div class="griglia">${rin('incontri',i,'data',m.data,'Data','date')}${rin('incontri',i,'con',m.con,'Con chi (es. gli sposi, '+refNome(e)+')')}
    <select data-r="incontri" data-i="${i}" data-f="come" aria-label="Come">${['Di persona','Telefono','WhatsApp','Videochiamata'].map(x=>`<option${m.come===x?' selected':''}>${x}</option>`).join('')}</select></div>
    <div class="tw" style="margin-top:10px"><textarea id="m-${i}" data-r="incontri" data-i="${i}" data-f="testo" placeholder="Cosa ci siamo detti: opzione scelta, canzoni, orari, soldi…">${esc(m.testo)}</textarea>${micB('m-'+i)}</div>
+   ${trHtml(m,i)}
    ${m.ai?`<div class="ai"><small>Riassunto di Claude</small>${esc(m.ai)}</div>`:''}
    <div class="riga"><button class="btn sm" type="button" data-sum="${i}"${busy==='sum'+i?' disabled':''}>${busy==='sum'+i?'Claude sta leggendo…':'Riassumi con Claude'}</button>${del('incontri',i)}</div></div>`).join(''):'<p class="vuoto-msg">Nessun incontro registrato.</p>'}`,`<button class="btn blu sm" type="button" data-add="incontri">+ Nuovo incontro</button>`);
  if(tab==='song'){const grp=MOMENTI.map(mo=>({mo,l:e.canzoni.map((c,i)=>({c,i})).filter(x=>(x.c.momento||'Ballo')===mo)})).filter(x=>x.l.length);
@@ -722,6 +738,54 @@ function ics(list,file){const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//A
  setTimeout(()=>URL.revokeObjectURL(url),60000);list.forEach(e=>{e.cal={sig:sig(e),il:today()}});persist();setTimeout(render,400)}
 const fileName=e=>(nome(e).replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-')||'serata')+'.ics';
 
+/* ---------- registrazione dell'incontro e trascrizione con le voci divise (AssemblyAI) ---------- */
+const COLV=['#0a84ff','#ff4f74','#30d158','#ff9f0a','#bf5af2','#64d2ff'];
+function nomeVoce(m,sp){return(m.nomi&&m.nomi[sp])||('Voce '+sp)}
+function trHtml(m,i){if(m.stato&&m.stato!=='ok')return`<div class="trstato">${m.stato==='errore'?`<span style="color:var(--rosso)">✗ ${esc(m.errore||'Trascrizione non riuscita')}</span> <button class="btn sm" type="button" data-retr="${i}">Riprova</button>`:`<span class="spin"></span> ${esc({carico:'Carico l\'audio…',attesa:'Trascrivo e divido le voci…'}[m.stato]||'Trascrivo…')}${m.durata?' ('+Math.round(m.durata/60)+' min di audio)':''}`}</div>`;
+ if(!Array.isArray(m.tr)||!m.tr.length)return'';const voci=[...new Set(m.tr.map(u=>u.s))];
+ return`<div class="trbox"><div class="trvoci">${voci.map((v,k)=>`<label class="vc"><i style="background:${COLV[k%6]}"></i>Voce ${esc(v)} =<input type="text" data-voce="${esc(v)}" data-i="${i}" value="${esc(nomeVoce(m,v)===('Voce '+v)?'':nomeVoce(m,v))}" placeholder="${k===0?'Andrea':k===1?'Sposa':'Sposo'}" list="nomiV"></label>`).join('')}</div>
+ <details${m.tr.length<14?' open':''}><summary>Trascrizione · ${m.tr.length} interventi</summary><div class="trlista">${m.tr.map(u=>`<p><b style="color:${COLV[voci.indexOf(u.s)%6]}">${esc(nomeVoce(m,u.s))}</b> ${esc(u.t)}</p>`).join('')}</div></details>
+ <div class="riga"><button class="btn sm blu" type="button" data-anal="${i}">✦ Riempi la serata con Claude</button><button class="btn sm vuoto" type="button" data-copytr="${i}">Copia trascrizione</button></div></div>`}
+const trTesto=m=>(m.tr||[]).map(u=>nomeVoce(m,u.s)+': '+u.t).join('\n');
+/* archivio audio nel telefono finché la trascrizione non è finita */
+function idb(){return new Promise((ok,ko)=>{const q=indexedDB.open('serateAudio',1);q.onupgradeneeded=()=>q.result.createObjectStore('a');q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})}
+async function audioSalva(k,b){try{const d=await idb();d.transaction('a','readwrite').objectStore('a').put(b,k)}catch(e){}}
+async function audioLeggi(k){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction('a').objectStore('a').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function audioTogli(k){try{const d=await idb();d.transaction('a','readwrite').objectStore('a').delete(k)}catch(e){}}
+async function aaiBase(key){if(cfg.aaiBase)return cfg.aaiBase;for(const b of['https://api.eu.assemblyai.com','https://api.assemblyai.com']){try{const r=await fetch(b+'/v2/transcript?limit=1',{headers:{authorization:key}});if(r.ok){cfg.aaiBase=b;persist();return b}}catch(e){}}throw new Error('chiave AssemblyAI non valida o servizio non raggiungibile')}
+async function trascrivi(eid,mid){const e=ev[eid];if(!e)return;const m=e.incontri.find(x=>x.id===mid);if(!m)return;
+ const agg=()=>{save();if(view==='ev'&&sel===eid&&tab==='inc'&&!document.activeElement?.matches('input,textarea'))panelOnly()};
+ if(!cfg.aaiKey){m.stato='errore';m.errore='Manca la chiave di AssemblyAI nelle Impostazioni';agg();return}
+ const blob=await audioLeggi(mid);if(!blob){m.stato='errore';m.errore='Audio non più disponibile: ricaricalo';agg();return}
+ try{m.stato='carico';agg();const base=await aaiBase(cfg.aaiKey),H={authorization:cfg.aaiKey};
+  const up=await fetch(base+'/v2/upload',{method:'POST',headers:H,body:blob});const uj=await up.json();if(!up.ok||!uj.upload_url)throw new Error(uj.error||'caricamento non riuscito');
+  const cr=await fetch(base+'/v2/transcript',{method:'POST',headers:{...H,'content-type':'application/json'},body:JSON.stringify({audio_url:uj.upload_url,speaker_labels:true,language_code:'it'})});const cj=await cr.json();if(!cr.ok||!cj.id)throw new Error(cj.error||'trascrizione rifiutata');
+  m.stato='attesa';m.aaiId=cj.id;agg();
+  for(let k=0;k<400;k++){await new Promise(x=>setTimeout(x,3000));const g=await fetch(base+'/v2/transcript/'+cj.id,{headers:H});const gj=await g.json();
+   if(gj.status==='completed'){const U=gj.utterances||[];m.tr=(U.length?U:[{speaker:'A',text:gj.text||'',start:0}]).map(u=>({s:String(u.speaker||'A'),t:String(u.text||''),ms:+u.start||0}));m.durata=+gj.audio_duration||m.durata||0;m.stato='ok';m.nomi=m.nomi||{};
+    if(!m.testo)m.testo='Trascrizione dell\'incontro registrato ('+Math.round((m.durata||0)/60)+' min).';await audioTogli(mid);agg();avviso('Trascrizione pronta: dai un nome alle voci e tocca «Riempi la serata con Claude».',6000);return}
+   if(gj.status==='error')throw new Error(gj.error||'errore di trascrizione')}
+  throw new Error('ci sta mettendo troppo: riprova più tardi')}
+ catch(err){m.stato='errore';m.errore=String(err&&err.message||err);agg()}}
+function nuovoIncontroAudio(e,blob,durata){const m={id:uid(),data:today(),con:e.cliente.nome||'',come:'Di persona',testo:'',ai:'',stato:'carico',durata:durata||0,nomi:{}};e.incontri.unshift(m);save();
+ audioSalva(m.id,blob).then(()=>trascrivi(e.id,m.id));if(view==='ev')panelOnly()}
+/* registratore */
+const REC={mr:null,chunks:[],t0:0,pausa:0,tp:0,timer:null,lock:null,stream:null,eid:null};
+async function avviaRegistrazione(e){if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){avviso('Qui non si può registrare: usa Memo Vocali e poi «Carica un audio».',6000);return}
+ try{REC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}catch(err){avviso('Microfono non autorizzato.');return}
+ const tipi=['audio/mp4','audio/webm;codecs=opus','audio/webm'],tipo=tipi.find(t=>MediaRecorder.isTypeSupported?.(t));
+ REC.mr=new MediaRecorder(REC.stream,tipo?{mimeType:tipo,audioBitsPerSecond:64000}:undefined);REC.chunks=[];REC.eid=e.id;REC.t0=Date.now();REC.pausa=0;REC.tp=0;
+ REC.mr.ondataavailable=x=>{if(x.data&&x.data.size)REC.chunks.push(x.data)};REC.mr.start(10000);
+ try{REC.lock=await navigator.wakeLock?.request('screen')}catch(e){}
+ document.body.insertAdjacentHTML('beforeend',`<div id="rec"><div class="rec-dot"></div><div class="rec-t" id="recT">00:00</div><p>Sto registrando l'incontro<br><small>Tieni l'app aperta: lo schermo resta acceso. Avvisa gli sposi che registri.</small></p>
+  <div class="riga" style="justify-content:center"><button class="btn" type="button" id="recP">⏸ Pausa</button><button class="btn verde" type="button" id="recS">⏹ Fine e trascrivi</button></div><button class="btn sm vuoto" type="button" id="recX">Annulla registrazione</button></div>`);
+ REC.timer=setInterval(()=>{const ms=(REC.mr?.state==='paused'?REC.tp:Date.now())-REC.t0-REC.pausa,s2=Math.floor(ms/1000);const t=$('#recT');if(t)t.textContent=String(Math.floor(s2/60)).padStart(2,'0')+':'+String(s2%60).padStart(2,'0')},500)}
+function fineRegistrazione(tieni){const mr=REC.mr;if(!mr)return;clearInterval(REC.timer);const dur=Math.round(((mr.state==='paused'?REC.tp:Date.now())-REC.t0-REC.pausa)/1000);
+ mr.onstop=()=>{REC.stream?.getTracks().forEach(t=>t.stop());try{REC.lock?.release()}catch(e){}$('#rec')?.remove();
+  if(tieni&&REC.chunks.length){const b=new Blob(REC.chunks,{type:mr.mimeType||'audio/mp4'});const e=ev[REC.eid];if(e)nuovoIncontroAudio(e,b,dur)}REC.mr=null};
+ try{mr.stop()}catch(e){mr.onstop()}}
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&REC.mr&&REC.mr.state!=='inactive'){try{REC.lock=await navigator.wakeLock?.request('screen')}catch(e){}}});
+
 /* ---------- assistente Claude: una sola schermata, modalità vocale o trascrizione ---------- */
 let undo=null,chat=[],voce=true,attesa=null,aiCtl=null;try{voce=localStorage.getItem('djVoce')!=='0'}catch(e){}
 const SCHEMA=`Ogni serata (JSON): id, titolo, tipo (${TIPI.join('|')}), stato (${STATI.join('|')}), data "YYYY-MM-DD", inizio/fine "HH:MM", ospiti,
@@ -758,10 +822,10 @@ function applicaPatch(e,a){const n=JSON.parse(JSON.stringify(e));
 function impostazioniAttuali(){return{modello_claude:cfg.model,voce_attiva:voce,dotazione_standard:kit,modello_preventivo:MOD()}}
 function statoApp(){const L=Object.values(ev).map(e=>{const c=JSON.parse(JSON.stringify(e));delete c.cal;delete c.riassuntoAI;c.incontri=c.incontri.map(m=>({data:m.data,con:m.con,come:m.come,testo:m.testo}));if(c.loc){delete c.loc.lat;delete c.loc.lon;delete c.loc.km;delete c.loc.min}return c});
  return JSON.stringify({oggi:today(),schermata:view==='ev'?'serata aperta id='+sel+' scheda '+tab:view,impostazioni:impostazioniAttuali(),serate:L})}
-async function eseguiAI(testo){const t=String(testo||'').trim();if(!t||busy==='ai')return;
+async function eseguiAI(testo,mostra){const t=String(testo||'').trim();if(!t||busy==='ai')return;
  if(attesa){if(/^(s[iì]|ok|okay|va bene|confermo|conferma|vai|fai|procedi)\b/i.test(t)){chat.push({r:'io',t});conferma(true);return}if(/^(no|annulla|lascia|fermo|stop)\b/i.test(t)){chat.push({r:'io',t});conferma(false);return}attesa=null;const u=chat[chat.length-1];if(u)u.conf=false}
  if(!cap.sample){avviso('Serve la chiave API di Claude nelle Impostazioni.');return}
- busy='ai';chat.push({r:'io',t});chat.push({r:'cl',t:'…'});aggiornaAss();
+ busy='ai';chat.push({r:'io',t:mostra||t});chat.push({r:'cl',t:'…'});aggiornaAss();
  const storia=chat.slice(0,-2).slice(-8).map(m=>(m.r==='io'?'Andrea: ':'Assistente: ')+m.t).join('\n');
  aiCtl=new AbortController();const t0=Date.now();const tick=setInterval(()=>{const st=$('#cvStato');if(st&&CV.stato==='penso')st.textContent='Ci penso… '+Math.round((Date.now()-t0)/1000)+' s'},1000);
  try{const o=await ask(`Sei l'assistente dell'app "Serate DJ" di Andrea Canovi, DJ in provincia di Reggio Emilia (matrimoni, feste, bar). Parli italiano in modo naturale e breve, come al telefono: frasi corte, niente elenchi, simboli o markdown.
@@ -878,7 +942,9 @@ function dlgSet(){dlg(`<h3>Impostazioni</h3>
  <label class="f" style="margin-top:10px">Chiave API di Claude (riassunti e idee)<input id="sK" type="password" autocomplete="off" placeholder="sk-ant-…" value="${esc(cfg.apiKey)}"></label>
  <div class="riga" style="margin-top:8px"><button class="btn sm" type="button" id="sTest">Prova la chiave</button><span id="sEsito" class="nota" style="margin:0"></span></div>
  <p class="nota" style="margin:8px 0 12px">Resta solo in questo telefono. Ogni riassunto o proposta costa qualche centesimo sul tuo account Anthropic.</p>
- <label class="f">Modello<select id="sM">${[['claude-sonnet-5-5','Sonnet (consigliato)'],['claude-haiku-5-5','Haiku (più economico)'],['claude-opus-5-5','Opus (il più bravo)']].map(([v,l])=>`<option value="${v}"${cfg.model===v?' selected':''}>${l}</option>`).join('')}</select></label>
+ <label class="f" style="margin-top:4px">Chiave di AssemblyAI (trascrizione degli incontri con le voci divise)<input id="sA" type="password" autocomplete="off" placeholder="la trovi su assemblyai.com" value="${esc(cfg.aaiKey||'')}"></label>
+ <div class="riga" style="margin-top:8px"><button class="btn sm" type="button" id="sTestA">Prova la chiave</button><span id="sEsitoA" class="nota" style="margin:0"></span></div>
+ <label class="f" style="margin-top:12px">Modello<select id="sM">${[['claude-sonnet-5-5','Sonnet (consigliato)'],['claude-haiku-5-5','Haiku (più economico)'],['claude-opus-5-5','Opus (il più bravo)']].map(([v,l])=>`<option value="${v}"${cfg.model===v?' selected':''}>${l}</option>`).join('')}</select></label>
  <label class="f" style="margin-top:12px">Dotazione standard (una per riga)<textarea id="kT" style="min-height:150px">${esc(kit.join('\n'))}</textarea></label>
  <p class="nota" style="margin:12px 0 0">Modello del preventivo: ${esc(MOD().opzioni.map((o,i)=>LET(i)+' '+eur(num(o.prezzo))).join(' · '))}, ora extra ${esc(eur(num(MOD().oraExtra)))}. Per cambiarlo apri un preventivo e tocca «Usa come modello», oppure chiedilo a Claude.</p>
  <h3 style="margin-top:18px;font-size:16px">Copia di sicurezza</h3><p class="nota" style="margin:0 0 8px">I dati stanno solo in questo telefono: salvane una copia ogni tanto (iCloud Drive o Google Drive). Serve anche per passarli al PC.</p>
@@ -891,6 +957,7 @@ function demo(){const n=blank();Object.assign(n,{titolo:'Matrimonio Francesco e 
 
 /* ---------- interazioni ---------- */
 document.addEventListener('input',x=>{const t=x.target,e=ev[sel];
+ if(t.dataset&&t.dataset.voce!==undefined&&e){const m=e.incontri[+t.dataset.i];m.nomi=m.nomi||{};m.nomi[t.dataset.voce]=t.value.trim();save();clearTimeout(timers.v);timers.v=setTimeout(()=>{const el=document.activeElement;const k=el&&el.dataset?el.dataset.voce:null;panelOnly();if(k){const n=document.querySelector(`[data-voce="${k}"][data-i="${t.dataset.i}"]`);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}},900);return}
  if(t.id==='q'){const p=t.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(p,p);return}
  if(!e)return;
  if(t.dataset.k){let v=t.type==='checkbox'?t.checked:t.value;sv(e,t.dataset.k,v);save();refresh();return}
@@ -905,6 +972,7 @@ document.addEventListener('change',async x=>{const t=x.target;
  if(t.dataset.k==='stato'||t.dataset.k==='data')render();
  if(t.dataset.k==='prev.partenza'){const e=ev[sel];e.loc.km=0;aggiornaDistanza(e)}
  if(t.dataset.r==='canzoni'&&t.dataset.f==='momento')panelOnly();
+ if(t.id==='fAudio'){const f=t.files[0];t.value='';if(f&&ev[sel]){nuovoIncontroAudio(ev[sel],f,0);avviso('Carico «'+f.name+'» e lo trascrivo…')}return}
  if(t.id==='sF'){const f=t.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o||typeof o.ev!=='object')throw 0;const n=Object.keys(o.ev).length;
   dlg(`<h3>Ripristinare la copia?</h3><p>Il file contiene ${n} serate. Quelle già presenti vengono aggiornate, le altre restano.</p><div class="riga"><button class="btn blu" type="button" id="sImpOk">Ripristina</button><button class="btn" type="button" data-close>Annulla</button></div>`);
   $('#sImpOk').onclick=()=>{Object.entries(o.ev).forEach(([k,v])=>{ev[k]=norm({...v,id:k})});if(Array.isArray(o.kit))kit=o.kit;persist();close();render();avviso(n+' serate ripristinate.')}}catch(err){avviso('Questo file non è una copia di Serate DJ.')}}});
@@ -932,6 +1000,11 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
  if(b.id==='aiMic'){dettaTesto(b);return}
  if(b.id==='aiSi'||b.id==='aiNo'){conferma(b.id==='aiSi');if(CV.on&&CV.modo==='voce')parlando.then(()=>CV.on&&CV.modo==='voce'&&!srKO&&ascoltaConv(false));return}
  if(b.id==='aiUndo'){if(undo){ev=undo.ev;kit=undo.kit;if(undo.cfg)cfg={...undo.cfg,apiKey:cfg.apiKey};if(undo.voce!=null)voce=undo.voce;undo=null;if(sel&&!ev[sel]){sel=null;view=lastView}persist();render();chat.push({r:'cl',t:'Ho annullato l\'ultima modifica.'});aggiornaAss()}return}
+ if(b.id==='sTestA'){const k=$('#sA').value.trim(),out=$('#sEsitoA');if(!k){out.textContent='Incolla prima la chiave.';return}b.disabled=true;out.style.color='';out.textContent='Provo…';const ob=cfg.aaiBase;cfg.aaiBase='';
+  try{await aaiBase(k);out.style.color='var(--verde)';out.textContent='✓ Funziona! Ora tocca Salva.'}catch(err){cfg.aaiBase=ob;out.style.color='var(--rosso)';out.textContent='✗ Chiave non valida: ricopiala tutta.'}b.disabled=false;return}
+ if(b.id==='recP'){const mr=REC.mr;if(!mr)return;if(mr.state==='recording'){mr.pause();REC.tp=Date.now();b.textContent='▶ Riprendi'}else{mr.resume();REC.pausa+=Date.now()-REC.tp;b.textContent='⏸ Pausa'}return}
+ if(b.id==='recS'){fineRegistrazione(true);return}
+ if(b.id==='recX'){fineRegistrazione(false);avviso('Registrazione annullata.');return}
  if(b.id==='bDemo'){const n=demo();open(n.id,'prev');return}
  if(b.id==='bSync'){const P=pending(),ch=P.filter(e=>e.cal);if(ch.length){dlg(`<h3>Prima togli le vecchie</h3><p>${ch.length===1?'Una serata è cambiata':ch.length+' serate sono cambiate'} dopo che l'avevi messa nel calendario: ${esc(ch.map(nome).join(', '))}.</p><p class="nota">Nel Calendario dell'iPhone apri la vecchia versione e tocca <b>Elimina evento</b>, altrimenti la trovi doppia.</p><div class="riga"><button class="btn blu" type="button" id="bSync2">Ho capito, aggiungi</button><button class="btn" type="button" data-close>Annulla</button></div>`);return}ics(P,'serate-dj.ics');return}
  if(b.id==='bSync2'){close();ics(pending(),'serate-dj.ics');return}
@@ -940,7 +1013,7 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
   try{const t=await ask('Rispondi solo con la parola: ok');out.style.color='var(--verde)';out.textContent='✓ Funziona! Ora tocca Salva.'}
   catch(err){out.style.color='var(--rosso)';const msg=String(err&&err.message||err);out.textContent='✗ '+(/invalid x-api-key|authentication/i.test(msg)?'Chiave non valida: ricopiala tutta.':/credit|balance|billing/i.test(msg)?'Chiave giusta, ma mancano i crediti sull\'account.':/workspace/i.test(msg)?'Chiave senza workspace: creane una scegliendo un workspace.':/model/i.test(msg)?'Modello non disponibile: prova un altro modello.':msg)}
   finally{cfg=old;b.disabled=false}return}
- if(b.id==='sOk'){cfg.apiKey=$('#sK').value.trim();cfg.model=$('#sM').value;kit=$('#kT').value.split('\n').map(s=>s.trim()).filter(Boolean);cap.sample=!!cfg.apiKey;persist();close();render();avviso('Impostazioni salvate.');return}
+ if(b.id==='sOk'){const na=$('#sA').value.trim();if(na!==cfg.aaiKey){cfg.aaiKey=na;cfg.aaiBase=''}cfg.apiKey=$('#sK').value.trim();cfg.model=$('#sM').value;kit=$('#kT').value.split('\n').map(s=>s.trim()).filter(Boolean);cap.sample=!!cfg.apiKey;persist();close();render();avviso('Impostazioni salvate.');return}
  if(b.id==='sExp'){const data=JSON.stringify({app:'Serate DJ',v:2,salvato:new Date().toISOString(),ev,kit},null,1),f=new File([data],'serate-dj-copia-'+today()+'.json',{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:f.name});return}catch(err){if(err.name==='AbortError')return}}
   const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return}
@@ -970,6 +1043,12 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
  if(b.id==='usePrev'){syncCachet(e);save();render();return}
  if(D.mic){const t=document.getElementById(D.mic);if(t)micToggle(b,t);return}
  if(D.play){const t=res.l[+D.play];if(t)play(b,t.preview);return}
+ if(b.id==='bRec'){if(!cfg.aaiKey){avviso('Prima metti la chiave di AssemblyAI nelle Impostazioni.');dlgSet();return}avviaRegistrazione(e);return}
+ if(b.id==='bAudio'){if(!cfg.aaiKey){avviso('Prima metti la chiave di AssemblyAI nelle Impostazioni.');dlgSet();return}$('#fAudio').click();return}
+ if(D.retr){const m=e.incontri[+D.retr];trascrivi(e.id,m.id);return}
+ if(D.copytr){const t=trTesto(e.incontri[+D.copytr]);try{await navigator.clipboard.writeText(t);avviso('Trascrizione copiata.')}catch(err){dlg(`<h3>Trascrizione</h3><textarea readonly>${esc(t)}</textarea><div class="riga"><button class="btn" type="button" data-close>Chiudi</button></div>`)}return}
+ if(D.anal){if(!cap.sample){dlgSet();return}const m=e.incontri[+D.anal];const id=e.id;apriAssistente();scegliModo('testo',false);
+  eseguiAI(`Questa è la trascrizione dell'incontro del ${m.data} per la serata "${nome(e)}" (id ${id}), con le voci divise. Andrea è il DJ. Leggila tutta e aggiorna quella serata con tutto quello che è stato deciso o chiesto: opzione scelta, data e orari, luogo, ospiti, canzoni (ognuna nel suo momento, quelle da non suonare in "Da NON suonare"), cose da fare con le date se dette, note utili, e un riassunto a punti nel campo "testo" dell'incontro con indice ${+D.anal} (lista incontri, usa "cambia"). Non inventare niente che non sia detto.\n\nTRASCRIZIONE:\n${trTesto(m)}`,'Analizza la trascrizione dell\'incontro del '+fmt(m.data,{day:'numeric',month:'long'})+' e aggiorna la serata');return}
  if(D.sum){if(!cap.sample){dlgSet();return}const i=+D.sum,m=e.incontri[i];if(!m.testo.trim()){avviso('Scrivi o detta prima cosa vi siete detti.');return}busy='sum'+i;panelOnly();
   try{const o=await ask(`${PROFILO}\nOggi è ${today()}. Serata: ${nome(e)} (${e.tipo}) del ${e.data||'data da definire'}, ${e.loc.nome}. Opzioni proposte: ${e.prev.opzioni.map((o,j)=>LET(j)+' '+o.nome+' '+num(o.prezzo)+'€').join('; ')||'nessuna'}.\nAppunti di un incontro (${m.come}, ${m.data}, con ${m.con}):\n"""${m.testo}"""\nRispondi SOLO con JSON: {"riassunto":"punti brevi in italiano, uno per riga che inizia con '• ': richieste, decisioni, opzione scelta, canzoni, orari, soldi","opzione_scelta":"lettera A/B/... se decisa negli appunti, altrimenti vuota","cose_da_fare":[{"testo":"azione breve","data":"YYYY-MM-DD o vuota"}],"canzoni":[{"titolo":"","artista":"","momento":"uno tra ${MOMENTI.join(', ')}"}]}. Metti in canzoni solo brani citati negli appunti.`,true);
    m.ai=String(o?.riassunto||'');(o?.cose_da_fare||[]).forEach(c=>{if(c&&c.testo)e.promemoria.push({data:/^\d{4}-\d\d-\d\d$/.test(c.data)?c.data:'',testo:String(c.testo),fatto:false})});
@@ -1024,6 +1103,7 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
 $('#oggi').textContent=cap1(new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}));
 $('#firma').textContent='Andrea Canovi · v'+VERSIONE;$('#sp-ver').textContent='VERSIONE '+VERSIONE;
 load();render();
+Object.values(ev).forEach(e=>e.incontri.forEach(m=>{if(m.id&&(m.stato==='carico'||m.stato==='attesa'))trascrivi(e.id,m.id)}));
 (function(){const sp=$('#splash');let vista=false;try{vista=sessionStorage.getItem('splash')==='1';sessionStorage.setItem('splash','1')}catch(e){}
  const rid=matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(()=>{sp.classList.add('via');setTimeout(()=>sp.remove(),500)},vista?150:rid?600:2200)})();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
