@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1c1c1e">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -407,13 +407,138 @@ label.f.l{grid-column:1/-1}
  #stampa .tot{font-size:13pt;font-weight:800}#stampa p{margin:1.5mm 0}#stampa .piccolo{font-size:9pt;color:#333}
 }
 </style>
+<style id="ios">
+/* ===== 4.0 – grafica pulita stile iPhone (chiaro, e scuro quando l'iPhone è in modalità scura) ===== */
+:root{--sfondo:#f2f2f7;--pannello:#ffffff;--pannello-2:#f2f2f7;--campo:#ffffff;--bordo:#e5e5ea;--bordo-forte:#d1d1d6;--testo:#000000;--testo-2:#6c6c70;--testo-3:#8e8e93;
+ --menu:rgba(242,242,247,.92);--blu:#007aff;--blu-scuro:#0062cc;--blu-chiaro:#e5f0ff;--verde:#34c759;--verde-chiaro:#e5f8ea;--rosso:#ff3b30;--rosso-chiaro:#ffe9e7;--ambra:#ff9500;--ambra-chiaro:#fff2e0;--rosa:#ff2d55;--viola:#5856d6;
+ --raggio:14px;--ombra:none;--ombra-alta:0 20px 50px rgba(0,0,0,.18);--hover:#ebebf0;--vetro:rgba(249,249,249,.88);--riga:rgba(60,60,67,.18);
+ --carattere:-apple-system,"SF Pro Text","SF Pro Display","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--sfondo:#000000;--pannello:#1c1c1e;--pannello-2:#2c2c2e;--campo:#1c1c1e;--bordo:#38383a;--bordo-forte:#48484a;--testo:#ffffff;--testo-2:#aeaeb2;--testo-3:#8e8e93;
+ --menu:rgba(22,22,24,.92);--blu:#0a84ff;--blu-scuro:#409cff;--blu-chiaro:#0a2a4d;--verde:#30d158;--verde-chiaro:#10331c;--rosso:#ff453a;--rosso-chiaro:#3d1714;--ambra:#ff9f0a;--ambra-chiaro:#3d2c10;--rosa:#ff375f;--viola:#5e5ce6;
+ --hover:#2c2c2e;--vetro:rgba(22,22,24,.86);--riga:rgba(84,84,88,.6);color-scheme:dark}}
+body{font-size:16px;letter-spacing:-.01em}
+input,select,textarea{border-radius:10px;border-color:var(--bordo);background:var(--campo)}
+input:focus,select:focus,textarea:focus{border-color:var(--blu);box-shadow:0 0 0 3px var(--blu-chiaro)}
+.btn{border-radius:10px;border-color:transparent;background:var(--pannello);color:var(--blu);font-weight:600;font-size:15px}
+.btn:hover:not(:disabled){background:var(--hover)}
+.btn.blu{background:var(--blu);color:#fff;box-shadow:none}.btn.blu:hover:not(:disabled){background:var(--blu-scuro)}
+.btn.verde{background:var(--verde);border-color:var(--verde)}.btn.vuoto{color:var(--blu)}.btn.vuoto:hover{background:var(--hover)}
+.pannello .btn:not(.blu):not(.verde):not(.vuoto),.box .btn:not(.blu):not(.verde):not(.vuoto),.testata .btn:not(.blu):not(.verde):not(.vuoto),.azioni .btn:not(.blu):not(.verde):not(.vuoto){background:var(--pannello-2)}
+.btn.grande{width:100%;min-height:52px;font-size:17px;font-weight:700;border-radius:14px}
+.btn.grande2{flex:1;min-height:48px;font-size:16px;border-radius:14px}
+/* struttura */
+.menu{background:var(--menu);border-right:.5px solid var(--riga)}
+.voce{color:var(--testo);font-size:15px;min-height:40px;border-radius:10px}.voce:hover{background:var(--hover)}.voce.attiva{background:var(--blu)}
+.memo{background:var(--pannello)}
+.t1{color:var(--blu)}
+.barra{background:var(--vetro);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.tit{font-size:34px;font-weight:800;letter-spacing:-.025em}.sotto{font-size:15px;color:var(--testo-3)}
+.avviso{background:var(--testo);color:var(--sfondo);border-radius:14px;font-weight:600}
+.pannello,.testata,.carta,.wg,.ap,.trbox{border:0;box-shadow:none;border-radius:16px}
+.pannello h3{font-size:17px}
+.passo{background:var(--blu-chiaro);color:var(--blu)}
+.chip{font-weight:700;padding:3px 9px}
+.filtro{background:var(--pannello);border:0;color:var(--testo);font-size:14px;min-height:34px}.filtro[aria-pressed=true]{background:var(--blu)}
+.schede{background:var(--hover);border:0;border-radius:10px;padding:3px}.sch{font-size:14px;color:var(--testo)}.sch[aria-selected=true]{background:var(--pannello);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.x{border-color:var(--bordo)}
+.mic{background:var(--pannello-2);border:0;color:var(--blu)}
+.divisione div,.kp div{border:0}.divisione .mia{background:var(--blu)}
+.ai{background:var(--blu-chiaro)}.ai small{color:var(--blu)}
+.esito{border:0;border-radius:12px;background:var(--verde-chiaro)}.esito.err{background:var(--rosso-chiaro)}
+.totale .tt{border:0}
+.el:hover,.cons:hover,.md:hover{background:var(--hover)}
+.g.sel{background:var(--blu-chiaro);border-color:var(--blu)}
+.carta.passata{opacity:.6}
+.cd{color:var(--blu)}.cd.caldo{color:var(--rosa)}
+.box{border:0;border-radius:18px}.dlg{background:rgba(0,0,0,.35);backdrop-filter:blur(3px)}
+.fab{background:linear-gradient(135deg,var(--viola),var(--blu));box-shadow:0 8px 22px rgba(88,86,214,.4)}
+.dg{background:linear-gradient(160deg,var(--blu),var(--viola));box-shadow:none}
+/* tab bar iPhone */
+@media(max-width:860px){
+ .barra{padding:10px 18px 8px;padding-top:max(10px,env(safe-area-inset-top))}.tit{font-size:32px}
+ .barra .btn.blu{min-height:34px;padding:0 12px;font-size:14px;border-radius:99px}
+ body[data-v=cal] .barra .btn.blu,body[data-v=qp] .barra .btn.blu,body[data-v=mese] .barra .btn.blu,body[data-v=ag] .barra .btn.blu,body[data-v=ev] .barra .btn.blu{display:none}
+ body[data-v=qp] .fab{display:none}
+ main{padding:4px 16px calc(100px + env(safe-area-inset-bottom))}
+ .tabbar{background:var(--vetro);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--riga);padding:6px 2px calc(4px + env(safe-area-inset-bottom))}
+ .tabbar button{font-size:10px;font-weight:500;color:var(--testo-3)}.tabbar button svg{width:25px;height:25px}.tabbar button.attiva{color:var(--blu)}
+ .fab{width:58px;height:58px;min-height:0;padding:0;justify-content:center;font-size:0;border-radius:50%;right:18px;bottom:calc(90px + env(safe-area-inset-bottom))}.fab span{font-size:24px}
+}
+/* HOME */
+.home{display:flex;flex-direction:column;gap:0;max-width:760px}
+.home .hero{min-height:0;border-radius:20px;padding:18px 18px 16px;margin-bottom:14px;background:linear-gradient(140deg,var(--blu) 0%,var(--viola) 100%);cursor:pointer}
+.home .hero.vuoto-h{background:var(--pannello);color:var(--testo)}
+.home .hero .hero-n{margin:10px 0 2px}.home .hero .hero-n b{font-size:52px}.home .hero .hero-n span{font-size:18px}
+.home .hero h2{font-size:22px;margin:4px 0 2px}.home .hero-d{font-size:15px}
+.home .hero-info{margin:12px 0 10px}.home .hero-info span{background:rgba(255,255,255,.2);font-size:13px}
+.home .hero.vuoto-h .hero-info span{background:var(--pannello-2)}
+.home .hero .riga{margin-top:6px}
+.home .hero-btn{background:#fff;color:var(--blu);border-radius:12px}.home .hero-btn2{background:rgba(255,255,255,.2);color:#fff;border-radius:12px}
+.home .hero.vuoto-h .hero-btn{background:var(--blu);color:#fff}
+.h-az{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.h-a{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;border-radius:16px;background:var(--pannello);padding:14px;text-align:left;cursor:pointer;color:var(--testo)}
+.h-a:active,.h-riga:active{transform:scale(.98)}
+.h-a i,.h-riga i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:#fff;font-style:normal;font-weight:800;font-size:17px;margin-bottom:10px;flex:none}
+.h-a b{font-size:16px}.h-a small{font-size:12.5px;color:var(--testo-3);line-height:1.3}
+.h-riga{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:16px;background:var(--pannello);padding:12px 14px;margin-bottom:12px;text-align:left;cursor:pointer;color:var(--testo)}
+.h-riga i{margin:0;width:32px;height:32px;font-size:15px}.h-riga span{flex:1;min-width:0}.h-riga b{display:block;font-size:16px;font-weight:600}.h-riga small{font-size:13px;color:var(--testo-3)}.h-riga em{font-style:normal;color:var(--testo-3);font-size:22px}
+.h-sec{display:flex;align-items:center;gap:8px;margin:10px 6px 8px;font-size:20px;font-weight:750;letter-spacing:-.02em}
+.h-sec>span{font-size:13px;background:var(--rosa);color:#fff;border-radius:99px;padding:1px 8px}
+.h-link{margin-left:auto;border:0;background:none;color:var(--blu);font-size:16px;font-weight:500;cursor:pointer;padding:4px}
+.lista{background:var(--pannello);border-radius:16px;overflow:hidden;margin-bottom:14px}
+.lista>.el,.lista>.pm{margin:0;border-radius:0;background:none;border-bottom:.5px solid var(--riga);padding:11px 14px}
+.lista>.el:last-child,.lista>.pm:last-child{border-bottom:0}
+.lista>.vuoto-msg{padding:14px;margin:0}
+.lista .el h4{font-size:16px;font-weight:600}.lista .el p{font-size:13.5px}
+.lista .data-b{width:44px}.lista .data-b b{font-size:21px}.lista .data-b span{color:var(--rosso);font-size:11px}
+.lista .pm{font-size:15.5px;gap:12px}.lista .pm input{width:24px;height:24px;border-radius:50%}
+/* CALENDARIO */
+.mese-v{max-width:760px}.mese-v .wg{min-height:0;border-radius:18px;padding:16px}
+.mese-v .md{min-height:48px}.mese-v .md span{font-size:16px;width:32px;height:32px}
+.md.oggi span{background:var(--rosso)}.md.sel{background:var(--blu-chiaro)}
+.giorno{border-top:.5px solid var(--riga)}.giorno .el{background:var(--pannello-2)}
+.nb{background:var(--pannello-2);border:0;color:var(--blu);border-radius:50%}
+.wlink{color:var(--blu)}
+/* PREVENTIVO VELOCE */
+.qp{max-width:640px}
+.qp-in{background:var(--pannello);border-radius:16px;border:2px solid var(--blu);padding:12px 12px 10px;margin-bottom:12px}
+.qp-in textarea{border:0;background:none;padding:2px;min-height:120px;font-size:17px;box-shadow:none!important;resize:none}
+.qp-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--testo-3);font-size:13.5px}
+.qp-bar .mic{width:44px;height:44px;background:var(--blu);color:#fff}.qp-bar .mic.on{background:var(--rosso)}
+.qp-aiuto p{margin:0;padding:11px 14px;border-bottom:.5px solid var(--riga);font-size:15px}.qp-aiuto p:last-child{border:0;color:var(--testo-2)}
+.qr{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:.5px solid var(--riga);font-size:16px}.qr:last-child{border:0}
+.qr span{color:var(--testo-2);flex:none}.qr b{text-align:right;font-weight:600}.qr b.manca{color:var(--ambra);font-weight:500}
+.qp-op{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.qp-op>div{background:var(--pannello);border-radius:16px;padding:14px;border:2px solid transparent}.qp-op>div.sel{border-color:var(--verde)}
+.qp-op small{font-size:12px;font-weight:700;color:var(--testo-3)}.qp-op b{display:block;font-size:26px;font-weight:800;margin:4px 0}.qp-op p{margin:0;font-size:13.5px;color:var(--testo-2);line-height:1.35}
+.qp-due{display:flex;gap:10px;margin:10px 0}.qp-altro{width:100%;margin-top:4px}
+.qp .esito{margin:0 0 12px}
+/* CLAUDE */
+#conv{background:var(--sfondo)}
+.cv-nome{color:var(--testo);letter-spacing:.02em;text-transform:none;font-size:17px}
+#conv .btn{background:none;color:var(--blu);font-size:16px}
+.tondo{color:var(--testo)}.tondo span{background:var(--pannello);border:0}
+#conv[data-modo=voce] .tondo[data-modo=voce] span,#conv[data-modo=testo] .tondo[data-modo=testo] span{background:var(--blu);color:#fff}
+.modo{background:var(--pannello);border:0}
+.orb{background:radial-gradient(circle at 35% 30%,#a99bff,var(--viola) 55%,var(--blu));box-shadow:0 0 0 14px rgba(88,86,214,.12),0 0 0 30px rgba(88,86,214,.06)}
+.chat{background:none;border:0;padding:4px}
+.msg{font-size:16px;border-radius:20px;padding:9px 14px}.msg.io{background:var(--blu)}.msg.cl{background:var(--pannello);color:var(--testo);border-bottom-left-radius:6px}
+.ante{background:var(--pannello);border:0;border-radius:16px;padding:12px 14px;font-size:14.5px}.ante b{color:var(--testo-3)}
+.ant li{padding:2px 0}
+.esempi button,.cv-chips button{background:var(--pannello);border:0;color:var(--blu);font-weight:600;font-size:14px;padding:8px 13px;border-radius:99px;cursor:pointer}
+.cv-chips{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%;max-width:620px;margin:4px auto 6px;padding:2px 0;flex:none}.cv-chips::-webkit-scrollbar{display:none}.cv-chips button{flex:none;white-space:nowrap}
+#conv .btn.blu{background:var(--blu);color:#fff;border-radius:12px}
+.cv-cl{color:var(--testo)}
+.ring{background:conic-gradient(var(--verde) calc(var(--p)*1%),var(--pannello-2) 0)}
+#rec{background:var(--sfondo)}#rec small{color:var(--testo-3)}
+</style>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
 <div id="stampa"></div>
 <datalist id="nomiV"><option value="Andrea"><option value="Sposa"><option value="Sposo"><option value="Giovanni"></datalist>
 
 <script>
 {
-const VERSIONE='3.2';
+const VERSIONE='4.0';
 const STATI=['Richiesta','Preventivo','Confermato','Fatto','Annullato'];
 const TIPI=['Matrimonio','Festa privata','Compleanno','Bar / locale','Aziendale','Altro'];
 const MOMENTI=['Aperitivo','Ingresso sposi','Cena','Taglio torta','Primo ballo','Ballo','Chiusura','Richiesta ospiti','Da NON suonare'];
@@ -424,9 +549,9 @@ const OPZ0=()=>[{nome:'Una postazione',prezzo:800,pista:'2 casse, console, 2 luc
 const TABS=[['ser','Serata'],['prev','Preventivo'],['sposi','Sposi e canzoni'],['org','Organizzazione']];
 const SUB={ser:['ser'],prev:['prev'],sposi:['inc','song'],org:['rem','kit','sol','note']};
 const T4=k=>({ser:'ser',loc:'ser',prev:'prev',inc:'sposi',song:'sposi',sposi:'sposi',kit:'org',sol:'org',rem:'org',note:'org',org:'org'})[k]||'ser';
-const ICO={ag:'<path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v5M15 3v5M8 14h3M8 17h6"/>',cal:'<path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v5M15 3v5"/>',ser:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>',prev:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
+const ICO={home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',mese:'<path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v5M15 3v5"/><circle cx="12" cy="15" r="1.2"/>',ag:'<path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v5M15 3v5M8 14h3M8 17h6"/>',cal:'<path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v5M15 3v5"/>',ser:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>',prev:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
 const MIC='<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z"/></svg>';
-let songMode='cerca',ev={},view='ag',lastView='ag',sel=null,tab='ser',filt='Prossime',pfilt='Aperti',kit=KIT0.slice(),selDay=null,res=null,ideas=null,busy='',timers={};
+let songMode='cerca',ev={},view='cal',lastView='cal',sel=null,tab='ser',filt='Prossime',pfilt='Aperti',kit=KIT0.slice(),selDay=null,res=null,ideas=null,busy='',timers={};
 let cfg={apiKey:'',model:'claude-sonnet-5-5',modello:null},GEO=[];
 let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const cap={sample:false,dict:true};
@@ -598,19 +723,46 @@ function vCal(){const td=today(),all=Object.values(ev),L=items(),by={};L.forEach
   ${pr.length?`<div class="hero-bar"><i style="width:${Math.round(pf/pr.length*100)}%"></i></div><p class="hero-s">${pf} di ${pr.length} cose fatte</p>`:''}
   <div class="riga" style="margin-top:auto"><button class="btn hero-btn" type="button" data-open="${esc(h.id)}">Apri la serata</button>${h.loc.lat&&h.loc.lon?`<a class="btn hero-btn2" href="https://maps.apple.com/?daddr=${h.loc.lat},${h.loc.lon}" target="_blank" rel="noopener">Portami lì</a>`:''}</div></section>`}
  else hero=`<section class="wg w2 hero vuoto-h"><div class="hero-top"><span class="hero-l">PROSSIMA SERATA</span></div><div class="hero-n"><b>—</b></div><h2>Nessuna serata in programma</h2><p class="hero-d">Aggiungi la prossima o crea un preventivo.</p><div class="riga" style="margin-top:auto"><button class="btn hero-btn" type="button" data-new>+ Nuova serata</button>${all.length?'':'<button class="btn hero-btn2" type="button" id="bDemo">Serata di esempio</button>'}</div></section>`;
- return`<div class="widgets vista">${hero}${wMese(by,td)}
- <section class="wg w2 wnext"><div class="wh"><span class="wi" style="background:#bf5af2">♫</span><b>In arrivo</b><span class="wsub" style="margin:0 0 0 6px">serate e incontri</span><span class="sp"></span><button class="wlink" type="button" data-v="list">Tutte ›</button></div>
-  ${[...next.slice(1).map(e=>({d:e.data,h:elItem(e)})),...L.filter(x=>x.t==='inc'&&x.d>=td).map(x=>({d:x.d+(x.m.ora||''),h:elInc(x)}))].sort((a,b)=>a.d.localeCompare(b.d)).slice(0,5).map(x=>x.h).join('')||'<p class="vuoto-msg">Nient\'altro in programma.</p>'}</section>
- <section class="wg wtodo"><div class="wh"><span class="wi" style="background:#30d158">✓</span><b>Da fare</b></div>
-  <div class="ring" style="--p:${pct}"><span>${aperte.length}</span></div><p class="wsub">${aperte.length?aperte.length===1?'cosa da fare':'cose da fare':'Tutto fatto'}</p>
-  <div class="tl">${aperte.slice(0,3).map(x=>`<label class="pm"><input type="checkbox" data-remck="${esc(x.e.id)}" data-i="${x.i}"><span>${esc(x.p.testo)}<small>${x.p.data?esc(fmt(x.p.data,{day:'numeric',month:'short'}))+' · ':''}${esc(nome(x.e))}</small></span></label>`).join('')}</div></section>
- <section class="wg wclaude" id="wClaude" role="button" tabindex="0"><div class="wh"><span class="wi" style="background:rgba(255,255,255,.2)">✦</span><b>Claude</b></div>
-  <div class="orb-mini"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z"/></svg></div>
-  <p class="wsub" style="color:#e8e4ff">${cap.sample?'Tocca e parla: cambio quello che vuoi':'Metti la chiave API nelle Impostazioni'}</p></section>
- <section class="wg w2 wprev" data-v="prev" role="button" tabindex="0"><div class="wh"><span class="wi" style="background:#ff9f0a">€</span><b>Preventivi</b></div>
-  <div class="big-n">${prevA.length}</div><p class="wsub">${prevA.length===1?'in attesa di risposta':'in attesa di risposta'}${daInv?` · <b style="color:var(--ambra)">${daInv} da inviare</b>`:''}</p>
-  <div class="tl">${prevA.slice(0,3).map(e=>`<p class="tli">${esc(nome(e))}<small>${e.data?esc(fmt(e.data,{day:'numeric',month:'short'})):''}${e.prev.opzioni.length?' · da '+esc(eur(minP(e))):''}</small></p>`).join('')||'<p class="vuoto-msg">Nessun preventivo aperto.</p>'}</div></section>
+ const arrivo=[...next.slice(1).map(e=>({d:e.data,h:elItem(e)})),...L.filter(x=>x.t==='inc'&&x.d>=td).map(x=>({d:x.d+(x.m.ora||''),h:elInc(x)}))].sort((a,b)=>a.d.localeCompare(b.d)).slice(0,6);
+ return`<div class="home vista">${hero}
+ <div class="h-az"><button type="button" class="h-a" data-v="qp"><i style="background:var(--blu)">€</i><b>Preventivo veloce</b><small>Una frase e Claude compila</small></button><button type="button" class="h-a" data-new><i style="background:var(--verde)">＋</i><b>Nuova serata</b><small>Scrivi, detta o compila a mano</small></button></div>
+ ${daInv||prevA.length?`<button type="button" class="h-riga" data-v="prev"><i style="background:var(--ambra)">€</i><span><b>${prevA.length===1?'1 preventivo in attesa':prevA.length+' preventivi in attesa'}</b><small>${daInv?(daInv===1?'1 da mandare':daInv+' da mandare'):'Aspetti la risposta'}</small></span><em>›</em></button>`:''}
+ ${P.length?`<button type="button" class="h-riga" id="bSync"><i style="background:var(--rosso)">${new Date().getDate()}</i><span><b>Aggiorna il calendario iPhone</b><small>${P.length===1?'1 serata da aggiungere o aggiornare':P.length+' serate da aggiungere o aggiornare'}</small></span><em>›</em></button>`:''}
+ ${aperte.length?`<h3 class="h-sec">Da fare<span>${aperte.length}</span></h3><div class="lista">${aperte.slice(0,4).map(x=>`<label class="pm"><input type="checkbox" data-remck="${esc(x.e.id)}" data-i="${x.i}"><span>${esc(x.p.testo)}<small>${x.p.data?esc(fmt(x.p.data,{day:'numeric',month:'short'}))+' · ':''}${esc(nome(x.e))}</small></span></label>`).join('')}</div>`:''}
+ <h3 class="h-sec">In arrivo<button class="h-link" type="button" data-v="ag">Tutto ›</button></h3>
+ <div class="lista">${arrivo.map(x=>x.h).join('')||'<p class="vuoto-msg">Nient\'altro in programma.</p>'}</div>
  </div>`}
+function vMese(){const td=today(),L=items(),by={};L.forEach(x=>(by[x.d]=by[x.d]||[]).push(x));if(!selDay)selDay=td;return`<div class="vista mese-v">${wMese(by,td)}</div>`}
+/* ---------- PREVENTIVO VELOCE: una frase e Claude compila ---------- */
+let qp={t:'',id:null,busy:false};
+function vQp(){const e=qp.id&&ev[qp.id];
+ if(!e)return`<div class="vista qp"><div class="qp-in"><textarea id="qpT" placeholder="Es. «matrimonio di Giulia e Luca il 12 giugno alla Corte dei Gonzaga, 140 ospiti, dalle 19 alle 2»">${esc(qp.t)}</textarea>
+  <div class="qp-bar"><span>${cap.dict?'Tocca il microfono e parla':'Scrivi o usa il 🎤 della tastiera'}</span>${micB('qpT')}</div></div>
+  <button class="btn blu grande" type="button" id="qpGo"${qp.busy?' disabled':''}>${qp.busy?'<span class="spin"></span> Claude compila…':'✦ Compila il preventivo'}</button>
+  ${cap.sample?'':'<p class="esito err">Serve la chiave API di Claude: mettila nelle Impostazioni.</p>'}
+  <h3 class="h-sec">Cosa puoi dire</h3><div class="lista qp-aiuto"><p>👰 Sposi o cliente e tipo di festa</p><p>📅 Data e orari</p><p>📍 Posto (calcolo i km da ${esc(MOD().partenza||'casa')})</p><p>🎧 Ospiti e con chi suoni</p><p>✦ Opzioni, prezzi, servizi inclusi e cose da fare arrivano dal tuo modello</p></div></div>`;
+ const T=pTot(e),Pv=e.prev,Lc=e.loc,sp=e.tipo==='Matrimonio';
+ const rr=(k,v)=>`<div class="qr"><span>${k}</span><b class="${v?'':'manca'}">${v?esc(v):'manca'}</b></div>`;
+ return`<div class="vista qp"><h3 class="h-sec">Compilato da Claude<button class="h-link" type="button" data-open="${esc(e.id)}" data-otab="prev">Modifica ›</button></h3>
+ <div class="lista">${rr(sp?'Sposi':'Cliente',e.cliente.nome)}${rr('Festa',e.tipo)}${rr('Data',e.data?cap1(fmt(e.data,{weekday:'short',day:'numeric',month:'long',year:'numeric'})):'')}${rr('Posto',[Lc.nome,Lc.km?String(Lc.km).replace('.',',')+' km':''].filter(Boolean).join(' · '))}${rr('Orario',e.inizio?e.inizio+(e.fine?'–'+e.fine:''):'')}${e.ospiti?rr('Ospiti',e.ospiti):''}</div>
+ <h3 class="h-sec">Opzioni dal tuo modello</h3><div class="qp-op">${Pv.opzioni.map((o,i)=>`<div class="${i===Pv.scelta?'sel':''}"><small>OPZIONE ${LET(i)}</small><b>${esc(eur(num(o.prezzo)))}</b><p>${esc([o.nome,o.pista].filter(Boolean).join(' · '))}</p></div>`).join('')||'<p class="vuoto-msg">Nessuna opzione nel modello.</p>'}</div>
+ ${Pv.inviato?`<p class="esito">✓ Mandato il ${esc(fmt(Pv.inviato,{day:'numeric',month:'long'}))}</p>`:''}
+ <button class="btn blu grande" type="button" id="qpManda">${Pv.inviato?'Manda di nuovo':'Manda '+(sp?'agli sposi':'al cliente')}</button>
+ <div class="qp-due"><button class="btn grande2" type="button" id="qpPdf">Vedi il PDF</button><button class="btn grande2" type="button" id="qpCopia">Copia il testo</button></div>
+ <button class="btn vuoto qp-altro" type="button" id="qpNuovo">＋ Un altro preventivo veloce</button></div>`}
+async function creaDaTesto(t,D={}){
+ const o=await ask(`Oggi è ${today()}. Sono Andrea Canovi, DJ in provincia di Reggio Emilia (parto da Castelnovo ne' Monti). Dalla descrizione crea una serata.
+Tipi possibili: ${TIPI.join(', ')}. Momenti delle canzoni: ${MOMENTI.join(', ')}. Opzioni del mio preventivo standard: ${MOD().opzioni.map((o,i)=>LET(i)+' '+o.nome+' '+num(o.prezzo)+'€').join('; ')}.
+Descrizione: «${t}»
+Rispondi SOLO con JSON con solo i campi detti o deducibili: {"titolo":"","tipo":"","data":"YYYY-MM-DD","inizio":"HH:MM","fine":"HH:MM","ospiti":"","cliente":{"nome":"","tel":""},"loc":{"nome":"luogo con il paese","referente":""},"ing":{"con":"","cachet":0,"quote":1},"preventivo":false,"opzione_scelta":"","canzoni":[{"titolo":"","artista":"","momento":""}],"promemoria":[{"testo":"","data":""}],"note":""}. Date senza anno: la prossima data futura. Titolo come «Matrimonio Luca e Sara». preventivo true se si parla di preventivo o opzioni; opzione_scelta A/B solo se detta.`,true,1500);
+   const n=pulisci({...o,promemoria:[],canzoni:[]},blank());(o.canzoni||[]).forEach(c=>{if(c&&c.titolo)n.canzoni.push({titolo:String(c.titolo),artista:String(c.artista||''),momento:MOMENTI.includes(c.momento)?c.momento:'Ballo',link:'',nota:''})});
+   (o.promemoria||[]).forEach(p2=>{if(p2&&p2.testo)n.promemoria.push({testo:String(p2.testo),data:/^\d{4}-\d\d-\d\d$/.test(p2.data||'')?p2.data:'',fatto:false})});
+   if(!num(n.ing.quote))n.ing.quote=n.ing.con?2:1;
+   if(D.nday&&!n.data)n.data=D.nday;const vuolePrev=D.npv||o.preventivo||n.tipo==='Matrimonio';if(vuolePrev)startPrev(n,true);
+   const L2=String(o.opzione_scelta||'').trim().toUpperCase(),oi=L2?L2.charCodeAt(0)-65:-1;if(oi>=0&&oi<n.prev.opzioni.length){n.prev.scelta=oi;n.stato='Confermato';syncCachet(n)}
+ ev[n.id]=n;save();
+   if(n.loc.nome){cercaLuogo(n.loc.nome).then(R=>{const x=R&&R[0];if(x&&ev[n.id]){Object.assign(n.loc,{indirizzo:n.loc.indirizzo||x.indirizzo,lat:Math.round(x.lat*1e6)/1e6,lon:Math.round(x.lon*1e6)/1e6});save();if(sel===n.id||view==='qp')render();aggiornaDistanza(n).then(()=>{if(view==='qp')render()})}}).catch(()=>{})}
+ return n}
 /* ---------- serate ---------- */
 function carta(e,extra=''){const d=pd(e.data),Q=quota(e);return`<button type="button" class="carta${e.data&&e.data<today()?' passata':''}" data-open="${esc(e.id)}">
  <div class="data-b"><b>${d?d.getDate():'?'}</b><span>${d?esc(d.toLocaleDateString('it-IT',{month:'short'})+' '+String(d.getFullYear()).slice(2)):'senza data'}</span></div>
@@ -792,16 +944,18 @@ function vEv(){const e=ev[sel];const c={sposi:e.canzoni.length+e.incontri.length
  <div id="panel">${panel(e)}</div></div>`}
 
 /* ---------- disegno ---------- */
-const MENU=[['ag','AGENDA','Agenda'],['cal','HOME','Home'],['prev','PREVENTIVI','Preventivi'],['set','IMPOSTAZIONI','Impostazioni']];
+const MENU=[['cal','HOME','Home'],['ag','AGENDA','Agenda'],['mese','CALENDARIO','Calendario'],['prev','PREVENTIVI','Preventivi'],['set','IMPOSTAZIONI','Impostazioni']];
 function render(){const v=view==='ev'?lastView:view;
  const aperti=Object.values(ev).filter(e=>e.prev.attivo&&(e.stato==='Richiesta'||e.stato==='Preventivo')).length,P=pending().length;
  const cnt={prev:aperti};
- $('#voci').innerHTML=MENU.map(([k,l])=>`<button type="button" class="voce${k===v?' attiva':''}" data-v="${k}"><svg class="ico" viewBox="0 0 24 24">${ICO[k==='list'?'ser':k]}</svg><span>${l}</span>${cnt[k]?`<i class="cont">${cnt[k]}</i>`:''}</button>`).join('');
- $('#tabbar').innerHTML=MENU.map(([k,,l])=>`<button type="button" class="${k===v?'attiva':''}" data-v="${k}"><svg class="ico" viewBox="0 0 24 24">${ICO[k==='list'?'ser':k]}</svg>${l}${cnt[k]?`<i class="cont">${cnt[k]}</i>`:''}</button>`).join('');
- const H={ag:['Agenda','Serate e incontri: tocca per aprire note, canzoni e cose da fare'],cal:['Ciao Andrea','Ecco le tue serate'],list:['Serate','Tutte le serate, passate e future'],prev:['Preventivi','Opzioni, prezzi e cose da fare per ogni richiesta']};
+ $('#voci').innerHTML=MENU.map(([k,l])=>`<button type="button" class="voce${k===v?' attiva':''}" data-v="${k}"><svg class="ico" viewBox="0 0 24 24">${ICO[k==='cal'?'home':k==='list'?'ser':k]}</svg><span>${l}</span>${cnt[k]?`<i class="cont">${cnt[k]}</i>`:''}</button>`).join('');
+ $('#tabbar').innerHTML=MENU.map(([k,,l])=>`<button type="button" class="${k===v?'attiva':''}" data-v="${k}"><svg class="ico" viewBox="0 0 24 24">${ICO[k==='cal'?'home':k==='list'?'ser':k]}</svg>${l}${cnt[k]?`<i class="cont">${cnt[k]}</i>`:''}</button>`).join('');
+ const nm=Object.values(ev).filter(e=>(e.data||'').startsWith(today().slice(0,7))&&e.stato!=='Annullato').length;
+ const H={ag:['Agenda','Serate e incontri: tocca per aprire note, canzoni e cose da fare'],cal:['Ciao Andrea',cap1(fmt(today(),{weekday:'long',day:'numeric',month:'long'}))+' · '+(nm?nm+(nm===1?' serata':' serate')+' questo mese':'nessuna serata questo mese')],mese:['Calendario','Tocca un giorno per vedere cosa c\'è'],qp:['Preventivo veloce','Dillo a voce o scrivilo: il resto lo compila Claude'],list:['Serate','Tutte le serate, passate e future'],prev:['Preventivi','Opzioni, prezzi e cose da fare per ogni richiesta']};
  if(view==='ev'){const e=ev[sel];$('#tit').textContent=tab==='prev'?'Preventivo':'Serata';$('#sotto').textContent=nome(e)}else{$('#tit').textContent=H[view][0];$('#sotto').textContent=H[view][1]}
  $('#newlab').textContent=(view==='prev'||(view==='ev'&&lastView==='prev'))?'Nuovo preventivo':'Nuova serata';
- $('#view').innerHTML=view==='ag'?vAg():view==='cal'?vCal():view==='list'?vList():view==='prev'?vPrev():vEv();aggiornaSuggerimenti()}
+ document.body.dataset.v=view;
+ $('#view').innerHTML=view==='ag'?vAg():view==='cal'?vCal():view==='mese'?vMese():view==='qp'?vQp():view==='list'?vList():view==='prev'?vPrev():vEv();aggiornaSuggerimenti()}
 function panelOnly(){const p=$('#panel');if(p)p.innerHTML=panel(ev[sel]);aggiornaSuggerimenti()}
 function refresh(){const e=ev[sel];if(!e)return;if(view==='ag'){const h=document.querySelector('.ap.aperto .apt b');if(h&&agOpen&&agOpen.startsWith('s|'))h.textContent=nome(e);return}$('#testata').innerHTML=testata(e);$('#sotto').textContent=nome(e);
  const s=$('#split');if(s)s.innerHTML=splitHtml(e);const t=$('#tot');if(t)t.innerHTML=totHtml(e)}
@@ -956,7 +1110,7 @@ function statoApp(){const L=Object.values(ev).map(e=>{const c=JSON.parse(JSON.st
 /* Claude vero: istruzioni di sistema, conversazione con memoria, e uno strumento apposta per le modifiche */
 async function chiamaClaude({system,messages,tools,maxT=3000,signal,modello}){if(!cfg.apiKey)throw new Error('manca la chiave API di Claude nelle Impostazioni');
  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':cfg.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-  body:JSON.stringify({model:modello||cfg.model||'claude-sonnet-5-5',max_tokens:maxT,system,messages,...(tools?{tools,tool_choice:{type:'auto'}}:{})})});
+  body:JSON.stringify({model:modello||cfg.model||'claude-sonnet-5-5',max_tokens:maxT,system:typeof system==='string'&&system.length>3000?[{type:'text',text:system,cache_control:{type:'ephemeral'}}]:system,messages,...(tools?{tools,tool_choice:{type:'auto'}}:{})})});
  const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o?.error?.message||('errore '+r.status));return o}
 const STRUMENTO={name:'proponi_modifiche',description:"Propone ad Andrea modifiche ai dati dell'app Serate DJ. Le modifiche NON vengono applicate subito: Andrea vede l'elenco e conferma. Usalo solo quando Andrea chiede di cambiare, aggiungere, creare o eliminare qualcosa.",
  input_schema:{type:'object',properties:{azioni:{type:'array',description:'Elenco di azioni',items:{type:'object',properties:{
@@ -1040,6 +1194,7 @@ function apriAssistente(){if(!cap.sample){avviso('Prima metti la chiave API di C
  close();$('#conv')?.remove();let m='voce';try{m=localStorage.getItem('djModo')||'voce'}catch(e){}CV.modo=null;CV.ultimo=m;
  document.body.insertAdjacentHTML('beforeend',`<div id="conv" data-stato="" data-modo="">
  <div class="cv-top"><button class="btn sm" type="button" id="cvStop">✕ Chiudi</button><span class="cv-nome">✦ Claude</span><span class="sp"></span><button class="btn sm vuoto" type="button" id="aiUndo"${undo?'':' hidden'}>↶ Annulla ultima modifica</button></div>
+ <div class="cv-chips">${['Cosa devo fare questa settimana?','Quanto guadagno questo mese?','Quali preventivi devo mandare?','Quando è il prossimo incontro?'].map(q=>`<button type="button" data-chiedi="${esc(q)}">${esc(q)}</button>`).join('')}</div>
  <div class="cv-centro">
   <button type="button" class="orb" id="cvOrb" aria-label="Parla con Claude"><i></i><i></i><i></i>${CUFFIE}</button>
   <div class="cv-stato" id="cvStato"></div>
@@ -1143,25 +1298,24 @@ document.addEventListener('keydown',x=>{if(x.key==='Escape')close();if(x.key==='
 $('#dlg').addEventListener('click',x=>{if(x.target.id==='dlg')close()});
 document.addEventListener('click',async x=>{const b=x.target.closest('button,[data-day],a,[role=button]');if(!b||b.tagName==='A')return;const D=b.dataset,e=ev[sel];
  if(D.close!==undefined){close();if(D.open)open(D.open);return}
- if(D.v){if(D.v==='set'){dlgSet();return}view=D.v;lastView=D.v;sel=null;render();window.scrollTo(0,0);return}
+ if(D.v){if(D.v==='set'){dlgSet();return}if(D.v==='qp'&&qp.id&&!qp.busy&&view!=='qp')qp={t:'',id:null,busy:false};view=D.v;lastView=D.v;sel=null;render();window.scrollTo(0,0);return}
  if(D.back!==undefined){view=lastView;sel=null;render();return}
  if((D.new!==undefined||D.newday)&&cap.sample&&!b.closest('.box')){const dd=D.newday||'',pv=view==='prev'||(view==='ev'&&lastView==='prev');
   dlg(`<h3>${pv?'Nuovo preventivo':'Nuova serata'}</h3><p class="nota" style="margin:0 0 10px">Scrivi o detta in poche parole e Claude compila tutto. Es. «matrimonio di Luca e Sara il 12 luglio 2027 al Castello di Canossa, dalle 19 alle 2, con Marco».</p>
   <textarea id="nsT" style="min-height:110px" placeholder="Descrivi la serata…"></textarea><div class="riga"><button class="btn blu" type="button" id="nsAI" data-nday="${dd}" data-npv="${pv?1:''}">✦ Crea con Claude</button><button class="btn" type="button" data-new data-newday="${dd}" id="nsVuota">Compila a mano</button></div>`);return}
  if(b.id==='nsAI'){const t=$('#nsT').value.trim();if(!t){$('#nsT').focus();return}b.disabled=true;b.textContent='Claude compila…';
-  try{const o=await ask(`Oggi è ${today()}. Sono Andrea Canovi, DJ in provincia di Reggio Emilia (parto da Castelnovo ne' Monti). Dalla descrizione crea una serata.
-Tipi possibili: ${TIPI.join(', ')}. Momenti delle canzoni: ${MOMENTI.join(', ')}. Opzioni del mio preventivo standard: ${MOD().opzioni.map((o,i)=>LET(i)+' '+o.nome+' '+num(o.prezzo)+'€').join('; ')}.
-Descrizione: «${t}»
-Rispondi SOLO con JSON con solo i campi detti o deducibili: {"titolo":"","tipo":"","data":"YYYY-MM-DD","inizio":"HH:MM","fine":"HH:MM","ospiti":"","cliente":{"nome":"","tel":""},"loc":{"nome":"luogo con il paese","referente":""},"ing":{"con":"","cachet":0,"quote":1},"preventivo":false,"opzione_scelta":"","canzoni":[{"titolo":"","artista":"","momento":""}],"promemoria":[{"testo":"","data":""}],"note":""}. Date senza anno: la prossima data futura. Titolo come «Matrimonio Luca e Sara». preventivo true se si parla di preventivo o opzioni; opzione_scelta A/B solo se detta.`,true,1500);
-   const n=pulisci({...o,promemoria:[],canzoni:[]},blank());(o.canzoni||[]).forEach(c=>{if(c&&c.titolo)n.canzoni.push({titolo:String(c.titolo),artista:String(c.artista||''),momento:MOMENTI.includes(c.momento)?c.momento:'Ballo',link:'',nota:''})});
-   (o.promemoria||[]).forEach(p2=>{if(p2&&p2.testo)n.promemoria.push({testo:String(p2.testo),data:/^\d{4}-\d\d-\d\d$/.test(p2.data||'')?p2.data:'',fatto:false})});
-   if(!num(n.ing.quote))n.ing.quote=n.ing.con?2:1;
-   if(D.nday&&!n.data)n.data=D.nday;const vuolePrev=D.npv||o.preventivo||n.tipo==='Matrimonio';if(vuolePrev)startPrev(n,true);
-   const L2=String(o.opzione_scelta||'').trim().toUpperCase(),oi=L2?L2.charCodeAt(0)-65:-1;if(oi>=0&&oi<n.prev.opzioni.length){n.prev.scelta=oi;n.stato='Confermato';syncCachet(n)}
-   ev[n.id]=n;save();close();if(view==='ev')view=lastView;open(n.id,'ser');avviso('Serata creata da Claude: controlla i dati.',4000);
-   if(n.loc.nome){cercaLuogo(n.loc.nome).then(R=>{const x=R&&R[0];if(x&&ev[n.id]){Object.assign(n.loc,{indirizzo:n.loc.indirizzo||x.indirizzo,lat:Math.round(x.lat*1e6)/1e6,lon:Math.round(x.lon*1e6)/1e6});save();if(sel===n.id)render();aggiornaDistanza(n)}}).catch(()=>{})}}
+  try{const n=await creaDaTesto(t,D);close();if(view==='ev')view=lastView;open(n.id,'ser');avviso('Serata creata da Claude: controlla i dati.',4000)}
   catch(err){b.disabled=false;b.textContent='✦ Crea con Claude';avviso('Claude non ha risposto: '+(err&&err.message||err),5000)}return}
  if(D.new!==undefined||D.newday){if(b.closest('.box'))close();const n=blank();if(D.newday)n.data=D.newday;ev[n.id]=n;const pv=view==='prev'||(view==='ev'&&lastView==='prev');if(pv){startPrev(n,true)}save();if(view==='ev')view=lastView;open(n.id,pv?'prev':'ser');setTimeout(()=>(pv?$('[data-k="cliente.nome"]'):$('[data-k=titolo]'))?.focus(),0);return}
+ if(b.id==='qpGo'){const t=($('#qpT')?.value||'').trim();if(!t){$('#qpT')?.focus();return}if(!cap.sample){dlgSet();return}if(MS.rec)try{MS.rec.stop()}catch(e){}
+  qp.t=t;qp.busy=true;render();try{const n=await creaDaTesto(t,{npv:1});if(!n.prev.attivo)startPrev(n,true);if(n.stato==='Richiesta')n.stato='Preventivo';save();qp.id=n.id;qp.t=''}catch(err){avviso('Claude non ha risposto: '+(err&&err.message||err),5000)}qp.busy=false;if(view==='qp')render();return}
+ if(b.id==='qpNuovo'){qp={t:'',id:null,busy:false};render();setTimeout(()=>$('#qpT')?.focus(),0);return}
+ if(b.id==='qpPdf'&&ev[qp.id]){prevPrint(ev[qp.id]);return}
+ if(b.id==='qpCopia'&&ev[qp.id]){try{await navigator.clipboard.writeText(prevText(ev[qp.id]));avviso('Testo copiato: incollalo su WhatsApp o in una mail.')}catch(err){avviso('Non riesco a copiare.')}return}
+ if(b.id==='qpManda'&&ev[qp.id]){const q=ev[qp.id],t=prevText(q);let ok=false;
+  if(navigator.share){try{await navigator.share({text:t});ok=true}catch(err){if(err.name==='AbortError')return}}
+  if(!ok){const tel=String(q.cliente.tel||'').replace(/\D/g,'');window.open('https://wa.me/'+(tel?tel.replace(/^(?!39)/,'39'):'')+'?text='+encodeURIComponent(t),'_blank');ok=true}
+  q.prev.inviato=today();if(q.stato==='Richiesta')q.stato='Preventivo';save();render();avviso('Segnato come inviato.');return}
  if(D.open){x.stopPropagation();open(D.open,D.otab||undefined);return}
  if(D.day){selDay=selDay===D.day?null:D.day;render();return}
  if(D.m){if(D.m==='0'){const t=new Date();cur=new Date(t.getFullYear(),t.getMonth(),1);selDay=today()}else cur=new Date(cur.getFullYear(),cur.getMonth()+ +D.m,1);render();return}
@@ -1174,6 +1328,7 @@ Rispondi SOLO con JSON con solo i campi detti o deducibili: {"titolo":"","tipo":
   if(busy==='ai'){try{aiCtl&&aiCtl.abort()}catch(e){}return}if(CV.rec){if(CV.invia)CV.invia();else try{CV.rec.stop()}catch(e){}return}if(CV.stato==='parlo'){try{speechSynthesis.cancel()}catch(e){}return}sbloccaVoce();ascoltaConv(true);return}
  if(b.id==='cvStop'){chiudiConv();return}
  if(b.id==='cvInvia'){const t=$('#cvT');const v=t.value;t.value='';convInvia(v);return}
+ if(D.chiedi){if(!CV.modo)scegliModo('testo',true);eseguiAI(D.chiedi);return}
  if(b.id==='aiGo'){const t=$('#aiT'),v=t.value;if(MS.rec)try{MS.rec.stop()}catch(e){}t.value='';eseguiAI(v);return}
  if(b.id==='aiMic'){dettaTesto(b);return}
  if(b.id==='aiSi'||b.id==='aiNo'){conferma(b.id==='aiSi');if(CV.on&&CV.modo==='voce')parlando.then(()=>CV.on&&CV.modo==='voce'&&!srKO&&ascoltaConv(false));return}
