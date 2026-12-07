@@ -121,6 +121,7 @@ main{flex:1;padding:8px 32px 40px}
 @keyframes respira{50%{transform:scale(1.07)}}@keyframes onda{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.6);opacity:0}}@keyframes gira{to{transform:rotate(360deg)}}
 .cv-stato{font-size:15px;color:var(--testo-2);min-height:20px}
 .cv-testi{max-width:560px;width:100%;text-align:center;min-height:120px}.cv-io{color:var(--testo-2);font-size:15px;margin:0 0 10px}.cv-cl{font-size:19px;font-weight:600;line-height:1.4;margin:0}
+.cv-in{display:flex;gap:8px;width:100%;max-width:560px;align-items:flex-end}.cv-in textarea{flex:1;min-height:52px}
 .cv-nota{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));font-size:12.5px;color:var(--testo-3);margin:0;text-align:center;padding:0 20px}
 .ai-testa{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .chat{max-height:46vh;min-height:120px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--pannello-2);border:1px solid var(--bordo);border-radius:10px}
@@ -300,6 +301,9 @@ label.f.l{grid-column:1/-1}
 .av img{width:100%;height:100%;object-fit:cover;display:block}.av b{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.42);font-size:14px}.av.play b{background:rgba(10,132,255,.75)}
 .tr h5{margin:0;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tr p{margin:0;font-size:12.5px;color:var(--testo-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr .riga{margin:0;flex-wrap:nowrap}
+.segm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--pannello-2);border:1px solid var(--bordo);border-radius:10px;padding:4px;margin-bottom:12px}
+.segm button{min-height:36px;border:0;border-radius:7px;background:none;color:var(--testo-2);font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap}.segm button[aria-pressed=true]{background:var(--blu);color:#fff}
+@media(max-width:420px){.segm button{font-size:12px}}
 .mom{margin-top:14px}.mom h4{margin:0 0 4px;font-size:11.5px;color:var(--testo-3);text-transform:uppercase;letter-spacing:.08em}
 .sg{display:grid;grid-template-columns:minmax(0,1fr) 170px auto 40px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--bordo)}
 .sg b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sg span{font-size:12.5px;color:var(--testo-2)}
@@ -355,7 +359,7 @@ label.f.l{grid-column:1/-1}
 
 <script>
 {
-const VERSIONE='2.6';
+const VERSIONE='2.7';
 const STATI=['Richiesta','Preventivo','Confermato','Fatto','Annullato'];
 const TIPI=['Matrimonio','Festa privata','Compleanno','Bar / locale','Aziendale','Altro'];
 const MOMENTI=['Aperitivo','Ingresso sposi','Cena','Taglio torta','Primo ballo','Ballo','Chiusura','Richiesta ospiti','Da NON suonare'];
@@ -366,10 +370,10 @@ const OPZ0=()=>[{nome:'Una postazione',prezzo:800,pista:'2 casse, console, 2 luc
 const TABS=[['ser','Serata'],['prev','Preventivo'],['inc','Incontri'],['song','Canzoni'],['loc','Location'],['kit','Attrezzatura'],['sol','Soluzioni'],['rem','Cose da fare'],['note','Riassunto e note']];
 const ICO={cal:'<path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v5M15 3v5"/>',ser:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>',prev:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
 const MIC='<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z"/></svg>';
-let ev={},view='cal',lastView='cal',sel=null,tab='ser',filt='Prossime',pfilt='Aperti',kit=KIT0.slice(),selDay=null,res=null,ideas=null,busy='',timers={};
+let songMode='cerca',ev={},view='cal',lastView='cal',sel=null,tab='ser',filt='Prossime',pfilt='Aperti',kit=KIT0.slice(),selDay=null,res=null,ideas=null,busy='',timers={};
 let cfg={apiKey:'',model:'claude-sonnet-5-5',modello:null},GEO=[];
 let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
-const cap={sample:false,dict:!!(window.SpeechRecognition||window.webkitSpeechRecognition)};
+const cap={sample:false,dict:true};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
@@ -414,14 +418,24 @@ function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');ev=o.ev|
 
 /* ---------- dettatura ---------- */
 const MS={rec:null,b:null};const joinT=(a,b)=>(a+(a&&b&&!/\s$/.test(a)?' ':'')+b).trim();
-function micToggle(b,ta){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
+/* Se il riconoscimento vocale della pagina non parte (succede sull'iPhone, soprattutto dall'app sulla schermata Home)
+   si passa al microfono della tastiera dell'iPhone, che funziona sempre. */
+let srKO=false;try{srKO=sessionStorage.getItem('djSrKO')==='1'}catch(e){}
+const KO=['not-allowed','service-not-allowed','audio-capture','network','language-not-supported','bad-grammar'];
+function tastiera(ta,primaVolta){srKO=true;try{sessionStorage.setItem('djSrKO','1')}catch(e){}document.querySelectorAll('.mic.on').forEach(m=>m.classList.remove('on'));
+ if(ta){ta.placeholder='Tocca 🎤 sulla tastiera e parla, poi Invia';ta.focus()}
+ if(primaVolta)avviso('Il microfono dell\'app qui non parte: usa il tasto 🎤 della tastiera dell\'iPhone, in basso a destra, poi tocca Invia.',7000)}
+function sorveglia(rec,quandoKO){let partito=false;rec.onstart=()=>{partito=true};rec.onaudiostart=()=>{partito=true};
+ const t=setTimeout(()=>{if(!partito){try{rec.abort()}catch(e){}quandoKO()}},3500);return()=>clearTimeout(t)}
+function micToggle(b,ta){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR||srKO){tastiera(ta,!srKO);return}
  if(MS.rec){const same=MS.b===b;try{MS.rec.stop()}catch(e){}if(same)return}
  const rec=new SR();rec.lang='it-IT';rec.continuous=true;rec.interimResults=true;const base=ta.value;let fin='';
  Object.assign(MS,{rec,b});b.classList.add('on');
  rec.onresult=x=>{let inter='';for(let i=x.resultIndex;i<x.results.length;i++){const r=x.results[i];if(r.isFinal)fin=joinT(fin,r[0].transcript);else inter=joinT(inter,r[0].transcript)}ta.value=joinT(base,joinT(fin,inter));ta.dispatchEvent(new Event('input',{bubbles:true}))};
- rec.onerror=e=>{if(e.error==='not-allowed')avviso('Microfono non autorizzato: puoi sempre scrivere.')};
- rec.onend=()=>{b.classList.remove('on');if(MS.rec===rec)MS.rec=null;ta.value=joinT(base,fin);ta.dispatchEvent(new Event('input',{bubbles:true}))};
- try{rec.start()}catch(e){b.classList.remove('on');MS.rec=null}}
+ const stop=sorveglia(rec,()=>{b.classList.remove('on');MS.rec=null;tastiera(ta,true)});
+ rec.onerror=e=>{if(KO.includes(e.error)){stop();b.classList.remove('on');MS.rec=null;tastiera(ta,true)}};
+ rec.onend=()=>{stop();b.classList.remove('on');if(MS.rec===rec)MS.rec=null;if(srKO)return;ta.value=joinT(base,fin);ta.dispatchEvent(new Event('input',{bubbles:true}))};
+ try{rec.start()}catch(e){stop();b.classList.remove('on');MS.rec=null;tastiera(ta,true)}}
 
 /* ---------- Deezer, YouTube, Claude ---------- */
 let jn=0;
@@ -586,13 +600,21 @@ function panel(e){const P=e.prev;
    ${m.ai?`<div class="ai"><small>Riassunto di Claude</small>${esc(m.ai)}</div>`:''}
    <div class="riga"><button class="btn sm" type="button" data-sum="${i}"${busy==='sum'+i?' disabled':''}>${busy==='sum'+i?'Claude sta leggendo…':'Riassumi con Claude'}</button>${del('incontri',i)}</div></div>`).join(''):'<p class="vuoto-msg">Nessun incontro registrato.</p>'}`,`<button class="btn blu sm" type="button" data-add="incontri">+ Nuovo incontro</button>`);
  if(tab==='song'){const grp=MOMENTI.map(mo=>({mo,l:e.canzoni.map((c,i)=>({c,i})).filter(x=>(x.c.momento||'Ballo')===mo)})).filter(x=>x.l.length);
-  return pan(0,'Cerca un brano',`<div class="riga" style="margin-top:0"><input id="sq" type="search" placeholder="Titolo o artista" style="flex:1;min-width:180px" value="${esc(res?.q||'')}"><button class="btn blu" type="button" id="bSearch"${busy==='s'?' disabled':''}>${busy==='s'?'Cerco…':'Cerca su Deezer'}</button></div>
-  ${res?`<div class="ris">${res.err?`<p class="vuoto-msg">${esc(res.err)}</p>`:res.l.length?res.l.map((t,i)=>`<div class="tr">${/^https:\/\//.test(t.preview)?`<button type="button" class="av${playing===t.preview?' play':''}" data-play="${i}" aria-label="Ascolta anteprima" style="background:hsl(${hue(t.artista)} 45% 40%)">${/^https:\/\//.test(t.cover)?`<img src="${esc(t.cover)}" alt="">`:''}<b>${playing===t.preview?'❚❚':'▶'}</b></button>`:`<div class="av" style="background:hsl(${hue(t.artista)} 45% 40%)">${esc((t.artista[0]||'?').toUpperCase())}</div>`}
-   <div><h5>${esc(t.titolo)}</h5><p>${esc(t.artista)} · ${Math.floor(t.durata/60)}:${String(t.durata%60).padStart(2,'0')}</p></div>
-   <div class="riga">${/^https:\/\//.test(t.link)?`<a class="btn sm vuoto" href="${esc(t.link)}" target="_blank" rel="noopener">Deezer ↗</a>`:''}<button class="btn sm blu" type="button" data-addres="${i}">+ Aggiungi</button></div></div>`).join(''):'<p class="vuoto-msg">Nessun risultato.</p>'}</div>`:''}
-  <div class="riga"><button class="btn sm" type="button" id="bYt">Aggiungi da link YouTube</button><button class="btn sm vuoto" type="button" id="bPaste">Incolla un elenco</button><button class="btn sm vuoto" type="button" data-add="canzoni">Scrivi a mano</button></div>`)
+  const MODI=[['cerca','🔍 Cerca'],['link','🔗 Link'],['mano','✍️ A mano'],['ai','✦ Claude']];
+  const risultati=L=>`<div class="ris">${L.map((t,i)=>`<div class="tr">${/^https:\/\//.test(t.preview||'')?`<button type="button" class="av${playing===t.preview?' play':''}" data-play="${i}" aria-label="Ascolta anteprima" style="background:hsl(${hue(t.artista)} 45% 40%)">${/^https:\/\//.test(t.cover||'')?`<img src="${esc(t.cover)}" alt="">`:''}<b>${playing===t.preview?'❚❚':'▶'}</b></button>`:`<div class="av" style="background:hsl(${hue(t.artista)} 45% 40%)">${esc((String(t.artista||t.titolo)[0]||'?').toUpperCase())}</div>`}
+   <div><h5>${esc(t.titolo)}</h5><p>${esc(t.artista)}${t.durata?' · '+Math.floor(t.durata/60)+':'+String(t.durata%60).padStart(2,'0'):''}${t.momento?' · '+esc(t.momento):''}</p></div>
+   <div class="riga">${t.daCercare?`<button class="btn sm" type="button" data-cq="${i}">🔍 Anteprima</button>`:/^https:\/\//.test(t.link||'')?`<a class="btn sm vuoto" href="${esc(t.link)}" target="_blank" rel="noopener">Deezer ↗</a>`:''}<button class="btn sm blu" type="button" data-addres="${i}">+ Aggiungi</button></div></div>`).join('')}</div>`;
+  const momSel=(id,v='Ballo')=>`<select id="${id}" style="width:auto">${MOMENTI.map(m=>`<option${m===v?' selected':''}>${m}</option>`).join('')}</select>`;
+  let corpo='';
+  if(songMode==='cerca')corpo=`<p class="nota" style="margin:0 0 8px">Scrivi titolo o artista: ascolti l'anteprima e aggiungi.</p><div class="riga" style="margin-top:0"><input id="sq" type="search" placeholder="Es. Perfect Ed Sheeran" style="flex:1;min-width:180px" value="${esc(res?.q||'')}"><button class="btn blu" type="button" id="bSearch"${busy==='s'?' disabled':''}>${busy==='s'?'Cerco…':'Cerca'}</button></div>`;
+  if(songMode==='link')corpo=`<p class="nota" style="margin:0 0 8px">Incolla il link che ti hanno mandato (YouTube, Deezer, Spotify…): titolo e artista li prendo io.</p><div class="riga" style="margin-top:0"><input id="yU" type="url" placeholder="https://…" style="flex:1;min-width:180px">${momSel('yM')}<button class="btn blu" type="button" id="yOk">Aggiungi</button></div>`;
+  if(songMode==='mano')corpo=`<div class="griglia"><label class="f">Titolo<input id="mT" type="text" placeholder="Es. Perfect"></label><label class="f">Artista<input id="mA" type="text" placeholder="Es. Ed Sheeran"></label><label class="f">Momento${momSel('mM')}</label><label class="f">Nota (facoltativa)<input id="mN" type="text" placeholder="Es. versione remix, dal ritornello…"></label></div><div class="riga"><button class="btn blu" type="button" id="mOk">+ Aggiungi</button><button class="btn sm vuoto" type="button" id="bPaste">Incolla un elenco intero</button></div>`;
+  if(songMode==='ai')corpo=`<p class="nota" style="margin:0 0 8px">${cap.sample?'Scrivi o detta come vuoi: «quella che fa oh oh oh di Purple Disco Machine», oppure incolla il messaggio degli sposi con tutte le canzoni. Claude le riconosce e le divide per momento.':'Serve la chiave API di Claude nelle Impostazioni.'}</p>
+   <div class="tw"><textarea id="aiS" style="min-height:90px" placeholder="Es. per il primo ballo vogliono Perfect, all'ingresso la canzone di Coldplay del matrimonio, e niente Despacito"></textarea>${micB('aiS')}</div><div class="riga"><button class="btn blu" type="button" id="bAiS"${cap.sample&&busy!=='ais'?'':' disabled'}>${busy==='ais'?'Claude sta cercando…':'✦ Trova le canzoni'}</button></div>`;
+  return pan(0,'Aggiungi una canzone',`<div class="segm">${MODI.map(([k,l])=>`<button type="button" data-sm="${k}" aria-pressed="${k===songMode}">${l}</button>`).join('')}</div>${corpo}
+   ${res?res.err?`<p class="vuoto-msg">${esc(res.err)}</p>`:res.l.length?(res.ai&&res.l.length>1?`<div class="riga"><b style="flex:1;font-size:13.5px">${res.l.length} canzoni trovate</b><button class="btn sm verde" type="button" id="bAddAll">+ Aggiungi tutte</button></div>`:'')+risultati(res.l):'<p class="vuoto-msg">Nessun risultato.</p>':''}`)
   +pan(0,'Canzoni degli sposi · '+e.canzoni.length+' brani',grp.length?grp.map(G=>`<div class="mom"><h4>${esc(G.mo)}</h4>${G.l.map(({c,i})=>`<div class="sg">
-   ${c.titolo||c.artista?`<div><b>${esc(c.titolo||'Senza titolo')}</b><span>${esc(c.artista)}</span></div>`:`<div class="r" style="grid-template-columns:1fr 1fr">${rin('canzoni',i,'titolo','','Titolo')}${rin('canzoni',i,'artista','','Artista')}</div>`}
+   ${c.titolo||c.artista?`<div><b>${esc(c.titolo||'Senza titolo')}</b><span>${esc(c.artista)}${c.nota?' · '+esc(c.nota):''}</span></div>`:`<div class="r" style="grid-template-columns:1fr 1fr">${rin('canzoni',i,'titolo','','Titolo')}${rin('canzoni',i,'artista','','Artista')}</div>`}
    <select data-r="canzoni" data-i="${i}" data-f="momento" aria-label="Momento">${MOMENTI.map(m=>`<option${c.momento===m?' selected':''}>${m}</option>`).join('')}</select>
    ${/^https:\/\//.test(c.link||'')?`<a class="lk" href="${esc(c.link)}" target="_blank" rel="noopener">${/youtu/.test(c.link)?'YouTube':'Deezer'} ↗</a>`:`<a class="lk" href="https://www.youtube.com/results?search_query=${encodeURIComponent((c.artista||'')+' '+(c.titolo||''))}" target="_blank" rel="noopener">Cerca ↗</a>`}${del('canzoni',i)}</div>`).join('')}</div>`).join(''):'<p class="vuoto-msg">Ancora nessuna canzone: aggiungi quelle che ti chiedono gli sposi.</p>')}
  if(tab==='loc'){const m=e.loc.maps||'',ad=e.loc.indirizzo||e.loc.nome;return pan(0,'Location',`${geoInfo(e)}<div class="griglia" style="margin-top:12px"><div class="luogo">${inp(e,'loc.nome','Nome location')}<button class="btn" type="button" data-geo>📍 Cerca</button></div>${inp(e,'loc.indirizzo','Indirizzo')}${sl(e,'loc.ambiente','Ambiente',['Interno','Esterno','Interno + esterno'])}
@@ -699,7 +721,7 @@ function parla(t){parlando=new Promise(ok=>{try{if(!voce||!window.speechSynthesi
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{};
 const anteHtml=A=>`<div class="ante"><b>Cosa cambio:</b>${A.map(x=>`<div class="ant"><span>${esc(x.t)}</span><ul>${x.righe.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`).join('')}</div>`;
 function chatHtml(){return chat.length?chat.map((m,i)=>`<div class="msg ${m.r}">${esc(m.t)}</div>${m.conf&&attesa&&i===chat.length-1?anteHtml(attesa.ante)+'<div class="conf"><button class="btn sm verde" type="button" id="aiSi">✓ Sì, fai</button><button class="btn sm" type="button" id="aiNo">No</button></div>':''}`).join(''):'<p class="nota" style="margin:0">Parlami o scrivimi. Esempi: «gli sposi del 5 giugno hanno scelto l\'opzione B», «crea un compleanno il 20 marzo al Bar Centrale», «aggiungi le casse piccole alla dotazione standard», «quante serate ho a giugno?».</p>'}
-function dlgAI(){dlg(`<div class="ai-testa"><h3 style="margin:0;flex:1;white-space:nowrap">✦ Claude</h3>${cap.dict?'<button class="btn sm blu" type="button" id="cvApri">🎙 Conversazione</button>':''}<button class="btn sm vuoto" type="button" id="aiVoce">${voce?'🔊 Voce sì':'🔇 Voce no'}</button></div>
+function dlgAI(){dlg(`<div class="ai-testa"><h3 style="margin:0;flex:1;white-space:nowrap">✦ Claude</h3><button class="btn sm blu" type="button" id="cvApri">🎙 Conversazione</button><button class="btn sm vuoto" type="button" id="aiVoce">${voce?'🔊 Voce sì':'🔇 Voce no'}</button></div>
  <div class="chat" id="chat">${chatHtml()}</div>
  <div class="ai-in">${cap.dict?`<button type="button" class="mic grande" id="aiMic" aria-label="Parla">${MIC}</button>`:''}<textarea id="aiT" rows="2" placeholder="${cap.dict?'Tocca il microfono e parla, oppure scrivi':'Scrivi cosa vuoi fare'}"></textarea><button class="btn blu" type="button" id="aiGo"${cap.sample?'':' disabled'}>Invia</button></div>
  <div class="riga" id="aiAz" style="margin-top:8px">${undo?'<button class="btn sm" type="button" id="aiUndo">Annulla l\'ultima modifica</button>':''}<span style="flex:1"></span><button class="btn sm" type="button" data-close>Chiudi</button></div>
@@ -777,32 +799,39 @@ const CV={on:false,rec:null,stato:''};
 function aggiornaConv(){const c=$('#conv');if(!c)return;const ult=[...chat].reverse();const io=ult.find(m=>m.r==='io'),cl=ult.find(m=>m.r==='cl');
  c.dataset.stato=CV.stato;$('#cvStato').textContent={ascolto:'Ti ascolto…',penso:'Ci penso…',parlo:'',pausa:'Tocca il cerchio per parlare'}[CV.stato]||'';
  $('#cvIo').textContent=io?io.t:'';$('#cvCl').textContent=cl&&cl.t!=='…'?cl.t:'';$('#cvConf').hidden=!attesa;$('#cvAnte').innerHTML=attesa?anteHtml(attesa.ante):''}
-function apriConv(){if(!cap.sample){avviso('Serve la chiave API di Claude nelle Impostazioni.');return}if(!cap.dict){avviso('Il microfono qui non è disponibile: apri l\'app in Safari o Chrome.');return}
- close();document.body.insertAdjacentHTML('beforeend',`<div id="conv" data-stato=""><button class="btn sm cv-chiudi" type="button" id="cvStop">✕ Chiudi</button>
+function apriConv(){if(!cap.sample){avviso('Serve la chiave API di Claude nelle Impostazioni.');return} close();document.body.insertAdjacentHTML('beforeend',`<div id="conv" data-stato=""><button class="btn sm cv-chiudi" type="button" id="cvStop">✕ Chiudi</button>
  <div class="cv-nome">✦ Claude · Serate DJ</div><button type="button" class="orb" id="cvOrb" aria-label="Parla"><i></i><i></i><i></i></button><div class="cv-stato" id="cvStato"></div>
  <div class="cv-testi"><p id="cvIo" class="cv-io"></p><p id="cvCl" class="cv-cl"></p></div>
  <div id="cvAnte"></div><div class="riga" id="cvConf" hidden style="justify-content:center"><button class="btn verde" type="button" id="aiSi">✓ Sì, fai</button><button class="btn" type="button" id="aiNo">No</button></div>
+ <div class="cv-in" id="cvIn" hidden><textarea id="cvT" rows="2" placeholder="Tocca 🎤 sulla tastiera e parla"></textarea><button class="btn blu" type="button" id="cvInvia">Invia</button></div>
  <p class="cv-nota">Parla quando il cerchio è blu. Di' «basta» per chiudere.</p></div>`);
- CV.on=true;try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}ascoltaConv()}
+ CV.on=true;try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}ascoltaConv(true)}
 function chiudiConv(){CV.on=false;try{CV.rec&&CV.rec.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}$('#conv')?.remove()}
-function ascoltaConv(){if(!CV.on)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const rec=new SR();rec.lang='it-IT';rec.continuous=false;rec.interimResults=true;
- let fin='',inter='';CV.rec=rec;CV.stato='ascolto';aggiornaConv();
+function convTastiera(primaVolta){CV.stato='pausa';aggiornaConv();$('#cvStato').textContent='Usa il 🎤 della tastiera e poi Invia';const w=$('#cvIn');if(w){w.hidden=false;tastiera($('#cvT'),primaVolta)}}
+async function convInvia(t){t=String(t||'').trim();if(!t||!CV.on)return;
+ if(/^(basta|chiudi|fine|stop|ciao|grazie basta)\b/i.test(t)){await parla('Ciao!');chiudiConv();return}
+ if(attesa&&/^(s[iì]|ok|okay|va bene|confermo|conferma|vai|fai|procedi|no|annulla)\b/i.test(t)){chat.push({r:'io',t});conferma(/^(s[iì]|ok|okay|va bene|confermo|conferma|vai|fai|procedi)\b/i.test(t));CV.stato='parlo';aggiornaConv();await parlando;if(CV.on)ascoltaConv(false);return}
+ CV.stato='penso';aggiornaConv();const a=$('#cvIo');if(a)a.textContent=t;
+ await eseguiAI(t);if(!CV.on)return;CV.stato='parlo';aggiornaConv();await parlando;if(CV.on)ascoltaConv(false)}
+function ascoltaConv(gesto){if(!CV.on)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR||srKO){convTastiera(!srKO);return}
+ const rec=new SR();rec.lang='it-IT';rec.continuous=false;rec.interimResults=true;let fin='',inter='';CV.rec=rec;CV.stato='ascolto';aggiornaConv();
+ const ko=()=>{CV.rec=null;if(gesto)convTastiera(true);else{CV.stato='pausa';aggiornaConv()}};
+ const stop=sorveglia(rec,ko);
  rec.onresult=x=>{inter='';for(let i=x.resultIndex;i<x.results.length;i++){const r=x.results[i];if(r.isFinal)fin=joinT(fin,r[0].transcript);else inter=joinT(inter,r[0].transcript)}$('#cvIo')&&($('#cvIo').textContent=joinT(fin,inter))};
- rec.onerror=e=>{if(e.error==='not-allowed'){avviso('Microfono non autorizzato.');chiudiConv()}};
- rec.onend=async()=>{CV.rec=null;if(!CV.on)return;const t=joinT(fin,inter).trim();
-  if(!t){CV.stato='pausa';aggiornaConv();return}
-  if(/^(basta|chiudi|fine|stop|ciao|grazie basta)\b/i.test(t)){await parla('Ciao!');chiudiConv();return}
-  CV.stato='penso';aggiornaConv();const a=$('#cvIo');if(a)a.textContent=t;
-  await eseguiAI(t);if(!CV.on)return;CV.stato='parlo';aggiornaConv();await parlando;if(CV.on)ascoltaConv()};
- try{rec.start()}catch(e){CV.stato='pausa';aggiornaConv()}}
-function ascolta(b){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
+ rec.onerror=e=>{if(KO.includes(e.error)){stop();ko()}};
+ rec.onend=async()=>{stop();if(CV.rec!==rec)return;CV.rec=null;if(!CV.on||srKO)return;const t=joinT(fin,inter).trim();
+  if(!t){CV.stato='pausa';aggiornaConv();return}convInvia(t)};
+ try{rec.start()}catch(e){stop();ko()}}
+function ascolta(b){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,ta=$('#aiT');if(!SR||srKO){tastiera(ta,!srKO);return}
  if(MS.rec){try{MS.rec.stop()}catch(e){}return}
  try{speechSynthesis.cancel()}catch(e){}
- const ta=$('#aiT'),rec=new SR();rec.lang='it-IT';rec.continuous=false;rec.interimResults=true;let fin='';MS.rec=rec;MS.b=b;b.classList.add('on');ta.value='';ta.placeholder='Ti ascolto…';
+ const rec=new SR();rec.lang='it-IT';rec.continuous=false;rec.interimResults=true;let fin='';MS.rec=rec;MS.b=b;b.classList.add('on');ta.value='';ta.placeholder='Ti ascolto…';
+ const ko=()=>{b.classList.remove('on');MS.rec=null;tastiera(ta,true)};const stop=sorveglia(rec,ko);
  rec.onresult=x=>{let inter='';for(let i=x.resultIndex;i<x.results.length;i++){const r=x.results[i];if(r.isFinal)fin=joinT(fin,r[0].transcript);else inter=joinT(inter,r[0].transcript)}ta.value=joinT(fin,inter)};
- rec.onerror=e=>{if(e.error==='not-allowed')avviso('Microfono non autorizzato: puoi sempre scrivere.')};
- rec.onend=()=>{b.classList.remove('on');MS.rec=null;ta.placeholder='Tocca il microfono e parla, oppure scrivi';const t=ta.value.trim();if(t){ta.value='';eseguiAI(t)}};
- try{rec.start()}catch(e){b.classList.remove('on');MS.rec=null}}
+ rec.onerror=e=>{if(KO.includes(e.error)){stop();ko()}};
+ rec.onend=()=>{stop();b.classList.remove('on');if(MS.rec!==rec)return;MS.rec=null;if(srKO)return;ta.placeholder='Tocca il microfono e parla, oppure scrivi';const t=ta.value.trim();if(t){ta.value='';eseguiAI(t)}};
+ try{rec.start()}catch(e){stop();ko()}}
 
 /* ---------- dialoghi ---------- */
 function dlg(h){$('#box').innerHTML=h;$('#dlg').classList.add('on');const f=$('#box').querySelector('textarea,input,button');f&&f.focus()}
@@ -817,7 +846,7 @@ function dlgSet(){dlg(`<h3>Impostazioni</h3>
  <h3 style="margin-top:18px;font-size:16px">Copia di sicurezza</h3><p class="nota" style="margin:0 0 8px">I dati stanno solo in questo telefono: salvane una copia ogni tanto (iCloud Drive o Google Drive). Serve anche per passarli al PC.</p>
  <div class="riga" style="margin-top:0"><button class="btn sm" type="button" id="sExp">Salva copia</button><button class="btn sm" type="button" id="sImp">Ripristina copia</button><input id="sF" type="file" accept=".json,application/json" hidden></div>
  <div class="riga" style="margin-top:18px"><button class="btn blu" type="button" id="sOk">Salva</button><button class="btn" type="button" data-close>Chiudi</button></div><p class="nota" style="margin:12px 0 0">Serate DJ ${VERSIONE}</p>`)}
-function addSong(e,s){e.canzoni.push({titolo:s.titolo||'',artista:s.artista||'',momento:s.momento||'Ballo',link:s.link||''});save()}
+function addSong(e,s){e.canzoni.push({titolo:s.titolo||'',artista:s.artista||'',momento:s.momento||'Ballo',link:s.link||'',nota:s.nota||''});save()}
 function demo(){const n=blank();Object.assign(n,{titolo:'Matrimonio Francesco e Cecilia (esempio)',stato:'Preventivo',data:'2027-06-05',inizio:'18:00',fine:'03:00',
  cliente:{nome:'Francesco e Cecilia',tel:'',email:''},loc:{...n.loc,nome:'Rifugio dell\'Aquila, Ligonchio',referente:'Giovanni'},note:'Serata di esempio: eliminala quando vuoi.'});
  n.prev.partenza='Castelnovo ne\' Monti';startPrev(n,true);ev[n.id]=n;save();return n}
@@ -841,7 +870,7 @@ document.addEventListener('change',async x=>{const t=x.target;
  if(t.id==='sF'){const f=t.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o||typeof o.ev!=='object')throw 0;const n=Object.keys(o.ev).length;
   dlg(`<h3>Ripristinare la copia?</h3><p>Il file contiene ${n} serate. Quelle già presenti vengono aggiornate, le altre restano.</p><div class="riga"><button class="btn blu" type="button" id="sImpOk">Ripristina</button><button class="btn" type="button" data-close>Annulla</button></div>`);
   $('#sImpOk').onclick=()=>{Object.entries(o.ev).forEach(([k,v])=>{ev[k]=norm({...v,id:k})});if(Array.isArray(o.kit))kit=o.kit;persist();close();render();avviso(n+' serate ripristinate.')}}catch(err){avviso('Questo file non è una copia di Serate DJ.')}}});
-document.addEventListener('keydown',x=>{if(x.key==='Escape')close();if(x.key==='Enter'&&x.target.id==='sq'){x.preventDefault();$('#bSearch')?.click()}if(x.key==='Enter'&&!x.shiftKey&&x.target.id==='aiT'){x.preventDefault();$('#aiGo')?.click()}if(x.key==='Enter'&&x.target.id==='gQ'){x.preventDefault();$('#gGo')?.click()}
+document.addEventListener('keydown',x=>{if(x.key==='Escape')close();if(x.key==='Enter'&&x.target.id==='sq'){x.preventDefault();$('#bSearch')?.click()}if(x.key==='Enter'&&!x.shiftKey&&x.target.id==='cvT'){x.preventDefault();$('#cvInvia')?.click()}if(x.key==='Enter'&&!x.shiftKey&&x.target.id==='aiT'){x.preventDefault();$('#aiGo')?.click()}if(x.key==='Enter'&&x.target.id==='gQ'){x.preventDefault();$('#gGo')?.click()}
  if((x.key==='Enter'||x.key===' ')&&(x.target.dataset?.day||x.target.getAttribute?.('role')==='button')&&x.target.tagName!=='BUTTON'){x.preventDefault();x.target.click()}});
 $('#dlg').addEventListener('click',x=>{if(x.target.id==='dlg')close()});
 document.addEventListener('click',async x=>{const b=x.target.closest('button,[data-day],a,[role=button]');if(!b||b.tagName==='A')return;const D=b.dataset,e=ev[sel];
@@ -861,9 +890,10 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
  if(b.id==='aiMic'){ascolta(b);return}
  if(b.id==='cvApri'){apriConv();return}
  if(b.id==='cvStop'){chiudiConv();return}
- if(b.id==='cvOrb'){if(CV.rec){try{CV.rec.stop()}catch(e){}}else{try{speechSynthesis.cancel()}catch(e){}ascoltaConv()}return}
- if(b.id==='aiSi'){conferma(true);if(CV.on)parlando.then(()=>CV.on&&ascoltaConv());return}
- if(b.id==='aiNo'){conferma(false);if(CV.on)parlando.then(()=>CV.on&&ascoltaConv());return}
+ if(b.id==='cvOrb'){if(CV.rec){try{CV.rec.stop()}catch(e){}}else{try{speechSynthesis.cancel()}catch(e){}ascoltaConv(true)}return}
+ if(b.id==='cvInvia'){const t=$('#cvT');const v=t.value;t.value='';convInvia(v);return}
+ if(b.id==='aiSi'){conferma(true);if(CV.on)parlando.then(()=>CV.on&&ascoltaConv(false));return}
+ if(b.id==='aiNo'){conferma(false);if(CV.on)parlando.then(()=>CV.on&&ascoltaConv(false));return}
  if(b.id==='aiVoce'){voce=!voce;try{localStorage.setItem('djVoce',voce?'1':'0')}catch(e){}b.textContent=voce?'🔊 Voce sì':'🔇 Voce no';if(!voce)try{speechSynthesis.cancel()}catch(e){}return}
  if(b.id==='aiUndo'){if(undo){ev=undo.ev;kit=undo.kit;if(undo.cfg)cfg={...undo.cfg,apiKey:cfg.apiKey};if(undo.voce!=null)voce=undo.voce;undo=null;if(sel&&!ev[sel]){sel=null;view=lastView}persist();render();chat.push({r:'cl',t:'Ho annullato l\'ultima modifica.'});aggiornaChat();b.remove()}return}
  if(b.id==='bDemo'){const n=demo();open(n.id,'prev');return}
@@ -914,8 +944,16 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
  if(b.id==='bRias'){if(!cap.sample){dlgSet();return}if(!e.riassunto.trim()){avviso('Scrivi o detta prima il riassunto.');return}busy='r';panelOnly();
   try{e.riassuntoAI=await ask(`${PROFILO}\nSistema questi appunti sulla serata "${nome(e)}" (${e.tipo}, ${e.data}) in un riassunto ordinato in italiano, con punti '• ' sotto i titoli: Com'è andata, Brani che hanno funzionato, Problemi e soluzioni, Da ricordare per la prossima volta. Niente introduzioni.\n"""${e.riassunto}"""`);save()}
   catch(err){avviso('Claude non ha risposto: '+(err&&err.message||err),5000)}busy='';render();return}
+ if(D.sm){songMode=D.sm;res=null;panelOnly();setTimeout(()=>($('#sq')||$('#yU')||$('#mT')||$('#aiS'))?.focus(),0);return}
+ if(b.id==='mOk'){const t=$('#mT').value.trim(),a=$('#mA').value.trim();if(!t&&!a){$('#mT').focus();return}addSong(e,{titolo:t,artista:a,momento:$('#mM').value,nota:$('#mN').value.trim()});avviso('Aggiunta: '+[a,t].filter(Boolean).join(' – '));panelOnly();setTimeout(()=>$('#mT')?.focus(),0);return}
+ if(b.id==='bAiS'){const q=$('#aiS').value.trim();if(!q){$('#aiS').focus();return}busy='ais';panelOnly();
+  try{const o=await ask(`Sono un DJ. Riconosci le canzoni reali descritte o elencate in questo testo (anche descrizioni vaghe, pezzi di ritornello, errori di battitura). Per ognuna indica titolo e artista esatti e il momento della serata tra: ${MOMENTI.join(', ')} (se non detto: Ballo; se dicono di non metterla: Da NON suonare).\nTesto: """${q}"""\nRispondi SOLO con JSON: [{"titolo":"","artista":"","momento":""}]`,true,2000);
+   const L=(Array.isArray(o)?o:o?.canzoni||[]).filter(x=>x&&x.titolo).map(x=>({titolo:String(x.titolo),artista:String(x.artista||''),momento:MOMENTI.includes(x.momento)?x.momento:'Ballo',daCercare:true}));res={q,l:L,ai:true}}
+  catch(err){res={q,l:[],err:'Claude non ha risposto: '+(err&&err.message||err)}}busy='';panelOnly();return}
+ if(D.cq){const t=res.l[+D.cq];b.disabled=true;b.textContent='Cerco…';try{const L=await deezer(t.artista+' '+t.titolo);const m=L[0];if(m){Object.assign(t,{preview:m.preview,cover:m.cover,link:m.link,durata:m.durata,daCercare:false});panelOnly();const pb=document.querySelector(`[data-play="${D.cq}"]`);if(pb&&t.preview)play(pb,t.preview)}else{b.textContent='Non trovata'}}catch(err){b.textContent='Non trovata'}return}
+ if(b.id==='bAddAll'){res.l.forEach(t=>addSong(e,t));avviso(res.l.length+' canzoni aggiunte.');res=null;panelOnly();return}
  if(b.id==='bSearch'){const q=$('#sq').value.trim();if(!q)return;busy='s';res={q,l:[]};panelOnly();try{res={q,l:await deezer(q)}}catch(err){res={q,l:[],err:'Ricerca non riuscita: '+(err&&err.message||err)}}busy='';panelOnly();return}
- if(D.addres){addSong(e,{...res.l[+D.addres],momento:'Ballo'});b.textContent='Aggiunta ✓';b.disabled=true;setTimeout(()=>{if(tab==='song')panelOnly()},700);return}
+ if(D.addres){const t=res.l[+D.addres];addSong(e,{...t,momento:t.momento||'Ballo'});b.textContent='Aggiunta ✓';b.disabled=true;setTimeout(()=>{if(tab==='song')panelOnly()},700);return}
  if(b.id==='bIdeas'){const mo=$('#im').value;busy='i';ideas={mo,l:[]};panelOnly();
   try{const o=await ask(`${PROFILO}\nSerata: ${e.tipo}, ${e.ospiti||'?'} ospiti. Già in scaletta: ${e.canzoni.map(c=>c.artista+' - '+c.titolo).join('; ')||'niente'}.\nProponi 8 brani reali e famosi adatti al momento "${mo}", nel mio stile ma adatti al pubblico. Rispondi SOLO con JSON: [{"titolo":"","artista":"","perche":"max 6 parole"}]`,true);
    ideas={mo,l:(Array.isArray(o)?o:o?.brani||[]).filter(t=>t&&t.titolo).map(t=>({titolo:String(t.titolo),artista:String(t.artista||''),perche:String(t.perche||'')}))}}
@@ -925,10 +963,11 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
  if(b.id==='bYt'){dlg(`<h3>Aggiungi da YouTube</h3><p class="nota" style="margin:0 0 10px">Incolla il link del video: titolo e artista li prendo da YouTube.</p><input id="yU" type="url" placeholder="https://www.youtube.com/watch?v=…">
   <label class="f" style="margin-top:10px">Momento<select id="yM">${MOMENTI.map(m=>`<option${m==='Ballo'?' selected':''}>${m}</option>`).join('')}</select></label>
   <div class="riga"><button class="btn blu" type="button" id="yOk">Aggiungi</button><button class="btn" type="button" data-close>Annulla</button></div>`);return}
- if(b.id==='yOk'){const u=$('#yU').value.trim(),mo=$('#yM').value;if(!/^https:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//.test(u)){$('#yU').focus();return}
-  b.disabled=true;b.textContent='Leggo il video…';let t=u,a='';
-  try{const o=await ytInfo(u);t=String(o.title||u);a=String(o.author_name||'').replace(/ - Topic$|VEVO$/,'');const p=t.split(/\s+[-–]\s+/);if(p.length>1){a=p[0];t=p.slice(1).join(' - ')}t=t.replace(/\s*[\(\[](official|video|audio|lyric)[^\)\]]*[\)\]]/ig,'')}catch(err){}
-  addSong(e,{titolo:t===u?'Brano da YouTube':t,artista:a,momento:mo,link:u});close();panelOnly();return}
+ if(b.id==='yOk'){const u=$('#yU').value.trim(),mo=$('#yM').value;if(!/^https:\/\//.test(u)){$('#yU').focus();avviso('Incolla un link che inizia con https://');return}
+  b.disabled=true;b.textContent='Leggo il link…';let t=u,a='';
+  try{const dz=u.match(/deezer\.com\/(?:[a-z]{2}\/)?track\/(\d+)/);if(dz){const o=await jsonp('https://api.deezer.com/track/'+dz[1]+'?output=jsonp');t=String(o.title||u);a=String(o.artist?.name||'');throw 'ok'}
+   const o=await ytInfo(u);t=String(o.title||u);a=String(o.author_name||'').replace(/ - Topic$|VEVO$/,'');const p=t.split(/\s+[-–]\s+/);if(p.length>1){a=p[0];t=p.slice(1).join(' - ')}t=t.replace(/\s*[\(\[](official|video|audio|lyric)[^\)\]]*[\)\]]/ig,'')}catch(err){}
+  addSong(e,{titolo:t===u?'Brano dal link':t,artista:a,momento:mo,link:u});avviso('Aggiunta: '+[a,t===u?'':t].filter(Boolean).join(' – '));close();panelOnly();return}
  if(b.id==='bPaste'){dlg(`<h3>Incolla un elenco</h3><p class="nota" style="margin:0 0 10px">Una canzone per riga: <b>Artista - Titolo</b>.</p><textarea id="pT"></textarea>
   <label class="f" style="margin-top:10px">Momento<select id="pM">${MOMENTI.map(m=>`<option${m==='Ballo'?' selected':''}>${m}</option>`).join('')}</select></label>
   <div class="riga"><button class="btn blu" type="button" id="pOk">Aggiungi</button><button class="btn" type="button" data-close>Annulla</button></div>`);return}
