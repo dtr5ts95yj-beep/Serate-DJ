@@ -531,6 +531,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--blu);box-shadow:0 0 0
 .cv-cl{color:var(--testo)}
 .ring{background:conic-gradient(var(--verde) calc(var(--p)*1%),var(--pannello-2) 0)}
 #rec{background:var(--sfondo)}#rec small{color:var(--testo-3)}
+
+.post{background:var(--pannello-2);border-radius:14px;padding:12px;margin:0 0 12px}.post-t{display:flex;gap:8px;align-items:center;margin-bottom:8px}.post-t input{font-weight:700;font-size:16px}
+.post textarea{min-height:64px}.post .f{margin-top:8px}
 </style>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
 <div id="stampa"></div>
@@ -538,7 +541,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blu);box-shadow:0 0 0
 
 <script>
 {
-const VERSIONE='4.1';
+const VERSIONE='4.3';
 const STATI=['Richiesta','Preventivo','Confermato','Fatto','Annullato'];
 const TIPI=['Matrimonio','Festa privata','Compleanno','Bar / locale','Aziendale','Altro'];
 const MOMENTI=['Aperitivo','Ingresso sposi','Cena','Taglio torta','Primo ballo','Ballo','Chiusura','Richiesta ospiti','Da NON suonare'];
@@ -547,8 +550,8 @@ const INCLUSI0=['Gli incontri con gli sposi','L\'incontro con {ref} per sceglier
 const OPZ0=()=>[{nome:'Una postazione',prezzo:800,pista:'2 casse, console, 2 luci per effetti',cena:'1 cassa per il sottofondo in sala centrale',dj:1,logistica:'Basta un\'auto'},
  {nome:'Doppia postazione',prezzo:1000,pista:'Postazione completa: 2 casse, console, 2 luci per effetti',cena:'Postazione completa per la cena animata in sala da pranzo, per tutta la cena',dj:2,logistica:'Due auto, oppure un furgoncino a noleggio'}];
 const TABS=[['ser','Serata'],['prev','Preventivo'],['sposi','Sposi e canzoni'],['org','Organizzazione']];
-const SUB={ser:['ser'],prev:['prev'],sposi:['inc','song'],org:['rem','kit','sol','note']};
-const T4=k=>({ser:'ser',loc:'ser',prev:'prev',inc:'sposi',song:'sposi',sposi:'sposi',kit:'org',sol:'org',rem:'org',note:'org',org:'org'})[k]||'ser';
+const SUB={ser:['ser','post'],prev:['prev'],sposi:['inc','song'],org:['rem','kit','sol','note']};
+const T4=k=>({post:'ser',ser:'ser',loc:'ser',prev:'prev',inc:'sposi',song:'sposi',sposi:'sposi',kit:'org',sol:'org',rem:'org',note:'org',org:'org'})[k]||'ser';
 const ICO={home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',mese:'<path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v5M15 3v5"/><circle cx="12" cy="15" r="1.2"/>',ag:'<path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v5M15 3v5M8 14h3M8 17h6"/>',cal:'<path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v5M15 3v5"/>',ser:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>',prev:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
 const MIC='<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z"/></svg>';
 let songMode='cerca',ev={},view='cal',lastView='cal',sel=null,tab='ser',filt='Prossime',pfilt='Aperti',kit=KIT0.slice(),selDay=null,res=null,ideas=null,busy='',timers={};
@@ -575,7 +578,7 @@ function blank(){return{id:uid(),titolo:'',tipo:'Matrimonio',stato:'Richiesta',d
  cliente:{nome:'',tel:'',email:''},ing:{con:'',cachet:'',quote:2,spese:'',pagato:false},
  loc:{nome:'',indirizzo:'',maps:'',referente:'',tel:'',ambiente:'Interno',corrente:'',accesso:'',note:''},
  prev:{attivo:false,partenza:'',opzioni:[],perche:'',oraExtra:100,oreExtra:0,inclusi:[],scelta:-1,acconto:0,inviato:''},
- canzoni:[],strum:kit.map(n=>({nome:n,ok:false,nota:''})),soluzioni:[],incontri:[],promemoria:[],riassunto:'',riassuntoAI:'',note:'',cal:null,creato:today()}}
+ postazioni:[],canzoni:[],strum:kit.map(n=>({nome:n,ok:false,nota:''})),soluzioni:[],incontri:[],promemoria:[],riassunto:'',riassuntoAI:'',note:'',cal:null,creato:today()}}
 function norm(e){const b=blank();for(const k in b)if(e[k]==null)e[k]=b[k];
  e.cliente={...b.cliente,...e.cliente};e.loc={...b.loc,...e.loc};e.ing={...b.ing,...e.ing};e.prev={...b.prev,...e.prev};
  ['canzoni','strum','soluzioni','incontri','promemoria'].forEach(k=>{if(!Array.isArray(e[k]))e[k]=[]});
@@ -609,7 +612,7 @@ function tastiera(ta,primaVolta){srKO=true;try{sessionStorage.setItem('djSrKO','
  if(primaVolta)avviso('Il microfono dell\'app qui non parte: usa il tasto 🎤 della tastiera dell\'iPhone, in basso a destra, poi tocca Invia.',7000)}
 function sorveglia(rec,quandoKO){let partito=false;rec.onstart=()=>{partito=true};rec.onaudiostart=()=>{partito=true};
  const t=setTimeout(()=>{if(!partito){try{rec.abort()}catch(e){}quandoKO()}},3500);return()=>clearTimeout(t)}
-function micToggle(b,ta){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR||srKO){tastiera(ta,!srKO);return}
+function micToggle(b,ta){if(voceReg()){micRegistra(b,ta);return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR||srKO){tastiera(ta,!srKO);return}
  if(MS.rec){const same=MS.b===b;try{MS.rec.stop()}catch(e){}if(same)return}
  const rec=new SR();rec.lang='it-IT';rec.continuous=true;rec.interimResults=true;const base=ta.value;let fin='';
  Object.assign(MS,{rec,b});b.classList.add('on');
@@ -649,7 +652,7 @@ async function cercaLuogo(q){const[a,b]=await Promise.allSettled([cercaNominatim
 async function percorso(a,b){const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false`);const o=await r.json();if(!o.routes||!o.routes[0])throw new Error('percorso non trovato');return{km:Math.round(o.routes[0].distance/100)/10,min:Math.round(o.routes[0].duration/60)}}
 async function aggiornaDistanza(e){const L=e.loc,P=e.prev;if(!(L.lat&&L.lon)||!P.partenza)return;
  try{if(!(P.pLat&&P.pLon&&P.pNome===P.partenza)){const R=await cercaLuogo(P.partenza);if(!R[0])return;P.pLat=R[0].lat;P.pLon=R[0].lon;P.pNome=P.partenza}
-  const d=await percorso({lat:P.pLat,lon:P.pLon},L);L.km=d.km;L.min=d.min;save();if(view==='ev'&&ev[sel]===e)panelOnly()}catch(err){}}
+  const d=await percorso({lat:P.pLat,lon:P.pLon},L);L.km=d.km;L.min=d.min;save();if(view==='ev'&&ev[sel]===e)renderQuandoPuoi(panelOnly)}catch(err){}}
 const durata=m=>m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min':m+' min';
 const mappe=L=>L.lat&&L.lon?`<a class="btn sm" href="https://maps.apple.com/?ll=${L.lat},${L.lon}&q=${encodeURIComponent(L.nome||'Serata')}" target="_blank" rel="noopener">Apri in Mappe</a><a class="btn sm vuoto" href="https://www.google.com/maps/search/?api=1&query=${L.lat},${L.lon}" target="_blank" rel="noopener">Google Maps</a>`:'';
 function geoInfo(e){const L=e.loc;if(!(L.lat&&L.lon))return`<p class="nota" style="margin:8px 0 0">📍 Tocca «Cerca il posto» per trovare il luogo sulla mappa: poi il calendario dell'iPhone ti dà la mappa e il tempo di viaggio.</p>`;
@@ -665,7 +668,7 @@ const g=(o,k)=>k.split('.').reduce((a,p)=>a?.[p],o)??'';
 const sv=(o,k,v)=>{const p=k.split('.');let t=o;p.slice(0,-1).forEach(x=>{t[x]=t[x]||{};t=t[x]});t[p.at(-1)]=v};
 const inp=(e,k,lab,type='text',l,ph='')=>`<label class="f${l?' l':''}">${lab}<input type="${type}" data-k="${k}" value="${esc(g(e,k))}" placeholder="${esc(ph)}"${type==='number'?' inputmode="decimal" step="any"':''}></label>`;
 const sl=(e,k,lab,o)=>`<label class="f">${lab}<select data-k="${k}">${o.map(x=>`<option${g(e,k)===x?' selected':''}>${x}</option>`).join('')}</select></label>`;
-const micB=id=>cap.dict?`<button type="button" class="mic" data-mic="${id}" aria-label="Detta a voce">${MIC}</button>`:'';
+const micB=id=>cap.dict||voceReg()?`<button type="button" class="mic" data-mic="${id}" aria-label="Detta a voce">${MIC}</button>`:'';
 const ta=(e,k,lab,ph='',mic)=>{const id='t-'+k.replace(/\./g,'-');return`<label class="f l">${lab}<div class="tw"><textarea id="${id}" data-k="${k}" placeholder="${esc(ph)}">${esc(g(e,k))}</textarea>${mic?micB(id):''}</div></label>`};
 const del=(r,i)=>`<button class="x" type="button" data-del="${r}" data-i="${i}" aria-label="Elimina">×</button>`;
 const rin=(r,i,f,v,ph,type='text')=>`<input type="${type}" data-r="${r}" data-i="${i}" data-f="${f}" value="${esc(v)}" placeholder="${esc(ph||'')}" aria-label="${esc(ph||f)}"${type==='number'?' inputmode="decimal" step="any"':''}>`;
@@ -832,8 +835,8 @@ async function luogoIntelligente(e){const n=(e.loc.nome||'').trim().toLowerCase(
  const prima=Object.values(ev).filter(x=>x.id!==e.id&&(x.loc.nome||'').trim().toLowerCase()===n).sort((a,b)=>(b.data||'').localeCompare(a.data||''))[0];
  if(prima){const L=prima.loc;let preso=[];['indirizzo','referente','tel','ambiente','corrente','accesso','note','maps'].forEach(k=>{if(!e.loc[k]&&L[k]){e.loc[k]=L[k];preso.push(k)}});
   if(L.lat&&L.lon&&!e.loc.lat){Object.assign(e.loc,{lat:L.lat,lon:L.lon,km:L.km||0,min:L.min||0});preso.push('mappa')}
-  if(preso.length){save();render();avviso('Ci hai già suonato: ho ripreso indirizzo, mappa e note da «'+nome(prima)+'».',5000)}if(!e.loc.km)aggiornaDistanza(e);return}
- if(e.loc.lat)return;try{const R=await cercaLuogo(e.loc.nome);const x=R&&R[0];if(x&&!e.loc.lat){Object.assign(e.loc,{indirizzo:e.loc.indirizzo||x.indirizzo,lat:Math.round(x.lat*1e6)/1e6,lon:Math.round(x.lon*1e6)/1e6});save();render();avviso('Trovato sulla mappa: '+x.nome+(x.indirizzo?', '+x.indirizzo:'')+'. Se non è giusto tocca «Cambia posto».',5000);aggiornaDistanza(e)}}catch(err){}}
+  if(preso.length){save();renderQuandoPuoi();avviso('Ci hai già suonato: ho ripreso indirizzo, mappa e note da «'+nome(prima)+'».',5000)}if(!e.loc.km)aggiornaDistanza(e);return}
+ if(e.loc.lat)return;try{const R=await cercaLuogo(e.loc.nome);const x=R&&R[0];if(x&&!e.loc.lat){Object.assign(e.loc,{indirizzo:e.loc.indirizzo||x.indirizzo,lat:Math.round(x.lat*1e6)/1e6,lon:Math.round(x.lon*1e6)/1e6});save();renderQuandoPuoi();avviso('Trovato sulla mappa: '+x.nome+(x.indirizzo?', '+x.indirizzo:'')+'. Se non è giusto tocca «Cambia posto».',5000);aggiornaDistanza(e)}}catch(err){}}
 function compilaIntelligente(e,k){
  if(k==='tipo'||k==='cliente.nome'||k==='loc.nome'){const a=titoloAuto(e);if(a&&(!e.titolo||e.titolo===e._titAuto)){e.titolo=a;e._titAuto=a}}
  if(k==='inizio'&&e.inizio&&!e.fine){const[h,m]=e.inizio.split(':').map(Number),f=(h+(DURATA[e.tipo]||5))%24;e.fine=String(f).padStart(2,'0')+':'+String(m).padStart(2,'0')}
@@ -924,6 +927,13 @@ function panelSub(e){const P=e.prev;
   ${!(e.loc.lat&&e.loc.lon)&&(/^https:\/\//.test(m)||ad)?`<div class="riga"><a class="btn sm" href="${esc(/^https:\/\//.test(m)?m:'https://maps.apple.com/?q='+encodeURIComponent(ad))}" target="_blank" rel="noopener">Apri in Mappe</a></div>`:''}`)}
  if(tab==='kit'){const ok=e.strum.filter(x=>x.ok).length;return pan(0,`Attrezzatura · <span id="kc">${ok} di ${e.strum.length}</span> caricati`,`<div class="righe">${e.strum.map((v,i)=>`<div class="r r-k${v.ok?' fatto':''}"><input type="checkbox" data-r="strum" data-i="${i}" data-f="ok"${v.ok?' checked':''} aria-label="Caricato">${rin('strum',i,'nome',v.nome,'Attrezzatura')}${rin('strum',i,'nota',v.nota,'Nota (modello, quantità…)')}${del('strum',i)}</div>`).join('')}</div>
   <div class="riga"><button class="btn sm" type="button" data-add="strum">+ Aggiungi</button><button class="btn sm vuoto" type="button" id="bLoadKit">Aggiungi dotazione standard</button><button class="btn sm vuoto" type="button" id="bUncheck">Togli le spunte</button></div>`)}
+ if(tab==='post')return pan(0,'Postazioni audio',`<p class="nota">Una scheda per ogni punto audio: pista, cerimonia, aperitivo, cena… Dove va la console, cosa serve e come montarla.</p>
+  ${e.postazioni.map((p,i)=>`<div class="post"><div class="post-t"><input type="text" data-r="postazioni" data-i="${i}" data-f="nome" value="${esc(p.nome)}" placeholder="Nome (es. Cerimonia in giardino)">${del('postazioni',i)}</div>
+   <div class="griglia"><label class="f">Orario<input type="text" data-r="postazioni" data-i="${i}" data-f="orario" value="${esc(p.orario||'')}" placeholder="Es. 16:30–17:30"></label><label class="f">Corrente<input type="text" data-r="postazioni" data-i="${i}" data-f="corrente" value="${esc(p.corrente||'')}" placeholder="Es. presa a 20 m, serve prolunga"></label></div>
+   <label class="f">Dove va la console<textarea data-r="postazioni" data-i="${i}" data-f="dove" placeholder="Es. sotto il portico a sinistra dell'altare, casse ai lati">${esc(p.dove||'')}</textarea></label>
+   <label class="f">Cosa serve<textarea data-r="postazioni" data-i="${i}" data-f="serve" placeholder="Es. 2 casse piccole, mixer, 2 radiomicrofoni, 1 asta">${esc(p.serve||'')}</textarea></label>
+   <label class="f">Come fare<textarea data-r="postazioni" data-i="${i}" data-f="come" placeholder="Es. monto alle 15, poi sposto le casse in sala per la cena">${esc(p.come||'')}</textarea></label></div>`).join('')}
+  <div class="riga"><button class="btn sm" type="button" data-add="postazioni">+ Aggiungi postazione audio</button></div>`);
  if(tab==='sol')return pan(0,'Problemi e soluzioni',`<p class="nota">Corrente lontana, pioggia, spazio stretto, orari: come li hai risolti.</p><div class="righe">${e.soluzioni.map((v,i)=>`<div class="r r-x"><textarea style="min-height:70px" data-r="soluzioni" data-i="${i}" data-f="problema" placeholder="Problema">${esc(v.problema)}</textarea><textarea style="min-height:70px" data-r="soluzioni" data-i="${i}" data-f="soluzione" placeholder="Soluzione">${esc(v.soluzione)}</textarea>${del('soluzioni',i)}</div>`).join('')}</div>
   <div class="riga"><button class="btn sm" type="button" data-add="soluzioni">+ Problema e soluzione</button></div>`);
  if(tab==='rem')return pan(0,'Cose da fare e promemoria',`<div class="righe">${e.promemoria.map((p,i)=>`<div class="cosa r${p.fatto?' fatto':''}"><input type="checkbox" data-r="promemoria" data-i="${i}" data-f="fatto"${p.fatto?' checked':''} aria-label="Fatto">${rin('promemoria',i,'testo',p.testo,'Cosa fare')}${rin('promemoria',i,'data',p.data,'Data','date')}${del('promemoria',i)}</div>`).join('')}</div>
@@ -958,6 +968,10 @@ function render(){const v=view==='ev'?lastView:view;
  $('#view').innerHTML=view==='ag'?vAg():view==='cal'?vCal():view==='mese'?vMese():view==='qp'?vQp():view==='list'?vList():view==='prev'?vPrev():vEv();aggiornaSuggerimenti();precaricaPdf()}
 function precaricaPdf(){if((view==='ev'&&T4(tab)==='prev')||view==='qp'||view==='prev')caricaPdf().catch(()=>{})}
 function panelOnly(){const p=$('#panel');if(p)p.innerHTML=panel(ev[sel]);aggiornaSuggerimenti()}
+const scrivendo=()=>{const a=document.activeElement;return!!(a&&a.matches&&a.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea,select')&&!a.closest('.dlg'))};
+let rDopo=null;function renderQuandoPuoi(f){rDopo=f||rDopo||render;if(scrivendo())return;const g=rDopo;rDopo=null;g()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(rDopo&&!scrivendo()){const g=rDopo;rDopo=null;g()}},400));
+function syncCampi(e){document.querySelectorAll('#view [data-k]').forEach(n=>{if(n===document.activeElement)return;const v=g(e,n.dataset.k);if(n.type==='checkbox')n.checked=!!v;else if(n.value!==String(v??''))n.value=v??''})}
 function refresh(){const e=ev[sel];if(!e)return;if(view==='ag'){const h=document.querySelector('.ap.aperto .apt b');if(h&&agOpen&&agOpen.startsWith('s|'))h.textContent=nome(e);return}$('#testata').innerHTML=testata(e);$('#sotto').textContent=nome(e);
  const s=$('#split');if(s)s.innerHTML=splitHtml(e);const t=$('#tot');if(t)t.innerHTML=totHtml(e)}
 function open(id,t){sel=id;if(view!=='ev')lastView=view;view='ev';tab=T4(t||(lastView==='prev'?'prev':'ser'));res=null;ideas=null;render();window.scrollTo(0,0)}
@@ -1254,7 +1268,52 @@ async function convInvia(t){t=String(t||'').trim();if(!t||!CV.on)return;
  await eseguiAI(t);if(!CV.on||CV.modo!=='voce')return;
  if(srKO){CV.stato='pausa';aggiornaAss();convTastiera(false);return}
  CV.stato='parlo';aggiornaAss();await parlando;if(CV.on&&CV.modo==='voce')ascoltaConv(false)}
-function ascoltaConv(gesto){if(!CV.on||CV.modo!=='voce')return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+/* ---------- VOCE REGISTRATA: sull'iPhone il riconoscimento del browser nell'app spesso non sente.
+   Se c'è la chiave AssemblyAI registro l'audio (si ferma da solo quando smetti di parlare) e lo trascrivo. ---------- */
+const voceReg=()=>!!(cfg.aaiKey&&navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
+function registraVoce({onLivello,maxMs=60000}={}){let fermato=false,annullato=false,stopFn=null;
+ const p=(async()=>{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const tipi=['audio/mp4','audio/webm;codecs=opus','audio/webm'],tipo=tipi.find(t=>MediaRecorder.isTypeSupported?.(t));
+  const mr=new MediaRecorder(st,tipo?{mimeType:tipo}:undefined),ch=[];mr.ondataavailable=x=>{if(x.data&&x.data.size)ch.push(x.data)};
+  let ac=null,an=null,buf=null,parlato=false,ultimaVoce=Date.now(),t0=Date.now(),iv=null;
+  try{ac=new (window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(st).connect(an);buf=new Uint8Array(an.fftSize);await ac.resume?.()}catch(e){an=null}
+  return await new Promise((ok,ko)=>{
+   const chiudi=()=>{clearInterval(iv);try{ac&&ac.close()}catch(e){}st.getTracks().forEach(t=>t.stop())};
+   mr.onstop=()=>{chiudi();if(annullato)return ok(null);ok(parlato||!an?new Blob(ch,{type:mr.mimeType||'audio/mp4'}):null)};
+   mr.onerror=e=>{chiudi();ko(e.error||new Error('registrazione non riuscita'))};
+   stopFn=()=>{if(mr.state!=='inactive')try{mr.stop()}catch(e){}};if(fermato)return stopFn();
+   mr.start(250);
+   iv=setInterval(()=>{const ora=Date.now();let liv=0;
+    if(an){an.getByteTimeDomainData(buf);let q=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;q+=v*v}liv=Math.sqrt(q/buf.length);onLivello&&onLivello(liv)}
+    if(liv>0.035){parlato=true;ultimaVoce=ora}
+    if((parlato&&ora-ultimaVoce>1400)||(!parlato&&an&&ora-t0>8000)||ora-t0>maxMs)stopFn()},100)})})();
+ return{fine:p,stop(){fermato=true;stopFn&&stopFn()},annulla(){annullato=true;fermato=true;stopFn&&stopFn()}}}
+async function trascriviVoce(blob){const base=await aaiBase(cfg.aaiKey),H={authorization:cfg.aaiKey};
+ const up=await fetch(base+'/v2/upload',{method:'POST',headers:H,body:blob});const uj=await up.json();if(!up.ok||!uj.upload_url)throw new Error(uj.error||'caricamento audio non riuscito');
+ const cr=await fetch(base+'/v2/transcript',{method:'POST',headers:{...H,'content-type':'application/json'},body:JSON.stringify({audio_url:uj.upload_url,language_code:'it',punctuate:true,format_text:true})});const cj=await cr.json();if(!cr.ok||!cj.id)throw new Error(cj.error||'trascrizione rifiutata');
+ for(let k=0;k<120;k++){await new Promise(x=>setTimeout(x,k<10?500:1000));const g=await fetch(base+'/v2/transcript/'+cj.id,{headers:H});const gj=await g.json();
+  if(gj.status==='completed')return String(gj.text||'').trim();if(gj.status==='error')throw new Error(gj.error||'errore di trascrizione')}
+ throw new Error('la trascrizione ci mette troppo')}
+/* microfono nelle caselle di testo */
+async function micRegistra(b,ta){if(MS.rec){const same=MS.b===b;try{MS.rec.stop()}catch(e){}if(same)return}
+ const r=registraVoce({onLivello:l=>b.style.boxShadow=`0 0 0 ${Math.min(10,Math.round(l*90))}px rgba(255,59,48,.25)`});MS.rec=r;MS.b=b;b.classList.add('on');
+ let blob=null;try{blob=await r.fine}catch(err){avviso('Il microfono non parte: in Impostazioni › Safari › Microfono metti «Consenti».',7000)}
+ b.classList.remove('on');b.style.boxShadow='';if(MS.rec===r)MS.rec=null;if(!blob)return;
+ const vecchio=ta.placeholder;ta.placeholder='Trascrivo…';b.disabled=true;
+ try{const t=await trascriviVoce(blob);if(t){ta.value=joinT(ta.value,t);ta.dispatchEvent(new Event('input',{bubbles:true}))}else avviso('Non ho sentito niente: riprova più vicino al telefono.')}
+ catch(err){avviso('Trascrizione non riuscita: '+(err&&err.message||err),6000)}
+ ta.placeholder=vecchio;b.disabled=false}
+/* conversazione a voce con Claude */
+async function ascoltaRegistrato(){const r=registraVoce({onLivello:l=>{const o=$('#conv .orb');if(o)o.style.transform=`scale(${1+Math.min(.25,l*2.5)})`}});
+ CV.rec={stop:()=>r.stop(),abort:()=>r.annulla()};CV.invia=()=>r.stop();CV.stato='ascolto';aggiornaAss();$('#cvStato')&&($('#cvStato').textContent='Ti ascolto… parla pure');
+ let blob=null;try{blob=await r.fine}catch(err){CV.rec=null;CV.invia=null;CV.stato='pausa';aggiornaAss();$('#cvStato')&&($('#cvStato').textContent='Il microfono non parte: in Impostazioni › Safari › Microfono metti «Consenti»');return}
+ CV.rec=null;CV.invia=null;const o=$('#conv .orb');if(o)o.style.transform='';if(!CV.on)return;
+ if(!blob){CV.stato='pausa';aggiornaAss();$('#cvStato')&&($('#cvStato').textContent='Non ti ho sentito: tocca il pallino e riprova');return}
+ CV.stato='penso';aggiornaAss();$('#cvStato')&&($('#cvStato').textContent='Ho capito, trascrivo…');
+ try{const t=await trascriviVoce(blob);if(!CV.on)return;if(!t){CV.stato='pausa';aggiornaAss();$('#cvStato').textContent='Non ti ho sentito: tocca il pallino e riprova';return}
+  $('#cvIo')&&($('#cvIo').textContent=t);convInvia(t)}
+ catch(err){CV.stato='pausa';aggiornaAss();$('#cvStato')&&($('#cvStato').textContent='Trascrizione non riuscita: '+(err&&err.message||err))}}
+function ascoltaConv(gesto){if(!CV.on||CV.modo!=='voce')return;if(voceReg()){ascoltaRegistrato();return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR||srKO){convTastiera(!srKO);return}
  const rec=new SR();rec.lang='it-IT';rec.continuous=true;rec.interimResults=true;let fin='',inter='',inviato=false,sil=null,muto=null;CV.rec=rec;CV.stato='ascolto';aggiornaAss();
  const ko=()=>{if(inviato)return;inviato=true;clearTimeout(sil);clearTimeout(muto);CV.rec=null;CV.invia=null;if(gesto)convTastiera(true);else{CV.stato='pausa';aggiornaAss()}};
@@ -1310,11 +1369,11 @@ document.addEventListener('input',x=>{const t=x.target,e=ev[sel];
   if(t.type==='checkbox'){t.closest('.r')?.classList.toggle('fatto',t.checked);const k=$('#kc');if(k)k.textContent=e.strum.filter(s=>s.ok).length+' di '+e.strum.length}}});
 function syncCachet(e){const T=pTot(e);if(!T.o)return;e.ing.cachet=Math.round(T.t*100)/100;const dj=Math.round(num(T.o.dj));if(dj>0)e.ing.quote=dj}
 document.addEventListener('change',async x=>{const t=x.target;
- if(t.dataset&&['tipo','cliente.nome','inizio','loc.nome'].includes(t.dataset.k)&&ev[sel]){compilaIntelligente(ev[sel],t.dataset.k);const a=document.activeElement;if(t.dataset.k!=='loc.nome'){const id=a&&a.dataset?a.dataset.k:null;render();if(id){const n=document.querySelector(`[data-k="${id}"]`);n&&n.focus()}}}
+ if(t.dataset&&['tipo','cliente.nome','inizio','loc.nome'].includes(t.dataset.k)&&ev[sel]){compilaIntelligente(ev[sel],t.dataset.k);syncCampi(ev[sel]);refresh()}
  if(t.dataset&&t.dataset.k==='data'&&ev[sel]){const c=$('#confl');if(c)c.innerHTML=avvisoData(ev[sel])}
  if(t.dataset.remck){const e=ev[t.dataset.remck];e.promemoria[+t.dataset.i].fatto=true;save();setTimeout(render,250);return}
  if(t.dataset.k&&/^(prev\.oreExtra|prev\.oraExtra)$/.test(t.dataset.k)){const e=ev[sel];syncCachet(e);save();refresh()}
- if(t.dataset.k==='stato'||t.dataset.k==='data')render();
+ if(t.dataset.k==='stato'||t.dataset.k==='data'){syncCampi(ev[sel]);refresh();renderQuandoPuoi()}
  if(t.dataset.k==='stato'&&t.value==='Annullato'){const e=ev[sel];if(e&&e.cal&&e.cal.ev&&e.cal.ev.length&&!e.cal.tolto)setTimeout(()=>dlgTogli([{e,nome:nome(e),ev:e.cal.ev,seq:e.cal.seq||1}]),200)}
  if(t.dataset.k==='prev.partenza'){const e=ev[sel];e.loc.km=0;aggiornaDistanza(e)}
  if(t.dataset.r==='canzoni'&&t.dataset.f==='momento')panelOnly();
@@ -1402,7 +1461,7 @@ document.addEventListener('click',async x=>{const b=x.target.closest('button,[da
  if(b.id==='sImp'){$('#sF').click();return}
  if(!e)return;
  /* scheda serata */
- if(D.add){const r={canzoni:{titolo:'',artista:'',momento:'Ballo',link:''},strum:{nome:'',ok:false,nota:''},soluzioni:{problema:'',soluzione:''},incontri:{data:today(),con:e.cliente.nome||'',come:'Di persona',testo:'',ai:''},promemoria:{data:'',testo:'',fatto:false}}[D.add];
+ if(D.add){const r={canzoni:{titolo:'',artista:'',momento:'Ballo',link:''},strum:{nome:'',ok:false,nota:''},soluzioni:{problema:'',soluzione:''},postazioni:{nome:'',orario:'',corrente:'',dove:'',serve:'',come:''},incontri:{data:today(),con:e.cliente.nome||'',come:'Di persona',testo:'',ai:''},promemoria:{data:'',testo:'',fatto:false}}[D.add];
   if(D.add==='incontri')e.incontri.unshift(r);else e[D.add].push(r);save();render();
   const f=D.add==='incontri'?$('#m-0'):[...document.querySelectorAll(`[data-r=${D.add}]`)].filter(i=>i.dataset.i==e[D.add].length-1&&i.type!=='checkbox'&&i.type!=='date')[0];f&&f.focus();return}
  if(D.del){if(D.del==='opz'){e.prev.opzioni.splice(+D.i,1);if(e.prev.scelta===+D.i)e.prev.scelta=-1;else if(e.prev.scelta>+D.i)e.prev.scelta--}else if(D.del==='inc')e.prev.inclusi.splice(+D.i,1);else e[D.del].splice(+D.i,1);save();render();return}
