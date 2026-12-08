@@ -541,7 +541,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blu);box-shadow:0 0 0
 
 <script>
 {
-const VERSIONE='4.3';
+const VERSIONE='4.4';
 const STATI=['Richiesta','Preventivo','Confermato','Fatto','Annullato'];
 const TIPI=['Matrimonio','Festa privata','Compleanno','Bar / locale','Aziendale','Altro'];
 const MOMENTI=['Aperitivo','Ingresso sposi','Cena','Taglio torta','Primo ballo','Ballo','Chiusura','Richiesta ospiti','Da NON suonare'];
@@ -1267,7 +1267,7 @@ async function convInvia(t){t=String(t||'').trim();if(!t||!CV.on)return;
  CV.stato='penso';aggiornaAss();$('#cvIo').textContent=t;
  await eseguiAI(t);if(!CV.on||CV.modo!=='voce')return;
  if(srKO){CV.stato='pausa';aggiornaAss();convTastiera(false);return}
- CV.stato='parlo';aggiornaAss();await parlando;if(CV.on&&CV.modo==='voce')ascoltaConv(false)}
+ CV.stato='parlo';aggiornaAss();await parlando;if(CV.on&&CV.modo==='voce'){if(voceReg()||!navigator.standalone)ascoltaConv(false);else{CV.stato='pausa';aggiornaAss();$('#cvStato')&&($('#cvStato').textContent='Tocca il pallino per rispondere')}}}
 /* ---------- VOCE REGISTRATA: sull'iPhone il riconoscimento del browser nell'app spesso non sente.
    Se c'è la chiave AssemblyAI registro l'audio (si ferma da solo quando smetti di parlare) e lo trascrivo. ---------- */
 const voceReg=()=>!!(cfg.aaiKey&&navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
@@ -1314,9 +1314,10 @@ async function ascoltaRegistrato(){const r=registraVoce({onLivello:l=>{const o=$
   $('#cvIo')&&($('#cvIo').textContent=t);convInvia(t)}
  catch(err){CV.stato='pausa';aggiornaAss();$('#cvStato')&&($('#cvStato').textContent='Trascrizione non riuscita: '+(err&&err.message||err))}}
 function ascoltaConv(gesto){if(!CV.on||CV.modo!=='voce')return;if(voceReg()){ascoltaRegistrato();return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR||srKO){convTastiera(!srKO);return}
+ if(!SR||(srKO&&!gesto)){convTastiera(!srKO);return}
+ try{CV.rec&&CV.rec.abort()}catch(e){}
  const rec=new SR();rec.lang='it-IT';rec.continuous=true;rec.interimResults=true;let fin='',inter='',inviato=false,sil=null,muto=null;CV.rec=rec;CV.stato='ascolto';aggiornaAss();
- const ko=()=>{if(inviato)return;inviato=true;clearTimeout(sil);clearTimeout(muto);CV.rec=null;CV.invia=null;if(gesto)convTastiera(true);else{CV.stato='pausa';aggiornaAss()}};
+ const ko=()=>{if(inviato)return;inviato=true;clearTimeout(sil);clearTimeout(muto);CV.rec=null;CV.invia=null;if(gesto){convTastiera(false);$('#cvStato').textContent='L\'iPhone mi blocca il microfono dopo la prima volta. Metti la chiave AssemblyAI nelle Impostazioni e ti sento sempre; intanto usa il 🎤 della tastiera.'}else{CV.stato='pausa';aggiornaAss();$('#cvStato')&&($('#cvStato').textContent='Tocca il pallino e parla')}};
  const stop=sorveglia(rec,ko);
  /* l'iPhone spesso non dice mai "ho finito": appena smetti di parlare invio io */
  const invia=()=>{if(inviato)return;inviato=true;clearTimeout(sil);clearTimeout(muto);stop();CV.invia=null;try{rec.abort()}catch(e){}if(CV.rec===rec)CV.rec=null;if(!CV.on)return;
@@ -1338,7 +1339,7 @@ function dlgSet(){dlg(`<h3>Impostazioni</h3>
  <label class="f" style="margin-top:10px">Chiave API di Claude (riassunti e idee)<input id="sK" type="password" autocomplete="off" placeholder="sk-ant-…" value="${esc(cfg.apiKey)}"></label>
  <div class="riga" style="margin-top:8px"><button class="btn sm" type="button" id="sTest">Prova la chiave</button><span id="sEsito" class="nota" style="margin:0"></span></div>
  <p class="nota" style="margin:8px 0 12px">Resta solo in questo telefono. Ogni riassunto o proposta costa qualche centesimo sul tuo account Anthropic.</p>
- <label class="f" style="margin-top:4px">Chiave di AssemblyAI (trascrizione degli incontri con le voci divise)<input id="sA" type="password" autocomplete="off" placeholder="la trovi su assemblyai.com" value="${esc(cfg.aaiKey||'')}"></label>
+ <label class="f" style="margin-top:4px">Chiave di AssemblyAI (serve per parlare con Claude sull'iPhone e per trascrivere gli incontri)<input id="sA" type="password" autocomplete="off" placeholder="la trovi su assemblyai.com" value="${esc(cfg.aaiKey||'')}"></label>
  <div class="riga" style="margin-top:8px"><button class="btn sm" type="button" id="sTestA">Prova la chiave</button><span id="sEsitoA" class="nota" style="margin:0"></span></div>
  <h3 style="margin-top:18px;font-size:16px">Voce di Claude</h3>
  <div class="griglia"><label class="f">Voce<select id="sV"><option value="">Automatica (la migliore)</option>${(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^it/i.test(v.lang)).map(v=>`<option${cfg.voce===v.name?' selected':''}>${esc(v.name)}</option>`).join('')}</select></label>
